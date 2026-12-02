@@ -8,8 +8,7 @@ Flutter field app for medical reps and sales reps (one app, role switch). Offlin
 AXIL-REP is the production system built from the MedicalTech V1 prototype. It has five repositories sharing one Plane project `axil-rep` (identifier `AXILR`): axil-rep-FE, axil-rep-BE, axil-rep-DB, axil-rep-Mobile, axil-rep-Mobile-ph. This is `axil-rep-Mobile`; the others are: axil-rep-FE, axil-rep-BE, axil-rep-DB, axil-rep-Mobile-ph.
 
 ## Approved technology stack
-Flutter (Dart). Flutter/Dart versions, state management, local database, maps/GPS, secure storage and push packages are NOT yet approved.
-Only the baseline above is approved. Never add a dependency, framework or version that is not listed as approved in `docs/STACK.md`. If a task needs something unapproved, stop and ask.
+Decisions D1-D7 and the technology table are in `docs/STACK.md`; that file is the source of truth and it marks what is decided, what is only proposed, and which versions are verified. Pin the exact versions of any package in the scaffold task from the package manager, never from memory. Do not add a dependency, framework or version that `docs/STACK.md` does not list. If a task needs something unapproved, stop and ask.
 
 ## Architecture
 Offline-first. Every user action that changes data is written to a local store and a sync queue first, then replayed to the BE in order with client-generated IDs so repeated uploads never duplicate. A sync centre shows pending items. Conflict rule (assumed, to confirm): keep the rep's visit and show both versions for review. GPS check-in distance is recorded on the device but the BE is the authority that validates and flags (far check-in, mock location). Branding, locales and module flags come from the BE config at launch; no company is hard-coded and each company ships its own store app build.
