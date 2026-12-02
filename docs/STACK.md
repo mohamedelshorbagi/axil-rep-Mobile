@@ -10,9 +10,9 @@ Status date: 2026-12-02. The repository has no code yet, so nothing below has be
 | Local storage / offline queue | Drift (SQLite) | decided (D6); version pinned at scaffold |
 | Push | firebase_messaging (FCM) | decided (D6); one Firebase project per company |
 | Maps / GPS | google_maps_flutter plus a location package | decided (D5); location package not chosen |
-| Secure storage | platform secure storage package | proposed |
-| Tests | flutter_test and integration_test | proposed |
-| CI | GitHub Actions: analyze and test on every PR | proposed |
+| Secure storage | platform secure storage package | decided (defaults accepted 2026-12-03) |
+| Tests | flutter_test and integration_test | decided (defaults accepted 2026-12-03) |
+| CI | GitHub Actions: analyze and test on every PR | deferred by the owner; GitHub CI comes later |
 
 Each company ships its own store build with its own Firebase and Maps configuration.
 
@@ -27,8 +27,8 @@ Each company ships its own store build with its own Firebase and Maps configurat
 | D6 | Flutter apps use Bloc for state, Drift (SQLite) for local storage and FCM for push. | Mobile, Mobile-ph |
 | D7 | The Angular apps use PrimeNG. English and Arabic with RTL are required. | FE |
 
-## Items proposed by Claude, NOT yet confirmed
-Anything marked "proposed" in the table above has not been decided by the project owner. Confirm before the first scaffold task uses it.
+## Defaults accepted
+On 2026-12-03 the project owner accepted every item Claude had proposed. GitHub CI is deferred: no workflow files are added until the owner asks. Still open: the first SMS provider, the background job library (BE), and exact package versions, which the scaffold task pins.
 
 ## Version policy
 - "Verified" means checked against the package registry or the vendor's support page on 2026-12-02.
