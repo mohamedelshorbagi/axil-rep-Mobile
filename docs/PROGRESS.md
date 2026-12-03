@@ -6,7 +6,7 @@
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
 
 ## Repository state
-Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
+Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist), and a development-only web preview (AXILR-161, merged). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
 
 ## Completed tasks
 | Plane ID | Task | Merged |
@@ -14,6 +14,7 @@ Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR
 | AXILR-160 | Flutter project scaffold and pinned stack | 2026-12-03, PR #4, merge commit b75a683 |
 | AXILR-44 | Field app: sign-in, role switch, secure session, app shell | 2026-12-03, PR #6, merge commit 6a96092 |
 | AXILR-154 | Per-company build flavors (app id, name, icon, API URL, Firebase, Maps) | 2026-12-03, PR #8, merge commit 5dd7fec |
+| AXILR-161 | Web preview of the field app (development only) | 2026-12-04, PR #12, merge commit 8cea248 |
 
 AXILR-160 results (2026-12-03): `flutter analyze` no issues; `flutter test` 2/2 passed (EN/LTR, AR/RTL); `flutter build apk --debug` built app-debug.apk (needed `kotlin.incremental=false` in android/gradle.properties for the Windows cross-drive Kotlin cache bug); `flutter test integration_test` not run (no device or emulator in the session); iOS build not run (needs macOS).
 
@@ -21,8 +22,10 @@ AXILR-44: sign-in against BE /auth/login and /me, session in platform secure sto
 
 AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an Android product flavor (app id, launcher name, Maps key, optional icon and release key); only the neutral `flavors/demo` is committed, the rest is git-ignored. App settings (API address, mock mode, Firebase project) come from `flavors/<name>/dart_defines.json`; new `FirebaseSettings` refuses a half-filled Firebase set. iOS reads bundle id, display name and Maps key from a git-ignored `ios/Flutter/Company.xcconfig`. Build guide for Play Store and App Store in FLAVORS.md. Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 40/40 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built app-demo-debug.apk (aapt2: package com.axilrep.demo, label "AXIL REP Demo"); a temporary git-ignored flavor built with its own id, Arabic label and Maps key, then was deleted. Not run: iOS build (needs macOS), integration test (no device). Release builds: Android lint crashed on JDK 17 (`List.removeLast`, pre-existing on `dev` too); with JDK 21 (`flutter config --jdk-dir`, now required in STACK.md) `flutter build apk --release` and `flutter build appbundle --release` both built for a temporary flavor with lint on.
 
+AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app runs in a browser against the mock backend (`flutter run -d web-server --web-port 8090 --web-hostname localhost --dart-define-from-file=flavors/demo/dart_defines.json`). Drift runs in the browser from `web/sqlite3.wasm` (sqlite3 3.9.2) and `web/drift_worker.js` (drift 2.35.4), downloaded from the packages' official GitHub releases and pinned in STACK.md. The debug banner is hidden in mock mode so the "Demo data" ribbon and the sync icon stay visible. Not a shipping target; store apps stay Android and iOS. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build web --dart-define-from-file=flavors/demo/dart_defines.json` built; signed in with a demo account in the browser and the medical tabs showed.
+
 ## In progress
-- AXILR-161 Web preview of the field app (development only): branch `feature/AXILR-161-web-preview`. Adds the Flutter web platform so the app runs in a browser against the mock backend (`flutter run -d web-server --web-port 8090 --web-hostname localhost --dart-define-from-file=flavors/demo/dart_defines.json`). Drift runs in the browser from `web/sqlite3.wasm` (sqlite3 3.9.2) and `web/drift_worker.js` (drift 2.35.4), downloaded from the packages' official GitHub releases and pinned in STACK.md. The debug banner is hidden in mock mode so the "Demo data" ribbon and the sync icon stay visible. Not a shipping target; store apps stay Android and iOS. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build web --dart-define-from-file=flavors/demo/dart_defines.json` built; signed in with a demo account in the browser and the medical tabs showed.
+None.
 
 ## Merged but not Done
 - AXILR-97 Offline store, sync queue, retry and sync status UI: merged 2026-12-04, PR #10, merge commit 1ee0e18; Plane status Blocked (owner decision) until the app is verified against the real sync endpoints of [BE] AXILR-96. Built against the mock backend at the owner's request; its dependency [BE] AXILR-96 sync endpoints is still Backlog, so the contract in INTEGRATION.md is a proposal. Drift outbox with client UUIDs, in-order replay in batches, conflicts and rejections parked for the rep, back-off retry, pull with a stored cursor, access-token refresh on 401, sync status icon and sync centre (EN/AR), sign-out warning for unsent changes. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built. Not run: integration tests `integration_test/offline_sync_test.dart` and `app_start_test.dart` (no device or emulator).
@@ -45,6 +48,7 @@ None.
 | [#9](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/9) | AXILR-154 | docs/AXILR-154-progress | a3b6010 |
 | [#10](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/10) | AXILR-97 | feature/AXILR-97-offline-sync | 1ee0e18 |
 | [#11](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/11) | AXILR-97 | docs/AXILR-97-progress | c7637a2 |
+| [#12](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/12) | AXILR-161 | feature/AXILR-161-web-preview | 8cea248 |
 
 ## Known issues
 - Stack decisions D1-D7 approved on 2026-12-02; exact versions pinned by AXILR-160 (companion packages listed in STACK.md still need the owner's confirmation). Location package not chosen.
@@ -57,7 +61,6 @@ None.
 ## Pending tasks
 | Plane ID | Task | Story | Status |
 |---|---|---|---|
-| AXILR-161 | Web preview of the field app (development only) | - | In Progress |
 | AXILR-99 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Backlog |
 | AXILR-107 | Sales rep delivery flow: today, deliveries, check-in, proof, pharmacy visit form | S4.3 | Backlog |
 | AXILR-109 | Weekly plan builder with route options, offline draft and approval status | S6.2 | Backlog |
