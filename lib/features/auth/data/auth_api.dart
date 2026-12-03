@@ -21,6 +21,13 @@ class AuthApi {
     _map(await _client.get('me', accessToken: accessToken)),
   );
 
+  /// Exchanges the refresh token for a new token pair.
+  Future<AuthTokens> refresh(String refreshToken) async => AuthTokens.fromJson(
+    _map(
+      await _client.post('auth/refresh', body: {'refreshToken': refreshToken}),
+    ),
+  );
+
   /// Revokes the refresh token on the server.
   Future<void> logout(String refreshToken) async {
     await _client.post('auth/logout', body: {'refreshToken': refreshToken});

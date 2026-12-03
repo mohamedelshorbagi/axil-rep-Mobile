@@ -1,5 +1,6 @@
 import 'package:axil_rep_mobile/core/auth/field_role.dart';
 import 'package:axil_rep_mobile/core/auth/session.dart';
+import 'package:axil_rep_mobile/core/networking/api_client.dart';
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -140,5 +141,89 @@ void main() {
 
     expect(cubit.state, isA<AuthSignedOut>());
     expect(store.saved, isNull);
+  });
+
+  test('sign-out marks the device for wiping', () async {
+    final cubit = backend.cubit(store);
+    await cubit.restore();
+    await cubit.signIn(testIdentifier, testPassword);
+    await cubit.signOut();
+    expect((cubit.state as AuthSignedOut).wipeDevice, isTrue);
+  });
+
+  group('access token', () {
+    Future<AuthCubit> signedIn({Duration later = Duration.zero}) async {
+      var now = testNow;
+      final cubit = AuthCubit(api: backend.api, store: store, clock: () => now);
+      await cubit.restore();
+      await cubit.signIn(testIdentifier, testPassword);
+      now = testNow.add(later);
+      return cubit;
+    }
+
+    test('a fresh token is used as it is', () async {
+      final cubit = await signedIn();
+      expect(await cubit.accessToken(), 'access-1');
+      expect(backend.refreshCalls, 0);
+    });
+
+    test('a token about to expire is refreshed and stored', () async {
+      final cubit = await signedIn(later: const Duration(minutes: 15));
+      expect(await cubit.accessToken(), 'access-2');
+      expect(backend.refreshCalls, 1);
+      expect(store.saved?.tokens.refreshToken, 'refresh-2');
+      expect(
+        (cubit.state as AuthSignedIn).session.tokens.accessToken,
+        'access-2',
+      );
+    });
+
+    test('a refused token is refreshed once for concurrent callers', () async {
+      final cubit = await signedIn();
+      final tokens = await Future.wait([
+        cubit.accessToken(forceRefresh: true),
+        cubit.accessToken(forceRefresh: true),
+      ]);
+      expect(tokens, ['access-2', 'access-2']);
+      expect(backend.refreshCalls, 1);
+    });
+
+    test('a refused refresh token ends the session but keeps the rep '
+        'signed in on the device', () async {
+      final cubit = await signedIn();
+      backend.refreshStatus = 401;
+      await expectLater(
+        cubit.accessToken(forceRefresh: true),
+        throwsA(isA<SessionExpiredException>()),
+      );
+      expect(cubit.state, isA<AuthSignedIn>());
+    });
+
+    test('offline refresh fails with a network error, not an ended '
+        'session', () async {
+      final cubit = await signedIn();
+      backend.offline = true;
+      await expectLater(
+        cubit.accessToken(forceRefresh: true),
+        throwsA(isA<NetworkException>()),
+      );
+    });
+
+    test('sign in again keeps local data', () async {
+      final cubit = await signedIn();
+      await cubit.signInAgain();
+      final state = cubit.state as AuthSignedOut;
+      expect(state.wipeDevice, isFalse);
+      expect(store.saved, isNull);
+    });
+
+    test('no token without a session', () async {
+      final cubit = backend.cubit(store);
+      await cubit.restore();
+      await expectLater(
+        cubit.accessToken(),
+        throwsA(isA<SessionExpiredException>()),
+      );
+    });
   });
 }

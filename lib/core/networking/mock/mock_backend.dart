@@ -79,6 +79,10 @@ class MockBackend {
   final DateTime Function() _clock;
   int _counter = 0;
 
+  // Sync state lives only in memory: a relaunch starts a fresh server.
+  final Map<String, Map<String, Object?>> _appliedOps = {};
+  final List<Map<String, Object?>> _changes = [];
+
   late final http.Client client = MockClient((request) async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     return _route(request);
@@ -94,6 +98,8 @@ class MockBackend {
       'POST /auth/password/reset-request' => http.Response('', 202),
       'POST /auth/password/set' => http.Response('', 204),
       'GET /me' => _me(request),
+      'POST /sync/push' => _authorized(request, () => _syncPush(request)),
+      'GET /sync/pull' => _authorized(request, () => _syncPull(request)),
       _ => _problem(404, 'Not mocked yet'),
     };
   }
@@ -122,11 +128,82 @@ class MockBackend {
         : _tokens(account);
   }
 
-  http.Response _me(http.Request request) {
+  static MockAccount? _caller(http.Request request) {
     final header = request.headers['Authorization'] ?? '';
-    final account = header.startsWith('Bearer ')
+    return header.startsWith('Bearer ')
         ? _accountFrom(header.substring(7), 'mock-access')
         : null;
+  }
+
+  http.Response _authorized(
+    http.Request request,
+    http.Response Function() handler,
+  ) => _caller(request) == null ? _problem(401, 'Unauthorized') : handler();
+
+  /// PROPOSED sync contract (docs/INTEGRATION.md), until axil-rep-BE
+  /// AXILR-96 defines the real one. Demo triggers in an operation's payload:
+  /// `"simulate": "conflict"` answers conflict (unless the rep chose to keep
+  /// their version) and `"simulate": "reject"` answers rejected.
+  http.Response _syncPush(http.Request request) {
+    final operations = _body(request)['operations'];
+    if (operations is! List<Object?>) return _problem(400, 'Bad request');
+    final results = <Map<String, Object?>>[];
+    for (final raw in operations) {
+      if (raw is! Map<String, Object?>) return _problem(400, 'Bad request');
+      final clientId = raw['clientId'];
+      final kind = raw['kind'];
+      final payload = raw['payload'];
+      if (clientId is! String ||
+          kind is! String ||
+          payload is! Map<String, Object?>) {
+        return _problem(400, 'Bad request');
+      }
+      final simulate = payload['simulate'];
+      if (_appliedOps.containsKey(clientId)) {
+        results.add({'clientId': clientId, 'status': 'duplicate'});
+      } else if (simulate == 'reject') {
+        results.add({
+          'clientId': clientId,
+          'status': 'rejected',
+          'reason': 'Demo rejection: this record is closed.',
+        });
+      } else if (simulate == 'conflict' && raw['resolution'] != 'keepClient') {
+        results.add({
+          'clientId': clientId,
+          'status': 'conflict',
+          'serverVersion': {
+            for (final e in payload.entries)
+              if (e.key != 'simulate') e.key: e.value,
+            'note': 'Changed on the server by the district manager (demo).',
+            'updatedAt': _clock().toUtc().toIso8601String(),
+          },
+        });
+      } else {
+        _appliedOps[clientId] = payload;
+        _changes.add({
+          'entity': kind.split('.').first,
+          'id': clientId,
+          'deleted': false,
+          'data': payload,
+        });
+        results.add({'clientId': clientId, 'status': 'applied'});
+      }
+    }
+    return _json({'results': results});
+  }
+
+  http.Response _syncPull(http.Request request) {
+    final since = int.tryParse(request.url.queryParameters['since'] ?? '');
+    final from = (since ?? 0).clamp(0, _changes.length);
+    return _json({
+      'changes': _changes.sublist(from),
+      'cursor': '${_changes.length}',
+      'hasMore': false,
+    });
+  }
+
+  http.Response _me(http.Request request) {
+    final account = _caller(request);
     if (account == null) return _problem(401, 'Unauthorized');
     return _json({
       'id':

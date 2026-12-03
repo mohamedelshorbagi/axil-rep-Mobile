@@ -8,6 +8,11 @@ import 'core/auth/session_store.dart';
 import 'core/config/app_config.dart';
 import 'core/networking/api_client.dart';
 import 'core/networking/mock/mock_backend.dart';
+import 'core/sync/sync_api.dart';
+import 'core/sync/sync_cubit.dart';
+import 'core/sync/sync_database.dart';
+import 'core/sync/sync_engine.dart';
+import 'core/sync/sync_queue.dart';
 import 'features/auth/bloc/auth_cubit.dart';
 import 'features/auth/data/auth_api.dart';
 
@@ -22,6 +27,23 @@ void main() {
     api: AuthApi(apiClient),
     store: SecureSessionStore(const FlutterSecureStorage()),
   );
+  final db = SyncDatabase.onDevice();
+  final queue = SyncQueue(db);
+  final syncCubit = SyncCubit(
+    db: db,
+    queue: queue,
+    engine: SyncEngine(
+      db: db,
+      queue: queue,
+      api: SyncApi(apiClient, authCubit.accessToken),
+    ),
+  );
   unawaited(authCubit.restore());
-  runApp(FieldApp(authCubit: authCubit, showMockBanner: config.useMockApi));
+  runApp(
+    FieldApp(
+      authCubit: authCubit,
+      syncCubit: syncCubit,
+      showMockBanner: config.useMockApi,
+    ),
+  );
 }

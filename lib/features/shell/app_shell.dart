@@ -2,14 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/session.dart';
 import '../../core/i18n/generated/app_localizations.dart';
+import '../sync/view/sync_status_button.dart';
 import 'more_tab.dart';
 import 'shell_tab.dart';
 
 /// Signed-in frame: the active role decides the bottom tabs.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.session});
+  const AppShell({super.key, required this.session, this.demoTools = false});
 
   final Session session;
+
+  /// Demo buttons in the sync centre; mock backend only.
+  final bool demoTools;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -31,9 +35,12 @@ class _AppShellState extends State<AppShell> {
     final tabs = ShellTab.forRole(widget.session.activeRole);
     final tab = tabs[_index];
     return Scaffold(
-      appBar: AppBar(title: Text(tab.label(l10n))),
+      appBar: AppBar(
+        title: Text(tab.label(l10n)),
+        actions: [SyncStatusButton(demoTools: widget.demoTools)],
+      ),
       body: tab == ShellTab.more
-          ? MoreTab(session: widget.session)
+          ? MoreTab(session: widget.session, demoTools: widget.demoTools)
           : _UpcomingTab(tab: tab),
       bottomNavigationBar: NavigationBar(
         key: const Key('shell.tabs'),

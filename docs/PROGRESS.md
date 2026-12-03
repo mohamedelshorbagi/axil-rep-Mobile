@@ -22,7 +22,7 @@ AXILR-44: sign-in against BE /auth/login and /me, session in platform secure sto
 AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an Android product flavor (app id, launcher name, Maps key, optional icon and release key); only the neutral `flavors/demo` is committed, the rest is git-ignored. App settings (API address, mock mode, Firebase project) come from `flavors/<name>/dart_defines.json`; new `FirebaseSettings` refuses a half-filled Firebase set. iOS reads bundle id, display name and Maps key from a git-ignored `ios/Flutter/Company.xcconfig`. Build guide for Play Store and App Store in FLAVORS.md. Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 40/40 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built app-demo-debug.apk (aapt2: package com.axilrep.demo, label "AXIL REP Demo"); a temporary git-ignored flavor built with its own id, Arabic label and Maps key, then was deleted. Not run: iOS build (needs macOS), integration test (no device). Release builds: Android lint crashed on JDK 17 (`List.removeLast`, pre-existing on `dev` too); with JDK 21 (`flutter config --jdk-dir`, now required in STACK.md) `flutter build apk --release` and `flutter build appbundle --release` both built for a temporary flavor with lint on.
 
 ## In progress
-None.
+- AXILR-97 Offline store, sync queue, retry and sync status UI (branch `feature/AXILR-97-offline-sync`). Built against the mock backend at the owner's request; its dependency [BE] AXILR-96 sync endpoints is still Backlog, so the contract in INTEGRATION.md is a proposal. Drift outbox with client UUIDs, in-order replay in batches, conflicts and rejections parked for the rep, back-off retry, pull with a stored cursor, access-token refresh on 401, sync status icon and sync centre (EN/AR), sign-out warning for unsent changes. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built. Not run: integration tests `integration_test/offline_sync_test.dart` and `app_start_test.dart` (no device or emulator).
 
 ## Waiting for review
 None.
@@ -44,8 +44,10 @@ None.
 - BRD/SRS not yet reconciled with the Plane backlog.
 - Assumed items to confirm: medical rep GPS zone 200 m; offline conflict rule.
 - GitHub CI is deferred by the owner; no automatic checks run yet.
+- Offline store (AXILR-97) is plain SQLite in the app sandbox, not encrypted; encryption would need an approved package (decision needed before real visit data is stored).
+- Sync centre shows the raw operation kind (e.g. `visit.create`) and payload fields; each feature task adds translated names.
 
-## Pending tasks (all Backlog)
+## Pending tasks
 | Plane ID | Task | Story | Status |
 |---|---|---|---|
 | AXILR-99 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Backlog |
@@ -55,7 +57,7 @@ None.
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | Backlog |
 | AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | Backlog |
 | AXILR-121 | Push registration, notification inbox and badges | S10.1 | Backlog |
-| AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | Backlog |
+| AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | In Progress |
 
 ## Next recommended tasks
 AXILR-160, AXILR-44 and AXILR-154 are merged. Android builds need JDK 21 (STACK.md) and a flavor (`--flavor demo`, FLAVORS.md). Next: Mobile tasks whose BE dependencies are Done. Until then, feature work can build screens and offline logic against the mock backend (INTEGRATION.md), but a task is Done only when it works against the merged real BE endpoint. Respect dependencies: a DB schema task precedes its BE task, which precedes its client tasks.

@@ -104,4 +104,132 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mockBanner => 'بيانات تجريبية';
+
+  @override
+  String get syncCentre => 'مركز المزامنة';
+
+  @override
+  String get syncAllDone => 'تمت مزامنة كل شيء.';
+
+  @override
+  String syncPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغيير في انتظار الإرسال',
+      few: '$count تغييرات في انتظار الإرسال',
+      two: 'تغييران في انتظار الإرسال',
+      one: 'تغيير واحد في انتظار الإرسال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncNeedsReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغيير يحتاج إلى مراجعتك',
+      few: '$count تغييرات تحتاج إلى مراجعتك',
+      two: 'تغييران يحتاجان إلى مراجعتك',
+      one: 'تغيير واحد يحتاج إلى مراجعتك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncNow => 'زامن الآن';
+
+  @override
+  String get syncSyncing => 'جارٍ المزامنة…';
+
+  @override
+  String get syncOffline =>
+      'لا يوجد اتصال. تغييراتك محفوظة على هذا الهاتف وستُرسل تلقائيًا.';
+
+  @override
+  String get syncServerError =>
+      'لم يستجب الخادم. سيعيد التطبيق المحاولة تلقائيًا.';
+
+  @override
+  String get syncSessionExpired =>
+      'انتهت جلستك. سجّل الدخول مرة أخرى لإرسال تغييراتك؛ ستبقى على هذا الهاتف.';
+
+  @override
+  String get syncSignInAgain => 'تسجيل الدخول مرة أخرى';
+
+  @override
+  String syncLastSynced(String time) {
+    return 'آخر مزامنة $time';
+  }
+
+  @override
+  String get syncNeverSynced => 'لم تتم المزامنة بعد';
+
+  @override
+  String get syncStatusPending => 'في انتظار الإرسال';
+
+  @override
+  String get syncStatusConflict => 'تم تغييره على الخادم';
+
+  @override
+  String get syncStatusRejected => 'رفضه الخادم';
+
+  @override
+  String syncAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محاولة فاشلة',
+      few: '$count محاولات فاشلة',
+      two: 'محاولتان فاشلتان',
+      one: 'محاولة واحدة فاشلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncYourVersion => 'نسختك';
+
+  @override
+  String get syncServerVersion => 'نسخة الخادم';
+
+  @override
+  String get syncKeepMine => 'احتفظ بنسختي';
+
+  @override
+  String get syncUseServer => 'استخدم نسخة الخادم';
+
+  @override
+  String get syncDiscard => 'تجاهل';
+
+  @override
+  String syncReason(String reason) {
+    return 'السبب: $reason';
+  }
+
+  @override
+  String get syncDemoTitle => 'أدوات تجريبية';
+
+  @override
+  String get syncDemoAdd => 'إضافة تغيير تجريبي';
+
+  @override
+  String get syncDemoConflict => 'إضافة تعارض تجريبي';
+
+  @override
+  String get syncDemoReject => 'إضافة رفض تجريبي';
+
+  @override
+  String signOutUnsyncedWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغيير لم يُرسل بعد وسيُحذف من هذا الهاتف.',
+      few: '$count تغييرات لم تُرسل بعد وستُحذف من هذا الهاتف.',
+      two: 'تغييران لم يُرسلا بعد وسيُحذفان من هذا الهاتف.',
+      one: 'تغيير واحد لم يُرسل بعد وسيُحذف من هذا الهاتف.',
+    );
+    return '$_temp0';
+  }
 }

@@ -73,6 +73,49 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  Future<String>? _refreshing;
+
+  /// A valid access token for calls to the BE, refreshed when it is about to
+  /// expire or when [forceRefresh] is set (after a 401).
+  ///
+  /// Throws [SessionExpiredException] when the server no longer accepts the
+  /// refresh token. The rep is not signed out automatically, so unsynced
+  /// work stays on the device until they sign in again.
+  Future<String> accessToken({bool forceRefresh = false}) {
+    final current = state;
+    if (current is! AuthSignedIn) {
+      return Future.error(const SessionExpiredException());
+    }
+    final tokens = current.session.tokens;
+    final fresh = tokens.accessTokenExpiresAt.isAfter(
+      _clock().add(const Duration(seconds: 30)),
+    );
+    if (fresh && !forceRefresh) return Future.value(tokens.accessToken);
+    // Several callers may hit a 401 at once; refresh only once.
+    return _refreshing ??= _refresh(current.session)
+        .whenComplete(() => _refreshing = null);
+  }
+
+  Future<String> _refresh(Session session) async {
+    final AuthTokens tokens;
+    try {
+      tokens = await _api.refresh(session.tokens.refreshToken);
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) throw const SessionExpiredException();
+      rethrow;
+    }
+    final current = state;
+    // Signed out or switched user while refreshing: drop the new tokens.
+    if (current is! AuthSignedIn ||
+        current.session.profile.id != session.profile.id) {
+      throw const SessionExpiredException();
+    }
+    final updated = current.session.withTokens(tokens);
+    await _store.write(updated);
+    emit(AuthSignedIn(updated));
+    return tokens.accessToken;
+  }
+
   /// Shows the other role's tabs; only for users who hold both roles.
   Future<void> switchRole(FieldRole role) async {
     final current = state;
@@ -93,10 +136,17 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> signOut() async {
     final current = state;
     await _store.clear();
-    emit(const AuthSignedOut());
+    emit(const AuthSignedOut(wipeDevice: true));
     if (current is AuthSignedIn) {
       await _revokeQuietly(current.session.tokens.refreshToken);
     }
+  }
+
+  /// The server ended the session (refresh token refused): back to sign-in,
+  /// keeping unsynced work for when the same rep signs in again.
+  Future<void> signInAgain() async {
+    await _store.clear();
+    emit(const AuthSignedOut());
   }
 
   Future<void> _revokeQuietly(String refreshToken) async {

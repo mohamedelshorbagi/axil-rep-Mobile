@@ -3,8 +3,15 @@ import 'dart:convert';
 import 'package:axil_rep_mobile/core/auth/session.dart';
 import 'package:axil_rep_mobile/core/auth/session_store.dart';
 import 'package:axil_rep_mobile/core/networking/api_client.dart';
+import 'package:axil_rep_mobile/core/sync/sync_api.dart';
+import 'package:axil_rep_mobile/core/sync/sync_cubit.dart';
+import 'package:axil_rep_mobile/core/sync/sync_database.dart';
+import 'package:axil_rep_mobile/core/sync/sync_engine.dart';
+import 'package:axil_rep_mobile/core/sync/sync_queue.dart';
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
 import 'package:axil_rep_mobile/features/auth/data/auth_api.dart';
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -33,6 +40,8 @@ class FakeBackend {
   List<String> roles;
   bool offline = false;
   int loginStatus = 200;
+  int refreshStatus = 200;
+  int refreshCalls = 0;
   final List<String> calls = [];
 
   late final http.Client client = MockClient((request) async {
@@ -59,6 +68,10 @@ class FakeBackend {
           'permissions': <String>[],
           'scopes': ['global'],
         });
+      case '/auth/refresh':
+        refreshCalls++;
+        if (refreshStatus != 200) return http.Response('', refreshStatus);
+        return _json(tokensJson(access: 'access-2', refresh: 'refresh-2'));
       case '/auth/logout':
         return http.Response('', 204);
     }
@@ -75,12 +88,15 @@ class FakeBackend {
   AuthCubit cubit(SessionStore store) =>
       AuthCubit(api: api, store: store, clock: () => testNow);
 
-  static Map<String, Object?> tokensJson() => {
-    'accessToken': 'access-1',
+  static Map<String, Object?> tokensJson({
+    String access = 'access-1',
+    String refresh = 'refresh-1',
+  }) => {
+    'accessToken': access,
     'accessTokenExpiresAt': testNow
         .add(const Duration(minutes: 15))
         .toIso8601String(),
-    'refreshToken': 'refresh-1',
+    'refreshToken': refresh,
     'refreshTokenExpiresAt': testNow
         .add(const Duration(days: 30))
         .toIso8601String(),
@@ -90,5 +106,68 @@ class FakeBackend {
     jsonEncode(body),
     200,
     headers: {'content-type': 'application/json'},
+  );
+}
+
+/// In-memory store; streams close synchronously so widget tests end cleanly.
+SyncDatabase testDatabase() => SyncDatabase(
+  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+);
+
+/// A BE that accepts every pushed operation and has no server changes.
+http.Client acceptingSyncClient() => MockClient((request) async {
+  switch (request.url.path) {
+    case '/sync/push':
+      final ops =
+          (jsonDecode(request.body) as Map<String, Object?>)['operations']!
+              as List<Object?>;
+      return http.Response(
+        jsonEncode({
+          'results': [
+            for (final o in ops)
+              {
+                'clientId': (o! as Map<String, Object?>)['clientId'],
+                'status': 'applied',
+              },
+          ],
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    case '/sync/pull':
+      return http.Response(
+        jsonEncode({'changes': <Object?>[], 'cursor': '0', 'hasMore': false}),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+  }
+  return http.Response('', 404);
+});
+
+/// Sync wired to [client] (default: [acceptingSyncClient]) and the auth
+/// cubit's tokens; no periodic timer.
+SyncCubit testSyncCubit(
+  AuthCubit auth, {
+  SyncDatabase? db,
+  http.Client? client,
+  String Function()? newId,
+}) {
+  final database = db ?? testDatabase();
+  final queue = SyncQueue(database, newId: newId);
+  return SyncCubit(
+    db: database,
+    queue: queue,
+    tick: null,
+    engine: SyncEngine(
+      db: database,
+      queue: queue,
+      api: SyncApi(
+        ApiClient(
+          baseUrl: Uri.parse('https://api.example.test/'),
+          httpClient: client ?? acceptingSyncClient(),
+        ),
+        auth.accessToken,
+      ),
+    ),
   );
 }

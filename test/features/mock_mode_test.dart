@@ -13,16 +13,19 @@ String bannerMessage(WidgetTester tester) =>
 
 void main() {
   Future<AuthCubit> pumpMockApp(WidgetTester tester, Locale locale) async {
+    final backend = MockBackend(latency: Duration.zero);
     final api = AuthApi(
-      ApiClient(
-        baseUrl: MockBackend.mockBaseUrl,
-        httpClient: MockBackend(latency: Duration.zero).client,
-      ),
+      ApiClient(baseUrl: MockBackend.mockBaseUrl, httpClient: backend.client),
     );
     final cubit = AuthCubit(api: api, store: InMemorySessionStore());
     await cubit.restore();
     await tester.pumpWidget(
-      FieldApp(authCubit: cubit, locale: locale, showMockBanner: true),
+      FieldApp(
+        authCubit: cubit,
+        syncCubit: testSyncCubit(cubit, client: backend.client),
+        locale: locale,
+        showMockBanner: true,
+      ),
     );
     await tester.pumpAndSettle();
     return cubit;
@@ -57,7 +60,11 @@ void main() {
     final cubit = FakeBackend().cubit(InMemorySessionStore());
     await cubit.restore();
     await tester.pumpWidget(
-      FieldApp(authCubit: cubit, locale: const Locale('en')),
+      FieldApp(
+        authCubit: cubit,
+        syncCubit: testSyncCubit(cubit),
+        locale: const Locale('en'),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('app.mockBanner')), findsNothing);
