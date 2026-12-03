@@ -6,7 +6,7 @@
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
 
 ## Repository state
-Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist), and a development-only web preview (AXILR-161, merged). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
+Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist), a development-only web preview (AXILR-161, merged), and company branding with per-role theme and EN/AR language switch (AXILR-99, merged, Blocked until the real BE config API exists). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
 
 ## Completed tasks
 | Plane ID | Task | Merged |
@@ -25,9 +25,10 @@ AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an 
 AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app runs in a browser against the mock backend (`flutter run -d web-server --web-port 8090 --web-hostname localhost --dart-define-from-file=flavors/demo/dart_defines.json`). Drift runs in the browser from `web/sqlite3.wasm` (sqlite3 3.9.2) and `web/drift_worker.js` (drift 2.35.4), downloaded from the packages' official GitHub releases and pinned in STACK.md. The debug banner is hidden in mock mode so the "Demo data" ribbon and the sync icon stay visible. Not a shipping target; store apps stay Android and iOS. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build web --dart-define-from-file=flavors/demo/dart_defines.json` built; signed in with a demo account in the browser and the medical tabs showed.
 
 ## In progress
-- AXILR-99 i18n and theming framework: EN/AR, RTL, per-company branding: branch `feature/AXILR-99-theming-branding`. Built against the mock backend at the owner's request; its dependency [BE] AXILR-48 company config API is still Backlog, so the `GET config` contract in INTEGRATION.md is a proposal. Company name (EN/AR), logo, brand colour per role, offered languages and module switches come from the config; it is cached on the device (`app_settings` table, Drift schema 2, kept on sign-out) and refreshed at each launch, and a failed download never blocks the app. The theme is seeded from the active role's colour. More has a language picker (phone setting, English, Arabic) that switches the whole app, including RTL. A module switched off hides its tab. The sign-in screen shows the company name. No company is hard-coded: without a config the app is unbranded. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 102/102 passed (19 new, incl. Arabic/RTL); `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built; checked in the web preview: Arabic name and RTL, medical blue and sales green themes.
+None.
 
 ## Merged but not Done
+- AXILR-99 i18n and theming framework: EN/AR, RTL, per-company branding: merged 2026-12-04, PR #14, merge commit 335d548; Plane status Blocked until verified against the real company config API of [BE] AXILR-48 (same rule as AXILR-97). Built against the mock backend at the owner's request; its dependency [BE] AXILR-48 company config API is still Backlog, so the `GET config` contract in INTEGRATION.md is a proposal. Company name (EN/AR), logo, brand colour per role, offered languages and module switches come from the config; it is cached on the device (`app_settings` table, Drift schema 2, kept on sign-out) and refreshed at each launch, and a failed download never blocks the app. The theme is seeded from the active role's colour. More has a language picker (phone setting, English, Arabic) that switches the whole app, including RTL. A module switched off hides its tab. The sign-in screen shows the company name. No company is hard-coded: without a config the app is unbranded. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 102/102 passed (19 new, incl. Arabic/RTL); `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built; checked in the web preview: Arabic name and RTL, medical blue and sales green themes.
 - AXILR-97 Offline store, sync queue, retry and sync status UI: merged 2026-12-04, PR #10, merge commit 1ee0e18; Plane status Blocked (owner decision) until the app is verified against the real sync endpoints of [BE] AXILR-96. Built against the mock backend at the owner's request; its dependency [BE] AXILR-96 sync endpoints is still Backlog, so the contract in INTEGRATION.md is a proposal. Drift outbox with client UUIDs, in-order replay in batches, conflicts and rejections parked for the rep, back-off retry, pull with a stored cursor, access-token refresh on 401, sync status icon and sync centre (EN/AR), sign-out warning for unsent changes. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built. Not run: integration tests `integration_test/offline_sync_test.dart` and `app_start_test.dart` (no device or emulator).
 
 ## Waiting for review
@@ -35,6 +36,7 @@ None.
 
 ## Blocked
 - AXILR-97 (merged) waits for the real sync endpoints of [BE] AXILR-96 to be verified.
+- AXILR-99 (merged) waits for the real company config API of [BE] AXILR-48 to be verified.
 - Every open Mobile task waits on BE/DB work still in Backlog (checked 2026-12-03): AXILR-99 on the [BE] company config API (AXILR-48, with [DB] AXILR-101); AXILR-97 on the [BE] sync endpoints (AXILR-96, with [DB] AXILR-123); the feature tasks on their BE endpoints and on AXILR-97.
 
 ## Merged PRs
@@ -49,6 +51,8 @@ None.
 | [#10](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/10) | AXILR-97 | feature/AXILR-97-offline-sync | 1ee0e18 |
 | [#11](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/11) | AXILR-97 | docs/AXILR-97-progress | c7637a2 |
 | [#12](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/12) | AXILR-161 | feature/AXILR-161-web-preview | 8cea248 |
+| [#13](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/13) | AXILR-161 | docs/AXILR-161-progress | 6e625e6 |
+| [#14](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/14) | AXILR-99 | feature/AXILR-99-theming-branding | 335d548 |
 
 ## Known issues
 - Stack decisions D1-D7 approved on 2026-12-02; exact versions pinned by AXILR-160 (companion packages listed in STACK.md still need the owner's confirmation). Location package not chosen.
@@ -62,7 +66,7 @@ None.
 ## Pending tasks
 | Plane ID | Task | Story | Status |
 |---|---|---|---|
-| AXILR-99 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | In Progress |
+| AXILR-99 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Blocked (merged, waits for AXILR-48) |
 | AXILR-107 | Sales rep delivery flow: today, deliveries, check-in, proof, pharmacy visit form | S4.3 | Backlog |
 | AXILR-109 | Weekly plan builder with route options, offline draft and approval status | S6.2 | Backlog |
 | AXILR-82 | Medical rep: today's visits, check-in, visit report, voice note, offline queue | S7.1 | Backlog |
