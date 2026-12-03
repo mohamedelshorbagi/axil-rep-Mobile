@@ -6,26 +6,29 @@
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
 
 ## Repository state
-Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
+Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), and per-company build flavors (AXILR-154, merged). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
 
 ## Completed tasks
 | Plane ID | Task | Merged |
 |---|---|---|
 | AXILR-160 | Flutter project scaffold and pinned stack | 2026-12-03, PR #4, merge commit b75a683 |
 | AXILR-44 | Field app: sign-in, role switch, secure session, app shell | 2026-12-03, PR #6, merge commit 6a96092 |
+| AXILR-154 | Per-company build flavors (app id, name, icon, API URL, Firebase, Maps) | 2026-12-03, PR #8, merge commit 5dd7fec |
 
 AXILR-160 results (2026-12-03): `flutter analyze` no issues; `flutter test` 2/2 passed (EN/LTR, AR/RTL); `flutter build apk --debug` built app-debug.apk (needed `kotlin.incremental=false` in android/gradle.properties for the Windows cross-drive Kotlin cache bug); `flutter test integration_test` not run (no device or emulator in the session); iOS build not run (needs macOS).
 
 AXILR-44: sign-in against BE /auth/login and /me, session in platform secure storage (restores offline, dropped when the refresh token expires), role-based tabs (medical: Today, Plan, Doctors, Samples, More; sales: Today, Pharmacies, Deliveries, Returns, More), role switch for users with both roles, sign-out that clears the device first. API base URL from --dart-define API_BASE_URL. Mock backend mode added on the same branch at the owner's request (`--dart-define=USE_MOCK_API=true`, demo accounts, "Demo data" banner, refused in release builds; see INTEGRATION.md). Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 36/36 passed (incl. Arabic/RTL). Not run: integration test (no device/emulator). `flutter build apk --debug --dart-define=USE_MOCK_API=true` built app-debug.apk. Not done: theme per role (waits for AXILR-99 branding), access-token refresh on 401, SecureSessionStore unit test.
 
+AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an Android product flavor (app id, launcher name, Maps key, optional icon and release key); only the neutral `flavors/demo` is committed, the rest is git-ignored. App settings (API address, mock mode, Firebase project) come from `flavors/<name>/dart_defines.json`; new `FirebaseSettings` refuses a half-filled Firebase set. iOS reads bundle id, display name and Maps key from a git-ignored `ios/Flutter/Company.xcconfig`. Build guide for Play Store and App Store in FLAVORS.md. Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 40/40 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built app-demo-debug.apk (aapt2: package com.axilrep.demo, label "AXIL REP Demo"); a temporary git-ignored flavor built with its own id, Arabic label and Maps key, then was deleted. Not run: iOS build (needs macOS), integration test (no device). Release builds: Android lint crashed on JDK 17 (`List.removeLast`, pre-existing on `dev` too); with JDK 21 (`flutter config --jdk-dir`, now required in STACK.md) `flutter build apk --release` and `flutter build appbundle --release` both built for a temporary flavor with lint on.
+
 ## In progress
-- AXILR-154 Per-company build flavors (branch `feature/AXILR-154-build-flavors`). Every `flavors/<name>/` folder with a `flavor.properties` becomes an Android product flavor (app id, launcher name, Maps key, optional icon and release key); only the neutral `flavors/demo` is committed, the rest is git-ignored. App settings (API address, mock mode, Firebase project) come from `flavors/<name>/dart_defines.json`; new `FirebaseSettings` refuses a half-filled Firebase set. iOS reads bundle id, display name and Maps key from a git-ignored `ios/Flutter/Company.xcconfig`. Build guide for Play Store and App Store in FLAVORS.md. Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 40/40 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built app-demo-debug.apk (aapt2: package com.axilrep.demo, label "AXIL REP Demo"); a temporary git-ignored flavor built with its own id, Arabic label and Maps key, then was deleted. Not run: iOS build (needs macOS), integration test (no device). Release builds: Android lint crashed on JDK 17 (`List.removeLast`, pre-existing on `dev` too); with JDK 21 (`flutter config --jdk-dir`, now required in STACK.md) `flutter build apk --release` and `flutter build appbundle --release` both built for a temporary flavor with lint on.
+None.
 
 ## Waiting for review
 None.
 
 ## Blocked
-- AXILR-99 waits for the [BE] company config API; AXILR-97 waits for the [BE/DB] sync endpoints.
+- Every open Mobile task waits on BE/DB work still in Backlog (checked 2026-12-03): AXILR-99 on the [BE] company config API (AXILR-48, with [DB] AXILR-101); AXILR-97 on the [BE] sync endpoints (AXILR-96, with [DB] AXILR-123); the feature tasks on their BE endpoints and on AXILR-97.
 
 ## Merged PRs
 | PR | Plane ID | Branch | Merge commit |
@@ -33,6 +36,8 @@ None.
 | [#4](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/4) | AXILR-160 | feature/AXILR-160-flutter-scaffold | b75a683 |
 | [#5](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/5) | AXILR-160 | docs/AXILR-160-progress | e448461 |
 | [#6](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/6) | AXILR-44 | feature/AXILR-44-sign-in-shell | 6a96092 |
+| [#7](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/7) | AXILR-44 | docs/AXILR-44-progress | 9fb6b5a |
+| [#8](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/8) | AXILR-154 | feature/AXILR-154-build-flavors | 5dd7fec |
 
 ## Known issues
 - Stack decisions D1-D7 approved on 2026-12-02; exact versions pinned by AXILR-160 (companion packages listed in STACK.md still need the owner's confirmation). Location package not chosen.
@@ -53,4 +58,4 @@ None.
 | AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | Backlog |
 
 ## Next recommended tasks
-AXILR-160 and AXILR-44 are merged. Next: Mobile tasks whose BE dependencies are Done. Until then, feature work can build screens and offline logic against the mock backend (INTEGRATION.md), but a task is Done only when it works against the merged real BE endpoint. Respect dependencies: a DB schema task precedes its BE task, which precedes its client tasks.
+AXILR-160, AXILR-44 and AXILR-154 are merged. Android builds need JDK 21 (STACK.md) and a flavor (`--flavor demo`, FLAVORS.md). Next: Mobile tasks whose BE dependencies are Done. Until then, feature work can build screens and offline logic against the mock backend (INTEGRATION.md), but a task is Done only when it works against the merged real BE endpoint. Respect dependencies: a DB schema task precedes its BE task, which precedes its client tasks.
