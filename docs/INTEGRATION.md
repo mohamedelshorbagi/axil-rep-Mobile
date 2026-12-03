@@ -13,3 +13,16 @@ Related repositories: axil-rep-BE (REST API).
 
 ## Typical task dependency direction
 DB schema task, then BE service task, then FE / Mobile / Mobile-ph screens.
+
+## Mock backend (development only)
+While BE endpoints are being built, the app can run against an in-app mock that answers with the same paths, status codes and JSON shapes as axil-rep-BE. Nothing leaves the device.
+
+```bash
+flutter run --dart-define=USE_MOCK_API=true
+```
+
+- Source: `lib/core/networking/mock/mock_backend.dart`. Demo accounts (medical rep, sales rep, both roles, and a district manager that the field app refuses) and their shared demo password are defined there. They are invented and work only in mock mode.
+- Every screen shows a "Demo data" corner banner in mock mode.
+- Release builds refuse `USE_MOCK_API` (`AppConfig` throws), so a store build can never ship the mock.
+- Mocked today: `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password/reset-request`, `/auth/password/set`, `GET /me`. Anything else returns 404.
+- When a feature task needs an endpoint the BE has not merged yet, add a case to `MockBackend._route` that matches the BE OpenAPI contract, plus a test in `test/core/mock_backend_test.dart`. When the BE endpoint is merged, test against it with `--dart-define=API_BASE_URL=...`; the mock case can stay for demos.

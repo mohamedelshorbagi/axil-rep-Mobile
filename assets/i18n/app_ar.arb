@@ -28,5 +28,6 @@
   "signOut": "تسجيل الخروج",
   "signOutConfirmTitle": "تسجيل الخروج؟",
   "signOutConfirmBody": "ستُحذف جلستك من هذا الهاتف. سجّل الدخول مرة أخرى لمتابعة العمل.",
-  "cancel": "إلغاء"
+  "cancel": "إلغاء",
+  "mockBanner": "بيانات تجريبية"
 }

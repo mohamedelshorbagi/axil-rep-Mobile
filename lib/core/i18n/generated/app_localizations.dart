@@ -271,6 +271,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// Corner banner shown when the app runs against the mock backend.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data'**
+  String get mockBanner;
 }
 
 class _AppLocalizationsDelegate

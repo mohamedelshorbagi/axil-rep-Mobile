@@ -30,5 +30,7 @@
   "signOut": "Sign out",
   "signOutConfirmTitle": "Sign out?",
   "signOutConfirmBody": "Your session is removed from this phone. Sign in again to keep working.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "mockBanner": "Demo data",
+  "@mockBanner": { "description": "Corner banner shown when the app runs against the mock backend." }
 }
