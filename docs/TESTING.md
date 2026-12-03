@@ -13,6 +13,7 @@ Run from the repository root (set up by AXILR-160):
 | Integration tests | `flutter test integration_test` (needs a connected device or emulator) |
 | Build | `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` (Android; every Android build names a flavor, see FLAVORS.md); iOS builds need macOS |
 | Run without a BE | `flutter run --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` (mock BE, see INTEGRATION.md) |
+| Web preview (development only) | `flutter run -d web-server --web-port 8090 --dart-define-from-file=flavors/demo/dart_defines.json`, then open http://localhost:8090 (mock BE; see STACK.md "Web preview") |
 | Localisation code | `flutter gen-l10n` (also runs on `flutter pub get`) |
 
 Every widget test for a flow runs in English and Arabic and checks text direction (see `test/app_smoke_test.dart`).

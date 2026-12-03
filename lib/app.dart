@@ -89,6 +89,8 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
       ],
       child: MaterialApp(
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        // In mock mode the "Demo data" ribbon takes the corner instead.
+        debugShowCheckedModeBanner: !widget.showMockBanner,
         theme: AppTheme.fallback(),
         locale: widget.locale,
         supportedLocales: AppLocalizations.supportedLocales,

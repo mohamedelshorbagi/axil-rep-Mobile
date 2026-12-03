@@ -77,9 +77,17 @@ class SyncMeta extends Table {
 class SyncDatabase extends _$SyncDatabase {
   SyncDatabase(super.e);
 
-  /// The on-device database file.
-  factory SyncDatabase.onDevice() =>
-      SyncDatabase(driftDatabase(name: 'axil_rep_field'));
+  /// The on-device database file. The web options only apply to the
+  /// development web preview (AXILR-161); the files live in `web/`.
+  factory SyncDatabase.onDevice() => SyncDatabase(
+    driftDatabase(
+      name: 'axil_rep_field',
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+      ),
+    ),
+  );
 
   @override
   int get schemaVersion => 1;
