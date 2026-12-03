@@ -16,7 +16,7 @@ Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR
 AXILR-160 results (2026-12-03): `flutter analyze` no issues; `flutter test` 2/2 passed (EN/LTR, AR/RTL); `flutter build apk --debug` built app-debug.apk (needed `kotlin.incremental=false` in android/gradle.properties for the Windows cross-drive Kotlin cache bug); `flutter test integration_test` not run (no device or emulator in the session); iOS build not run (needs macOS).
 
 ## In progress
-None.
+- AXILR-44 on feature/AXILR-44-sign-in-shell (implemented, pushed, no PR yet): sign-in against BE /auth/login and /me, session in platform secure storage (restores offline, dropped when the refresh token expires), role-based tabs (medical: Today, Plan, Doctors, Samples, More; sales: Today, Pharmacies, Deliveries, Returns, More), role switch for users with both roles, sign-out that clears the device first. API base URL from --dart-define API_BASE_URL. Mock backend mode added on the same branch at the owner's request (`--dart-define=USE_MOCK_API=true`, demo accounts, "Demo data" banner, refused in release builds; see INTEGRATION.md). Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 36/36 passed (incl. Arabic/RTL). Not run: integration test (no device/emulator). `flutter build apk --debug --dart-define=USE_MOCK_API=true` built app-debug.apk. Not done: theme per role (waits for AXILR-99 branding), access-token refresh on 401, SecureSessionStore unit test.
 
 ## Waiting for review
 None.

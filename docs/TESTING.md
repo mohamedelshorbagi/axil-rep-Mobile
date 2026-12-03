@@ -12,6 +12,7 @@ Run from the repository root (set up by AXILR-160):
 | Unit and widget tests | `flutter test` |
 | Integration tests | `flutter test integration_test` (needs a connected device or emulator) |
 | Build | `flutter build apk --debug` (Android); iOS builds need macOS |
+| Run without a BE | `flutter run --dart-define=USE_MOCK_API=true` (see INTEGRATION.md) |
 | Localisation code | `flutter gen-l10n` (also runs on `flutter pub get`) |
 
 Every widget test for a flow runs in English and Arabic and checks text direction (see `test/app_smoke_test.dart`).

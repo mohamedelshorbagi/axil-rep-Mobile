@@ -1,0 +1,78 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/auth/session.dart';
+import '../../core/i18n/generated/app_localizations.dart';
+import 'more_tab.dart';
+import 'shell_tab.dart';
+
+/// Signed-in frame: the active role decides the bottom tabs.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key, required this.session});
+
+  final Session session;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _index = 0;
+
+  @override
+  void didUpdateWidget(AppShell old) {
+    super.didUpdateWidget(old);
+    // A role switch replaces the tab set; start again on Today.
+    if (old.session.activeRole != widget.session.activeRole) _index = 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tabs = ShellTab.forRole(widget.session.activeRole);
+    final tab = tabs[_index];
+    return Scaffold(
+      appBar: AppBar(title: Text(tab.label(l10n))),
+      body: tab == ShellTab.more
+          ? MoreTab(session: widget.session)
+          : _UpcomingTab(tab: tab),
+      bottomNavigationBar: NavigationBar(
+        key: const Key('shell.tabs'),
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: [
+          for (final t in tabs)
+            NavigationDestination(
+              key: Key('shell.tab.${t.name}'),
+              icon: Icon(t.icon),
+              label: t.label(l10n),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Placeholder until the feature task for the tab is merged.
+class _UpcomingTab extends StatelessWidget {
+  const _UpcomingTab({required this.tab});
+
+  final ShellTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(tab.icon, size: 48),
+            const SizedBox(height: 12),
+            Text(l10n.comingSoon, textAlign: TextAlign.center),
+          ],
+        ),
+      ),
+    );
+  }
+}

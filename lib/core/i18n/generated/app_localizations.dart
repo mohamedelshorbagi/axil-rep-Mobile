@@ -109,6 +109,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading…'**
   String get loading;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the email or mobile number your company registered for you.'**
+  String get signInSubtitle;
+
+  /// No description provided for @identifierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or mobile number'**
+  String get identifierLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @signInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInButton;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get fieldRequired;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email, mobile number or password.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a minute and try again.'**
+  String get errorTooManyAttempts;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the server. Check your internet and try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorNotFieldUser.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not a medical rep or sales rep account.'**
+  String get errorNotFieldUser;
+
+  /// No description provided for @errorUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get errorUnexpected;
+
+  /// No description provided for @tabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tabToday;
+
+  /// No description provided for @tabPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get tabPlan;
+
+  /// No description provided for @tabDoctors.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctors'**
+  String get tabDoctors;
+
+  /// No description provided for @tabSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples'**
+  String get tabSamples;
+
+  /// No description provided for @tabPharmacies.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacies'**
+  String get tabPharmacies;
+
+  /// No description provided for @tabDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get tabDeliveries;
+
+  /// No description provided for @tabReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get tabReturns;
+
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen arrives in a later update.'**
+  String get comingSoon;
+
+  /// No description provided for @roleMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical rep'**
+  String get roleMedical;
+
+  /// No description provided for @roleSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales rep'**
+  String get roleSales;
+
+  /// No description provided for @workingAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Working as'**
+  String get workingAs;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
+  /// No description provided for @signOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session is removed from this phone. Sign in again to keep working.'**
+  String get signOutConfirmBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Corner banner shown when the app runs against the mock backend.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data'**
+  String get mockBanner;
 }
 
 class _AppLocalizationsDelegate
