@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/field_role.dart';
 import '../../core/auth/session.dart';
+import '../../core/config/branding_cubit.dart';
 import '../../core/i18n/generated/app_localizations.dart';
 import '../../core/sync/sync_cubit.dart';
 import '../auth/bloc/auth_cubit.dart';
@@ -104,6 +105,7 @@ class MoreTab extends StatelessWidget {
                 context.read<AuthCubit>().switchRole(s.single),
           ),
         ],
+        const _LanguagePicker(),
         const SizedBox(height: 24),
         OutlinedButton.icon(
           key: const Key('more.signOut'),
@@ -112,6 +114,49 @@ class MoreTab extends StatelessWidget {
           label: Text(l10n.signOut),
         ),
       ],
+    );
+  }
+}
+
+/// App language: the phone's, or one the company offers. Hidden when the
+/// company offers a single language.
+class _LanguagePicker extends StatelessWidget {
+  const _LanguagePicker();
+
+  static const _system = 'system';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final branding = context.watch<BrandingCubit>().state;
+    final offered = branding.config.locales;
+    if (offered.length < 2) return const SizedBox.shrink();
+    String name(Locale l) => switch (l.languageCode) {
+      'ar' => l10n.languageArabic,
+      _ => l10n.languageEnglish,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.language, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            key: const Key('more.language'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: _system, label: Text(l10n.languageSystem)),
+              for (final l in offered)
+                ButtonSegment(value: l.languageCode, label: Text(name(l))),
+            ],
+            selected: {branding.effectiveLanguage?.languageCode ?? _system},
+            onSelectionChanged: (s) => context
+                .read<BrandingCubit>()
+                .setLanguage(s.single == _system ? null : Locale(s.single)),
+          ),
+        ],
+      ),
     );
   }
 }

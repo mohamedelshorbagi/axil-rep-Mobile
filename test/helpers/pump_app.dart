@@ -1,4 +1,5 @@
 import 'package:axil_rep_mobile/app.dart';
+import 'package:axil_rep_mobile/core/config/branding_cubit.dart';
 import 'package:axil_rep_mobile/core/sync/sync_cubit.dart';
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,13 +7,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 
-/// Pumps the real app with [cubit] in [locale] and waits for it to settle.
-/// Returns the sync cubit in use ([sync], or one against an accepting BE).
+/// Pumps the real app with [cubit] in [locale] (null follows the device and
+/// the language picked in More) and waits for it to settle. Returns the sync
+/// cubit in use ([sync], or one against an accepting BE).
 Future<SyncCubit> pumpFieldApp(
   WidgetTester tester,
   AuthCubit cubit, {
-  Locale locale = const Locale('en'),
+  Locale? locale = const Locale('en'),
   SyncCubit? sync,
+  BrandingCubit? branding,
   bool demoTools = false,
 }) async {
   final syncCubit = sync ?? testSyncCubit(cubit);
@@ -20,6 +23,7 @@ Future<SyncCubit> pumpFieldApp(
     FieldApp(
       authCubit: cubit,
       syncCubit: syncCubit,
+      brandingCubit: branding,
       locale: locale,
       showMockBanner: demoTools,
     ),

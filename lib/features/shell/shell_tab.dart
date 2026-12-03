@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/field_role.dart';
+import '../../core/config/company_config.dart';
 import '../../core/i18n/generated/app_localizations.dart';
 
 /// Bottom tabs of the field app. The set per role follows the MedicalTech V1
@@ -21,10 +22,22 @@ enum ShellTab {
 
   final IconData icon;
 
-  static List<ShellTab> forRole(FieldRole role) => switch (role) {
-    FieldRole.medical => const [today, plan, doctors, samples, more],
-    FieldRole.sales => const [today, pharmacies, deliveries, returns, more],
-  };
+  /// Tabs for [role]. Today and More are always there; a tab whose module
+  /// the company switched off in its config (`modules.<tab name>`) is left
+  /// out.
+  static List<ShellTab> forRole(
+    FieldRole role, {
+    CompanyConfig config = CompanyConfig.neutral,
+  }) {
+    final all = switch (role) {
+      FieldRole.medical => const [today, plan, doctors, samples, more],
+      FieldRole.sales => const [today, pharmacies, deliveries, returns, more],
+    };
+    return [
+      for (final t in all)
+        if (t == today || t == more || config.isModuleOn(t.name)) t,
+    ];
+  }
 
   String label(AppLocalizations l10n) => switch (this) {
     today => l10n.tabToday,

@@ -65,5 +65,11 @@
   "syncDemoConflict": "Add demo conflict",
   "syncDemoReject": "Add demo rejection",
   "signOutUnsyncedWarning": "{count, plural, =1{1 change has not been sent yet and will be deleted from this phone.} other{{count} changes have not been sent yet and will be deleted from this phone.}}",
-  "@signOutUnsyncedWarning": { "placeholders": { "count": { "type": "int" } } }
+  "@signOutUnsyncedWarning": { "placeholders": { "count": { "type": "int" } } },
+  "language": "Language",
+  "languageSystem": "Phone setting",
+  "@languageSystem": { "description": "Follow the phone language." },
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "@languageArabic": { "description": "Always written in Arabic, the language own name." }
 }

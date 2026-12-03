@@ -71,9 +71,20 @@ class SyncMeta extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
+/// Device settings that are not personal data and survive sign-out: the
+/// cached company config and the language the rep picked (AXILR-99).
+@DataClassName('AppSetting')
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
 /// The device's offline store (AXILR-97). Feature tasks add their own tables
 /// here; personal data in it is cleared on sign-out.
-@DriftDatabase(tables: [SyncOperations, SyncedRecords, SyncMeta])
+@DriftDatabase(tables: [SyncOperations, SyncedRecords, SyncMeta, AppSettings])
 class SyncDatabase extends _$SyncDatabase {
   SyncDatabase(super.e);
 
@@ -90,9 +101,17 @@ class SyncDatabase extends _$SyncDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
-  /// Removes everything; used on sign-out so the next user starts empty.
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(appSettings);
+    },
+  );
+
+  /// Removes the rep's data; used on sign-out so the next user starts empty.
+  /// [appSettings] stays: it holds no personal data.
   Future<void> clearAll() => transaction(() async {
     await delete(syncOperations).go();
     await delete(syncedRecords).go();

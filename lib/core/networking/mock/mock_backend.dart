@@ -74,6 +74,31 @@ class MockBackend {
     ),
   ];
 
+  /// PROPOSED company config (docs/INTEGRATION.md) until axil-rep-BE
+  /// AXILR-48 defines the real one. An invented demo company; public, so
+  /// the sign-in screen is branded too.
+  static const demoConfig = <String, Object?>{
+    'company': {
+      'name': {'en': 'Demo Company', 'ar': 'شركة تجريبية'},
+      'logoUrl': null,
+    },
+    'theme': {
+      'primary': '#00695C',
+      'secondary': '#F9A825',
+      'roles': {'medical_rep': '#1565C0', 'sales_rep': '#2E7D32'},
+    },
+    'locales': ['en', 'ar'],
+    'defaultLocale': 'en',
+    'modules': {
+      'plan': true,
+      'doctors': true,
+      'samples': true,
+      'pharmacies': true,
+      'deliveries': true,
+      'returns': true,
+    },
+  };
+
   /// Simulated network delay, so loading states are visible in demos.
   final Duration latency;
   final DateTime Function() _clock;
@@ -97,6 +122,7 @@ class MockBackend {
       'POST /auth/logout' => http.Response('', 204),
       'POST /auth/password/reset-request' => http.Response('', 202),
       'POST /auth/password/set' => http.Response('', 204),
+      'GET /config' => _json(demoConfig),
       'GET /me' => _me(request),
       'POST /sync/push' => _authorized(request, () => _syncPush(request)),
       'GET /sync/pull' => _authorized(request, () => _syncPull(request)),

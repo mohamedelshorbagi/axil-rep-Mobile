@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'core/auth/session_store.dart';
+import 'core/config/branding_cubit.dart';
 import 'core/config/app_config.dart';
+import 'core/config/settings_store.dart';
 import 'core/networking/api_client.dart';
 import 'core/networking/mock/mock_backend.dart';
 import 'core/sync/sync_api.dart';
@@ -38,11 +40,17 @@ void main() {
       api: SyncApi(apiClient, authCubit.accessToken),
     ),
   );
+  final brandingCubit = BrandingCubit(
+    api: apiClient,
+    store: DriftSettingsStore(db),
+  );
+  unawaited(brandingCubit.load());
   unawaited(authCubit.restore());
   runApp(
     FieldApp(
       authCubit: authCubit,
       syncCubit: syncCubit,
+      brandingCubit: brandingCubit,
       showMockBanner: config.useMockApi,
     ),
   );
