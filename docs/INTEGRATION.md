@@ -64,3 +64,29 @@ The field app writes every change to its local outbox first and replays it later
 The cursor is opaque to the app and stored with the received records in one transaction.
 
 Mock backend: `POST /sync/push` and `GET /sync/pull` follow this contract in memory (reset on relaunch). For demos, a payload with `"simulate": "conflict"` answers `conflict` (until resent with `keepClient`) and `"simulate": "reject"` answers `rejected`. The sync centre shows "Demo tools" buttons for both in mock mode.
+
+## Company config contract (PROPOSED by AXILR-99, to be confirmed by axil-rep-BE AXILR-48)
+`GET config`, no token, so the sign-in screen is branded too. It returns no secrets (SMS/push credentials stay on the BE).
+
+```json
+{
+  "company": { "name": { "en": "Demo Company", "ar": "شركة تجريبية" }, "logoUrl": "https://…/logo.png" },
+  "theme": {
+    "primary": "#00695C",
+    "secondary": "#F9A825",
+    "roles": { "medical_rep": "#1565C0", "sales_rep": "#2E7D32" }
+  },
+  "locales": ["en", "ar"],
+  "defaultLocale": "en",
+  "modules": { "plan": true, "doctors": true, "samples": true, "pharmacies": true, "deliveries": true, "returns": true }
+}
+```
+
+Client rules:
+- Colours are `#RRGGBB`. `theme.roles.<role code>` seeds the colour scheme while that role is active; otherwise `theme.primary` is used. Without either, the neutral default theme is used.
+- `locales` is limited to the languages the app ships (en, ar). The app uses the device language when it is offered, otherwise `defaultLocale`. The rep can override this in More → Language; the choice is kept on the device.
+- `modules.<tab>` = false hides that tab. Today and More are always shown, and an unlisted module is on.
+- `logoUrl` must be HTTPS. The logo is not cached offline yet; the name is shown if the logo cannot load.
+- The answer is cached on the device (the `app_settings` table, which survives sign-out). Each launch shows the cached copy first, then refreshes it. A failed download never blocks the app.
+
+Mock backend: `GET /config` returns `MockBackend.demoConfig`, an invented company.

@@ -171,3 +171,39 @@ SyncCubit testSyncCubit(
     ),
   );
 }
+
+/// Company config in the proposed `GET config` shape (INTEGRATION.md); an
+/// invented company.
+Map<String, Object?> testConfigJson({
+  Map<String, bool> modules = const {},
+  List<String> locales = const ['en', 'ar'],
+}) => {
+  'company': {
+    'name': {'en': 'Test Company', 'ar': 'شركة الاختبار'},
+    'logoUrl': null,
+  },
+  'theme': {
+    'primary': '#00695C',
+    'roles': {'medical_rep': '#1565C0', 'sales_rep': '#2E7D32'},
+  },
+  'locales': locales,
+  'defaultLocale': 'en',
+  'modules': modules,
+};
+
+/// An HTTP client whose `GET /config` answers [config]; null means offline.
+http.Client configClient(Map<String, Object?>? config) =>
+    MockClient((request) async {
+      if (config == null) throw http.ClientException('offline');
+      if (request.url.path != '/config') return http.Response('', 404);
+      return http.Response.bytes(
+        utf8.encode(jsonEncode(config)),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+
+ApiClient configApi(Map<String, Object?>? config) => ApiClient(
+  baseUrl: Uri.parse('https://api.example.test/'),
+  httpClient: configClient(config),
+);

@@ -232,4 +232,16 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get languageSystem => 'إعداد الهاتف';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageArabic => 'العربية';
 }

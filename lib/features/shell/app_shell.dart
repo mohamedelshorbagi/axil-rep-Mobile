@@ -1,6 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/session.dart';
+import '../../core/config/branding_cubit.dart';
 import '../../core/i18n/generated/app_localizations.dart';
 import '../sync/view/sync_status_button.dart';
 import 'more_tab.dart';
@@ -32,7 +34,10 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tabs = ShellTab.forRole(widget.session.activeRole);
+    final config = context.select((BrandingCubit c) => c.state.config);
+    final tabs = ShellTab.forRole(widget.session.activeRole, config: config);
+    // A config change can remove tabs; never point past the end.
+    if (_index >= tabs.length) _index = 0;
     final tab = tabs[_index];
     return Scaffold(
       appBar: AppBar(

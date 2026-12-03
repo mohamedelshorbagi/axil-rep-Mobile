@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/branding_cubit.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../bloc/auth_cubit.dart';
 
@@ -50,6 +51,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const _CompanyHeader(),
                       Text(
                         l10n.signInTitle,
                         style: Theme.of(context).textTheme.headlineMedium,
@@ -128,4 +130,53 @@ class _SignInScreenState extends State<SignInScreen> {
         AuthFailure.notFieldUser => l10n.errorNotFieldUser,
         AuthFailure.unexpected => l10n.errorUnexpected,
       };
+}
+
+/// Company logo and name from the company config; nothing before the first
+/// config arrives.
+class _CompanyHeader extends StatelessWidget {
+  const _CompanyHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final config = context.watch<BrandingCubit>().state.config;
+    final name = config.nameFor(Localizations.localeOf(context));
+    final logo = config.logoUrl;
+    if (name == null && logo == null) return const SizedBox.shrink();
+    final colours = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 32),
+      child: Column(
+        children: [
+          if (logo != null)
+            Image.network(
+              logo.toString(),
+              height: 72,
+              // Offline or broken logo: the name alone is enough.
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            )
+          else
+            CircleAvatar(
+              radius: 36,
+              backgroundColor: colours.primary,
+              foregroundColor: colours.onPrimary,
+              child: Text(
+                name!.characters.first,
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(color: colours.onPrimary),
+              ),
+            ),
+          if (name != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              name,
+              key: const Key('signIn.companyName'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }

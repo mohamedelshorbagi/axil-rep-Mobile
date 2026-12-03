@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/auth/field_role.dart';
+import 'core/config/branding_cubit.dart';
+import 'core/config/company_config.dart';
 import 'core/i18n/generated/app_localizations.dart';
 import 'core/sync/sync_cubit.dart';
 import 'core/theme/app_theme.dart';
@@ -12,20 +15,24 @@ import 'features/shell/app_shell.dart';
 
 /// Root widget of the field app.
 ///
-/// Branding, locales and module flags will come from the BE company config
-/// (AXILR-99); until then the app uses a neutral fallback theme and the
-/// device locale, limited to the supported English and Arabic.
+/// Branding, languages and module switches come from the BE company config
+/// ([BrandingCubit], AXILR-99); the colours follow the active role. Before
+/// the first config arrives the app is unbranded.
 class FieldApp extends StatefulWidget {
   const FieldApp({
     super.key,
     required this.authCubit,
     required this.syncCubit,
+    this.brandingCubit,
     this.locale,
     this.showMockBanner = false,
   });
 
   final AuthCubit authCubit;
   final SyncCubit syncCubit;
+
+  /// Company branding and the rep's language; null uses the neutral look.
+  final BrandingCubit? brandingCubit;
 
   /// Forces a locale (used by tests); null follows the device.
   final Locale? locale;
@@ -41,11 +48,13 @@ class FieldApp extends StatefulWidget {
 class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
   late AuthState _authState;
   late final StreamSubscription<AuthState> _authSub;
+  late final BrandingCubit _branding;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _branding = widget.brandingCubit ?? BrandingCubit();
     // The session may already be restored before the first frame.
     _authState = widget.authCubit.state;
     _onAuth(null, _authState);
@@ -60,6 +69,8 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_authSub.cancel());
+    // Close only a cubit this widget created.
+    if (widget.brandingCubit == null) unawaited(_branding.close());
     super.dispose();
   }
 
@@ -86,40 +97,68 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
       providers: [
         BlocProvider.value(value: widget.authCubit),
         BlocProvider.value(value: widget.syncCubit),
+        BlocProvider.value(value: _branding),
       ],
-      child: MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        // In mock mode the "Demo data" ribbon takes the corner instead.
-        debugShowCheckedModeBanner: !widget.showMockBanner,
-        theme: AppTheme.fallback(),
-        locale: widget.locale,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          // Material, Cupertino and widget localisations (incl. RTL for ar).
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        builder: widget.showMockBanner
-            ? (context, child) => Banner(
-                key: const Key('app.mockBanner'),
-                message: AppLocalizations.of(context).mockBanner,
-                location: BannerLocation.topEnd,
-                child: child ?? const SizedBox.shrink(),
-              )
-            : null,
-        home: BlocBuilder<AuthCubit, AuthState>(
-          builder: (context, state) => switch (state) {
-            AuthRestoring() => const _StartupScreen(),
-            AuthSignedOut() => const SignInScreen(),
-            AuthSignedIn(:final session) => AppShell(
-              session: session,
-              demoTools: widget.showMockBanner,
-            ),
-          },
-        ),
+      child: Builder(builder: _buildApp),
+    );
+  }
+
+  Widget _buildApp(BuildContext context) {
+    final branding = context.watch<BrandingCubit>().state;
+    final config = branding.config;
+    // The colours follow the active role; before sign-in, the company's.
+    final role = context.select<AuthCubit, FieldRole?>(
+      (c) => switch (c.state) {
+        AuthSignedIn(:final session) => session.activeRole,
+        _ => null,
+      },
+    );
+    return MaterialApp(
+      onGenerateTitle: (context) =>
+          config.nameFor(Localizations.localeOf(context)) ??
+          AppLocalizations.of(context).appTitle,
+      // In mock mode the "Demo data" ribbon takes the corner instead.
+      debugShowCheckedModeBanner: !widget.showMockBanner,
+      theme: AppTheme.forCompany(config, role: role),
+      locale: widget.locale ?? branding.effectiveLanguage,
+      supportedLocales: config.locales,
+      localeResolutionCallback: (device, supported) =>
+          resolveLocale(device, config),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        // Material, Cupertino and widget localisations (incl. RTL for ar).
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      builder: widget.showMockBanner
+          ? (context, child) => Banner(
+              key: const Key('app.mockBanner'),
+              message: AppLocalizations.of(context).mockBanner,
+              location: BannerLocation.topEnd,
+              child: child ?? const SizedBox.shrink(),
+            )
+          : null,
+      home: BlocBuilder<AuthCubit, AuthState>(
+        builder: (context, state) => switch (state) {
+          AuthRestoring() => const _StartupScreen(),
+          AuthSignedOut() => const SignInScreen(),
+          AuthSignedIn(:final session) => AppShell(
+            session: session,
+            demoTools: widget.showMockBanner,
+          ),
+        },
       ),
     );
   }
+}
+
+/// The device language when the company offers it, otherwise the company's
+/// default language, otherwise its first one.
+@visibleForTesting
+Locale resolveLocale(Locale? device, CompanyConfig config) {
+  for (final l in config.locales) {
+    if (l.languageCode == device?.languageCode) return l;
+  }
+  return config.defaultLocale ?? config.locales.first;
 }
 
 class _StartupScreen extends StatelessWidget {
