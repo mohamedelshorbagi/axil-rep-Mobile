@@ -6,29 +6,33 @@
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
 
 ## Repository state
-Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
+Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
 
 ## Completed tasks
 | Plane ID | Task | Merged |
 |---|---|---|
 | AXILR-160 | Flutter project scaffold and pinned stack | 2026-12-03, PR #4, merge commit b75a683 |
+| AXILR-44 | Field app: sign-in, role switch, secure session, app shell | 2026-12-03, PR #6, merge commit 6a96092 |
 
 AXILR-160 results (2026-12-03): `flutter analyze` no issues; `flutter test` 2/2 passed (EN/LTR, AR/RTL); `flutter build apk --debug` built app-debug.apk (needed `kotlin.incremental=false` in android/gradle.properties for the Windows cross-drive Kotlin cache bug); `flutter test integration_test` not run (no device or emulator in the session); iOS build not run (needs macOS).
 
+AXILR-44: sign-in against BE /auth/login and /me, session in platform secure storage (restores offline, dropped when the refresh token expires), role-based tabs (medical: Today, Plan, Doctors, Samples, More; sales: Today, Pharmacies, Deliveries, Returns, More), role switch for users with both roles, sign-out that clears the device first. API base URL from --dart-define API_BASE_URL. Mock backend mode added on the same branch at the owner's request (`--dart-define=USE_MOCK_API=true`, demo accounts, "Demo data" banner, refused in release builds; see INTEGRATION.md). Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 36/36 passed (incl. Arabic/RTL). Not run: integration test (no device/emulator). `flutter build apk --debug --dart-define=USE_MOCK_API=true` built app-debug.apk. Not done: theme per role (waits for AXILR-99 branding), access-token refresh on 401, SecureSessionStore unit test.
+
 ## In progress
-- AXILR-44 on feature/AXILR-44-sign-in-shell (implemented, pushed, no PR yet): sign-in against BE /auth/login and /me, session in platform secure storage (restores offline, dropped when the refresh token expires), role-based tabs (medical: Today, Plan, Doctors, Samples, More; sales: Today, Pharmacies, Deliveries, Returns, More), role switch for users with both roles, sign-out that clears the device first. API base URL from --dart-define API_BASE_URL. Mock backend mode added on the same branch at the owner's request (`--dart-define=USE_MOCK_API=true`, demo accounts, "Demo data" banner, refused in release builds; see INTEGRATION.md). Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 36/36 passed (incl. Arabic/RTL). Not run: integration test (no device/emulator). `flutter build apk --debug --dart-define=USE_MOCK_API=true` built app-debug.apk. Not done: theme per role (waits for AXILR-99 branding), access-token refresh on 401, SecureSessionStore unit test.
+None.
 
 ## Waiting for review
 None.
 
 ## Blocked
-- AXILR-44 waits for AXILR-42 ([BE] Authentication API, In Progress when last checked on 2026-12-03).
 - AXILR-99 waits for the [BE] company config API; AXILR-97 waits for the [BE/DB] sync endpoints.
 
 ## Merged PRs
 | PR | Plane ID | Branch | Merge commit |
 |---|---|---|---|
 | [#4](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/4) | AXILR-160 | feature/AXILR-160-flutter-scaffold | b75a683 |
+| [#5](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/5) | AXILR-160 | docs/AXILR-160-progress | e448461 |
+| [#6](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/6) | AXILR-44 | feature/AXILR-44-sign-in-shell | 6a96092 |
 
 ## Known issues
 - Stack decisions D1-D7 approved on 2026-12-02; exact versions pinned by AXILR-160 (companion packages listed in STACK.md still need the owner's confirmation). Location package not chosen.
@@ -39,7 +43,6 @@ None.
 ## Pending tasks (all Backlog)
 | Plane ID | Task | Story | Status |
 |---|---|---|---|
-| AXILR-44 | Field app: sign-in, role switch (medical/sales), secure session, app shell | S1.1 | Backlog |
 | AXILR-99 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Backlog |
 | AXILR-107 | Sales rep delivery flow: today, deliveries, check-in, proof, pharmacy visit form | S4.3 | Backlog |
 | AXILR-109 | Weekly plan builder with route options, offline draft and approval status | S6.2 | Backlog |
@@ -50,4 +53,4 @@ None.
 | AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | Backlog |
 
 ## Next recommended tasks
-AXILR-160 is merged; next are the tasks of story S1.1 for this repo (AXILR-44 Field app: sign-in, role switch (medical/sales), secure session, app shell), then the rest in story order. Respect dependencies: a DB schema task precedes its BE task, which precedes its client tasks.
+AXILR-160 and AXILR-44 are merged. Next: Mobile tasks whose BE dependencies are Done. Until then, feature work can build screens and offline logic against the mock backend (INTEGRATION.md), but a task is Done only when it works against the merged real BE endpoint. Respect dependencies: a DB schema task precedes its BE task, which precedes its client tasks.
