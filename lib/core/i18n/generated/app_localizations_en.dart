@@ -104,4 +104,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mockBanner => 'Demo data';
+
+  @override
+  String get syncCentre => 'Sync centre';
+
+  @override
+  String get syncAllDone => 'Everything is synced.';
+
+  @override
+  String syncPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to send',
+      one: '1 change waiting to send',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncNeedsReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes need your review',
+      one: '1 change needs your review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncSyncing => 'Syncing…';
+
+  @override
+  String get syncOffline =>
+      'No connection. Your changes are safe on this phone and will be sent automatically.';
+
+  @override
+  String get syncServerError =>
+      'The server did not respond. The app will retry automatically.';
+
+  @override
+  String get syncSessionExpired =>
+      'Your session has ended. Sign in again to send your changes; they stay on this phone.';
+
+  @override
+  String get syncSignInAgain => 'Sign in again';
+
+  @override
+  String syncLastSynced(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get syncNeverSynced => 'Not synced yet';
+
+  @override
+  String get syncStatusPending => 'Waiting to send';
+
+  @override
+  String get syncStatusConflict => 'Changed on the server';
+
+  @override
+  String get syncStatusRejected => 'Refused by the server';
+
+  @override
+  String syncAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed attempts',
+      one: '1 failed attempt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncYourVersion => 'Your version';
+
+  @override
+  String get syncServerVersion => 'Server version';
+
+  @override
+  String get syncKeepMine => 'Keep mine';
+
+  @override
+  String get syncUseServer => 'Use server version';
+
+  @override
+  String get syncDiscard => 'Discard';
+
+  @override
+  String syncReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get syncDemoTitle => 'Demo tools';
+
+  @override
+  String get syncDemoAdd => 'Add demo change';
+
+  @override
+  String get syncDemoConflict => 'Add demo conflict';
+
+  @override
+  String get syncDemoReject => 'Add demo rejection';
+
+  @override
+  String signOutUnsyncedWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count changes have not been sent yet and will be deleted from this phone.',
+      one:
+          '1 change has not been sent yet and will be deleted from this phone.',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,16 +1,31 @@
 import 'package:axil_rep_mobile/app.dart';
+import 'package:axil_rep_mobile/core/sync/sync_cubit.dart';
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fakes.dart';
+
 /// Pumps the real app with [cubit] in [locale] and waits for it to settle.
-Future<void> pumpFieldApp(
+/// Returns the sync cubit in use ([sync], or one against an accepting BE).
+Future<SyncCubit> pumpFieldApp(
   WidgetTester tester,
   AuthCubit cubit, {
   Locale locale = const Locale('en'),
+  SyncCubit? sync,
+  bool demoTools = false,
 }) async {
-  await tester.pumpWidget(FieldApp(authCubit: cubit, locale: locale));
+  final syncCubit = sync ?? testSyncCubit(cubit);
+  await tester.pumpWidget(
+    FieldApp(
+      authCubit: cubit,
+      syncCubit: syncCubit,
+      locale: locale,
+      showMockBanner: demoTools,
+    ),
+  );
   await tester.pumpAndSettle();
+  return syncCubit;
 }
 
 TextDirection directionOf(WidgetTester tester, Finder finder) =>

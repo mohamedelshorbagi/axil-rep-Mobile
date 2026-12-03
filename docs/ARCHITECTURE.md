@@ -23,6 +23,8 @@ Talks only to axil-rep-BE over REST. Never calls the database. Depends on BE end
 ## Data flow
 Client action, then BE API (authorisation, validation, business rules), then PostgreSQL. Notifications flow from BE events to push/SMS providers and back into in-app inboxes. Offline clients queue changes and replay them with client-generated IDs.
 
+Field app sync (AXILR-97, `lib/core/sync`): every change is written to the Drift outbox (`sync_operations`) with a client UUID, then `SyncEngine` replays it in order in batches of 20 and pulls server changes into `synced_records` (contract in INTEGRATION.md). `SyncCubit` runs after each change, on app resume, every 30 s when something is due (back-off 15 s up to 15 min after failures) and on "Sync now". A conflict or rejection is parked for the rep in the sync centre (both versions shown; "Keep mine" resends with `keepClient`, "Use server version" drops the local change). An explicit sign-out wipes the store; an ended session keeps unsynced work for the same rep, and a different rep signing in starts with an empty store. A 401 refreshes the access token once (`AuthCubit.accessToken`).
+
 ## Business rules that shape this repo
 - Price order: product discount, then 2% cash discount, then special discount, then points. The server recalculates every price; client totals are never trusted.
 - Special discount: the pharmacy only asks (optional note, no percentage). The sales manager approves with a percentage or EGP value (no cap) or rejects with a reason. The order waits in `awaiting` until decided. Threshold default EGP 5,000 (configurable).

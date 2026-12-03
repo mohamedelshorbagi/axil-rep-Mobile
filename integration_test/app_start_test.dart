@@ -16,10 +16,15 @@ void main() {
     final backend = FakeBackend(roles: ['sales_rep']);
     final store = InMemorySessionStore();
 
+    final db = testDatabase();
     final first = backend.cubit(store);
     await first.restore();
     await tester.pumpWidget(
-      FieldApp(authCubit: first, locale: const Locale('en')),
+      FieldApp(
+        authCubit: first,
+        syncCubit: testSyncCubit(first, db: db),
+        locale: const Locale('en'),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -42,6 +47,7 @@ void main() {
       FieldApp(
         key: UniqueKey(),
         authCubit: relaunched,
+        syncCubit: testSyncCubit(relaunched, db: db),
         locale: const Locale('en'),
       ),
     );
@@ -57,5 +63,8 @@ void main() {
 
     expect(find.byKey(const Key('signIn.submit')), findsOneWidget);
     expect(store.saved, isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(db.close);
   });
 }

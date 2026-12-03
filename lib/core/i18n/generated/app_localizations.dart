@@ -277,6 +277,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Demo data'**
   String get mockBanner;
+
+  /// No description provided for @syncCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync centre'**
+  String get syncCentre;
+
+  /// No description provided for @syncAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is synced.'**
+  String get syncAllDone;
+
+  /// No description provided for @syncPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to send} other{{count} changes waiting to send}}'**
+  String syncPendingCount(int count);
+
+  /// No description provided for @syncNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change needs your review} other{{count} changes need your review}}'**
+  String syncNeedsReview(int count);
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncSyncing;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Your changes are safe on this phone and will be sent automatically.'**
+  String get syncOffline;
+
+  /// No description provided for @syncServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not respond. The app will retry automatically.'**
+  String get syncServerError;
+
+  /// No description provided for @syncSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again to send your changes; they stay on this phone.'**
+  String get syncSessionExpired;
+
+  /// No description provided for @syncSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get syncSignInAgain;
+
+  /// No description provided for @syncLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String syncLastSynced(String time);
+
+  /// No description provided for @syncNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNeverSynced;
+
+  /// No description provided for @syncStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get syncStatusPending;
+
+  /// No description provided for @syncStatusConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed on the server'**
+  String get syncStatusConflict;
+
+  /// No description provided for @syncStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by the server'**
+  String get syncStatusRejected;
+
+  /// No description provided for @syncAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed attempt} other{{count} failed attempts}}'**
+  String syncAttempts(int count);
+
+  /// No description provided for @syncYourVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version'**
+  String get syncYourVersion;
+
+  /// No description provided for @syncServerVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Server version'**
+  String get syncServerVersion;
+
+  /// No description provided for @syncKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get syncKeepMine;
+
+  /// No description provided for @syncUseServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Use server version'**
+  String get syncUseServer;
+
+  /// No description provided for @syncDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get syncDiscard;
+
+  /// No description provided for @syncReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String syncReason(String reason);
+
+  /// No description provided for @syncDemoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo tools'**
+  String get syncDemoTitle;
+
+  /// No description provided for @syncDemoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add demo change'**
+  String get syncDemoAdd;
+
+  /// No description provided for @syncDemoConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Add demo conflict'**
+  String get syncDemoConflict;
+
+  /// No description provided for @syncDemoReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Add demo rejection'**
+  String get syncDemoReject;
+
+  /// No description provided for @signOutUnsyncedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change has not been sent yet and will be deleted from this phone.} other{{count} changes have not been sent yet and will be deleted from this phone.}}'**
+  String signOutUnsyncedWarning(int count);
 }
 
 class _AppLocalizationsDelegate

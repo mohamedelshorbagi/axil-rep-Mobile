@@ -107,9 +107,21 @@ class Session {
   Session withActiveRole(FieldRole role) =>
       Session(tokens: tokens, profile: profile, activeRole: role);
 
+  Session withTokens(AuthTokens newTokens) =>
+      Session(tokens: newTokens, profile: profile, activeRole: activeRole);
+
   Map<String, Object?> toJson() => {
     'tokens': tokens.toJson(),
     'profile': profile.toJson(),
     'activeRole': activeRole.code,
   };
+}
+
+/// The server no longer accepts the session (refresh token revoked or
+/// expired); the rep has to sign in again.
+class SessionExpiredException implements Exception {
+  const SessionExpiredException();
+
+  @override
+  String toString() => 'SessionExpiredException';
 }

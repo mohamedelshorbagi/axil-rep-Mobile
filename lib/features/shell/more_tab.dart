@@ -4,23 +4,43 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/auth/field_role.dart';
 import '../../core/auth/session.dart';
 import '../../core/i18n/generated/app_localizations.dart';
+import '../../core/sync/sync_cubit.dart';
 import '../auth/bloc/auth_cubit.dart';
+import '../sync/view/sync_centre_screen.dart';
 import 'shell_tab.dart';
 
-/// Account, role switch (only for users holding both roles) and sign out.
+/// Account, sync centre, role switch (only for users holding both roles) and
+/// sign out.
 class MoreTab extends StatelessWidget {
-  const MoreTab({super.key, required this.session});
+  const MoreTab({super.key, required this.session, this.demoTools = false});
 
   final Session session;
+  final bool demoTools;
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<AuthCubit>();
+    // Signing out deletes this rep's data from the phone, unsent work too.
+    final unsynced = context.read<SyncCubit>().state.operations.length;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.signOutConfirmTitle),
-        content: Text(l10n.signOutConfirmBody),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.signOutConfirmBody),
+            if (unsynced > 0) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.signOutUnsyncedWarning(unsynced),
+                key: const Key('more.signOut.unsyncedWarning'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -48,6 +68,26 @@ class MoreTab extends StatelessWidget {
           leading: const Icon(Icons.person_outline),
           title: Text(session.profile.name),
           subtitle: Text(roleLabel(l10n, session.activeRole)),
+        ),
+        BlocBuilder<SyncCubit, SyncStatus>(
+          builder: (context, status) => ListTile(
+            key: const Key('more.syncCentre'),
+            leading: const Icon(Icons.sync),
+            title: Text(l10n.syncCentre),
+            subtitle: Text(
+              status.needsReviewCount > 0
+                  ? l10n.syncNeedsReview(status.needsReviewCount)
+                  : status.pendingCount > 0
+                  ? l10n.syncPendingCount(status.pendingCount)
+                  : l10n.syncAllDone,
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SyncCentreScreen(demoTools: demoTools),
+              ),
+            ),
+          ),
         ),
         if (roles.length > 1) ...[
           const SizedBox(height: 16),

@@ -24,3 +24,4 @@ Every widget test for a flow runs in English and Arabic and checks text directio
 - Business rules from CLAUDE.md (price order, special discount, points, stock, GPS thresholds) must have tests where this repo implements them.
 - Re-run tests after resolving merge conflicts.
 - Bugs get a regression test.
+- Offline store in tests: use `testDatabase()` (`test/helpers/fakes.dart`, in-memory SQLite). In widget tests, await Drift directly only inside `tester.runAsync` (and close the database there); otherwise the test hangs. `MockWorld` (`test/helpers/mock_world.dart`) gives auth and sync against the mock BE behind a switchable network for offline scenarios.
