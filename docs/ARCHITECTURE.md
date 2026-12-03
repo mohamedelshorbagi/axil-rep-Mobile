@@ -1,13 +1,13 @@
 # Architecture — axil-rep-Mobile
 
-Status: baseline architecture from the approved decisions; the folder layout below is a PROPOSAL until the scaffold task is merged and approved.
+Status: baseline architecture from the approved decisions; the folder layout below was created by the scaffold task AXILR-160.
 
 ## Style and responsibilities
 Offline-first. Every user action that changes data is written to a local store and a sync queue first, then replayed to the BE in order with client-generated IDs so repeated uploads never duplicate. A sync centre shows pending items. Conflict rule (assumed, to confirm): keep the rep's visit and show both versions for review. GPS check-in distance is recorded on the device but the BE is the authority that validates and flags (far check-in, mock location). Branding, locales and module flags come from the BE config at launch; no company is hard-coded and each company ships its own store app build.
 
 ## Folder structure
 ```text
-(proposed; becomes real when the scaffold task merges)
+(created by the scaffold task AXILR-160; lib/core/i18n/generated holds gen-l10n output)
 lib/core        auth/session, config, i18n, theme, networking, sync engine
 lib/features/   auth, plan, visits, samples, decks, deliveries, targets, expenses, notifications
 lib/shared      widgets and utilities
