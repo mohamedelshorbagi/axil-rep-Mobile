@@ -1,0 +1,38 @@
+name: axil_rep_mobile
+description: "AXIL-REP field app for medical reps and sales reps (offline-first)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
+
+# Exact versions are pinned on purpose (docs/STACK.md). Change them only in a
+# task that records the new version there.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: 1.12.0
+  intl: 0.20.3
+  flutter_bloc: 9.1.2
+  drift: 2.35.4
+  drift_flutter: 0.3.1
+  flutter_secure_storage: 11.2.0
+  firebase_core: 5.2.0
+  firebase_messaging: 17.1.0
+  google_maps_flutter: 2.20.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  drift_dev: 2.35.3
+  build_runner: 2.17.1
+
+flutter:
+  uses-material-design: true
+  generate: true

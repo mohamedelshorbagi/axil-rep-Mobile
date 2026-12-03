@@ -1,17 +1,18 @@
 # Stack — axil-rep-Mobile
 
-Status date: 2026-12-02. The repository has no code yet, so nothing below has been installed or run.
+Status date: 2026-12-03. Versions below were pinned by the scaffold task AXILR-160 from `flutter --version` and `flutter pub add` (pub.dev) on 2026-12-03.
 
 ## Technology table
 | Item | Choice | Version / status |
 |---|---|---|
-| Framework | Flutter (stable channel) | the Flutter docs list 3.47 as released 12 Aug 2026; exact version and its bundled Dart are pinned from `flutter --version` at scaffold |
-| State management | flutter_bloc | decided (D6); version pinned at scaffold |
-| Local storage / offline queue | Drift (SQLite) | decided (D6); version pinned at scaffold |
-| Push | firebase_messaging (FCM) | decided (D6); one Firebase project per company |
-| Maps / GPS | google_maps_flutter plus a location package | decided (D5); location package not chosen |
-| Secure storage | platform secure storage package | decided (defaults accepted 2026-12-03) |
-| Tests | flutter_test and integration_test | decided (defaults accepted 2026-12-03) |
+| Framework | Flutter (stable channel) | Flutter 3.50.1, Dart 3.14.0 (pubspec requires flutter >=3.50.1, sdk ^3.14.0) |
+| State management | flutter_bloc | 9.1.2 (D6) |
+| Local storage / offline queue | Drift (SQLite) | drift 2.35.4, drift_flutter 0.3.1; dev: drift_dev 2.35.3, build_runner 2.17.1 (D6) |
+| Push | firebase_messaging (FCM) | firebase_messaging 17.1.0, firebase_core 5.2.0 (D6); one Firebase project per company, configured by the flavor task |
+| Maps / GPS | google_maps_flutter plus a location package | google_maps_flutter 2.20.0 (D5); location package not chosen |
+| Secure storage | flutter_secure_storage | 11.2.0 (defaults accepted 2026-12-03) |
+| Tests | flutter_test and integration_test | Flutter SDK packages; lints: flutter_lints 6.0.0 |
+| UI library and i18n | material_ui (the Material library Flutter 3.50 templates use), flutter_localizations, intl | material_ui 1.12.0, intl 0.20.3; flutter gen-l10n from `assets/i18n/*.arb` |
 | CI | GitHub Actions: analyze and test on every PR | deferred by the owner; GitHub CI comes later |
 
 Each company ships its own store build with its own Firebase and Maps configuration.
@@ -28,7 +29,7 @@ Each company ships its own store build with its own Firebase and Maps configurat
 | D7 | The Angular apps use PrimeNG. English and Arabic with RTL are required. | FE |
 
 ## Defaults accepted
-On 2026-12-03 the project owner accepted every item Claude had proposed. GitHub CI is deferred: no workflow files are added until the owner asks. Still open: the first SMS provider, the background job library (BE), and exact package versions, which the scaffold task pins.
+On 2026-12-03 the project owner accepted every item Claude had proposed. GitHub CI is deferred: no workflow files are added until the owner asks. Still open: the first SMS provider, the background job library (BE) and the location package.
 
 ## Version policy
 - "Verified" means checked against the package registry or the vendor's support page on 2026-12-02.
@@ -36,4 +37,15 @@ On 2026-12-03 the project owner accepted every item Claude had proposed. GitHub 
 - Never copy a version from memory.
 
 ## Verification commands
-Recorded here by the scaffold task once the project exists. Never claim a check passed unless it was run.
+Run from the repository root. Never claim a check passed unless it was run.
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter test integration_test   # needs a device or emulator
+flutter build apk --debug
+```
+
+Packages are pinned to exact versions in `pubspec.yaml`; `pubspec.lock` is committed.
+Companion packages added by AXILR-160 and awaiting the owner's confirmation in its PR: drift_flutter, drift_dev, build_runner, firebase_core, intl, material_ui.

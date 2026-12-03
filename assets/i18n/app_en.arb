@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Field app",
+  "@appTitle": { "description": "Generic app title used until the company config supplies the branded name." },
+  "loading": "Loading…",
+  "@loading": { "description": "Shown while the app starts." }
+}
