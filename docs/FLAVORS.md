@@ -57,7 +57,7 @@ MAPS_API_KEY =
 
 ## Android
 
-Every folder with a `flavor.properties` becomes a Gradle product flavor of the same name (`android/app/build.gradle.kts`), so a build always names one:
+Every folder with a `flavor.properties` becomes a Gradle product flavor of the same name (`android/app/build.gradle.kts`), so a build always names one. Release builds need JDK 21 (STACK.md; `flutter config --jdk-dir <jdk-21 path>`):
 
 ```bash
 # Run or debug a company build
