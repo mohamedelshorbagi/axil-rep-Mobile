@@ -1,1 +1,8 @@
 #include "Generated.xcconfig"
+
+// Neutral defaults; the selected company overrides them through
+// Company.xcconfig (copied from flavors/<name>/ios, git-ignored). AXILR-154.
+APP_BUNDLE_ID = com.axilrep.axilRepMobile
+APP_DISPLAY_NAME = AXIL REP
+MAPS_API_KEY =
+#include? "Company.xcconfig"

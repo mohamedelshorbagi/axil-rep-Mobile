@@ -11,6 +11,7 @@ Flutter field app for medical reps and sales reps (one app, role switch). Offlin
 | PLANE_WORKFLOW.md | Plane statuses and traceability |
 | CODING_STANDARDS.md | Naming, style, errors, security |
 | TESTING.md | Required tests and commands |
+| FLAVORS.md | Per-company builds: app id, name, icon, API address, Firebase, Maps, store release |
 | INTEGRATION.md | How this repo talks to the other four |
 | PROGRESS.md | Current status of every task for this repo |
 

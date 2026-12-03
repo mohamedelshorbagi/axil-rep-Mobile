@@ -45,7 +45,7 @@ flutter pub get
 flutter analyze
 flutter test
 flutter test integration_test   # needs a device or emulator
-flutter build apk --debug
+flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json
 ```
 
 Packages are pinned to exact versions in `pubspec.yaml`; `pubspec.lock` is committed.

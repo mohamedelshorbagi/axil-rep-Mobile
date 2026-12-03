@@ -18,8 +18,10 @@ DB schema task, then BE service task, then FE / Mobile / Mobile-ph screens.
 While BE endpoints are being built, the app can run against an in-app mock that answers with the same paths, status codes and JSON shapes as axil-rep-BE. Nothing leaves the device.
 
 ```bash
-flutter run --dart-define=USE_MOCK_API=true
+flutter run --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json
 ```
+
+The demo flavor sets `USE_MOCK_API=true` (docs/FLAVORS.md). Any company flavor can also run on the mock with `--dart-define=USE_MOCK_API=true` instead of its defines file.
 
 - Source: `lib/core/networking/mock/mock_backend.dart`. Demo accounts (medical rep, sales rep, both roles, and a district manager that the field app refuses) and their shared demo password are defined there. They are invented and work only in mock mode.
 - Every screen shows a "Demo data" corner banner in mock mode.

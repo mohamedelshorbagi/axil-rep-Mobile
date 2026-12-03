@@ -1,0 +1,5 @@
+// Neutral sample (AXILR-154). On macOS copy to ios/Flutter/Company.xcconfig
+// before building; see docs/FLAVORS.md.
+APP_BUNDLE_ID = com.axilrep.demo
+APP_DISPLAY_NAME = AXIL REP Demo
+MAPS_API_KEY =

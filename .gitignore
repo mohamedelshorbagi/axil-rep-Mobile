@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Per-company flavors (AXILR-154): only the neutral sample is committed.
+/flavors/*
+!/flavors/demo/
+/ios/Flutter/Company.xcconfig
+*.jks
+*.keystore
