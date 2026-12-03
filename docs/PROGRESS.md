@@ -1,12 +1,12 @@
 # Progress — axil-rep-Mobile
 
-- Last updated: 2026-12-03
+- Last updated: 2026-12-04
 - Repository: axil-rep-Mobile (https://github.com/mohamedelshorbagi/axil-rep-Mobile)
 - Source of truth for tasks: Plane project `axil-rep` (identifier `AXILR`)
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
 
 ## Repository state
-Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), and per-company build flavors (AXILR-154, merged). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
+Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
 
 ## Completed tasks
 | Plane ID | Task | Merged |
@@ -22,12 +22,16 @@ AXILR-44: sign-in against BE /auth/login and /me, session in platform secure sto
 AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an Android product flavor (app id, launcher name, Maps key, optional icon and release key); only the neutral `flavors/demo` is committed, the rest is git-ignored. App settings (API address, mock mode, Firebase project) come from `flavors/<name>/dart_defines.json`; new `FirebaseSettings` refuses a half-filled Firebase set. iOS reads bundle id, display name and Maps key from a git-ignored `ios/Flutter/Company.xcconfig`. Build guide for Play Store and App Store in FLAVORS.md. Checks 2026-12-03: `flutter analyze` no issues; `flutter test` 40/40 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built app-demo-debug.apk (aapt2: package com.axilrep.demo, label "AXIL REP Demo"); a temporary git-ignored flavor built with its own id, Arabic label and Maps key, then was deleted. Not run: iOS build (needs macOS), integration test (no device). Release builds: Android lint crashed on JDK 17 (`List.removeLast`, pre-existing on `dev` too); with JDK 21 (`flutter config --jdk-dir`, now required in STACK.md) `flutter build apk --release` and `flutter build appbundle --release` both built for a temporary flavor with lint on.
 
 ## In progress
-- AXILR-97 Offline store, sync queue, retry and sync status UI (branch `feature/AXILR-97-offline-sync`). Built against the mock backend at the owner's request; its dependency [BE] AXILR-96 sync endpoints is still Backlog, so the contract in INTEGRATION.md is a proposal. Drift outbox with client UUIDs, in-order replay in batches, conflicts and rejections parked for the rep, back-off retry, pull with a stored cursor, access-token refresh on 401, sync status icon and sync centre (EN/AR), sign-out warning for unsent changes. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built. Not run: integration tests `integration_test/offline_sync_test.dart` and `app_start_test.dart` (no device or emulator).
+None.
+
+## Merged but not Done
+- AXILR-97 Offline store, sync queue, retry and sync status UI: merged 2026-12-04, PR #10, merge commit 1ee0e18; Plane status Blocked (owner decision) until the app is verified against the real sync endpoints of [BE] AXILR-96. Built against the mock backend at the owner's request; its dependency [BE] AXILR-96 sync endpoints is still Backlog, so the contract in INTEGRATION.md is a proposal. Drift outbox with client UUIDs, in-order replay in batches, conflicts and rejections parked for the rep, back-off retry, pull with a stored cursor, access-token refresh on 401, sync status icon and sync centre (EN/AR), sign-out warning for unsent changes. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built. Not run: integration tests `integration_test/offline_sync_test.dart` and `app_start_test.dart` (no device or emulator).
 
 ## Waiting for review
 None.
 
 ## Blocked
+- AXILR-97 (merged) waits for the real sync endpoints of [BE] AXILR-96 to be verified.
 - Every open Mobile task waits on BE/DB work still in Backlog (checked 2026-12-03): AXILR-99 on the [BE] company config API (AXILR-48, with [DB] AXILR-101); AXILR-97 on the [BE] sync endpoints (AXILR-96, with [DB] AXILR-123); the feature tasks on their BE endpoints and on AXILR-97.
 
 ## Merged PRs
@@ -38,6 +42,8 @@ None.
 | [#6](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/6) | AXILR-44 | feature/AXILR-44-sign-in-shell | 6a96092 |
 | [#7](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/7) | AXILR-44 | docs/AXILR-44-progress | 9fb6b5a |
 | [#8](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/8) | AXILR-154 | feature/AXILR-154-build-flavors | 5dd7fec |
+| [#9](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/9) | AXILR-154 | docs/AXILR-154-progress | a3b6010 |
+| [#10](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/10) | AXILR-97 | feature/AXILR-97-offline-sync | 1ee0e18 |
 
 ## Known issues
 - Stack decisions D1-D7 approved on 2026-12-02; exact versions pinned by AXILR-160 (companion packages listed in STACK.md still need the owner's confirmation). Location package not chosen.
@@ -57,7 +63,7 @@ None.
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | Backlog |
 | AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | Backlog |
 | AXILR-121 | Push registration, notification inbox and badges | S10.1 | Backlog |
-| AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | In Progress |
+| AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | Blocked (merged, waits for AXILR-96) |
 
 ## Next recommended tasks
 AXILR-160, AXILR-44 and AXILR-154 are merged. Android builds need JDK 21 (STACK.md) and a flavor (`--flavor demo`, FLAVORS.md). Next: Mobile tasks whose BE dependencies are Done. Until then, feature work can build screens and offline logic against the mock backend (INTEGRATION.md), but a task is Done only when it works against the merged real BE endpoint. Respect dependencies: a DB schema task precedes its BE task, which precedes its client tasks.
