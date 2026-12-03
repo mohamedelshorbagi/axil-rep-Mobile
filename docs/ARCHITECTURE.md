@@ -14,6 +14,7 @@ lib/shared      widgets and utilities
 assets/i18n     en, ar
 test/           unit and widget tests
 integration_test/
+flavors/        per-company build settings; only flavors/demo is committed (FLAVORS.md, AXILR-154)
 ```
 
 ## Component boundaries and integration points

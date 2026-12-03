@@ -6,6 +6,7 @@ Status date: 2026-12-03. Versions below were pinned by the scaffold task AXILR-1
 | Item | Choice | Version / status |
 |---|---|---|
 | Framework | Flutter (stable channel) | Flutter 3.50.1, Dart 3.14.0 (pubspec requires flutter >=3.50.1, sdk ^3.14.0) |
+| Android build JDK | JDK 21 (verified with Microsoft OpenJDK 21.0.13) | Required: Android lint in release builds crashes on JDK 17 (`List.removeLast`, found in AXILR-154). Point Flutter at it with `flutter config --jdk-dir <jdk-21 path>`; Android Studio's bundled JDK 17 is not enough |
 | State management | flutter_bloc | 9.1.2 (D6) |
 | Local storage / offline queue | Drift (SQLite) | drift 2.35.4, drift_flutter 0.3.1; dev: drift_dev 2.35.3, build_runner 2.17.1 (D6) |
 | Push | firebase_messaging (FCM) | firebase_messaging 17.1.0, firebase_core 5.2.0 (D6); one Firebase project per company, configured by the flavor task |
@@ -45,7 +46,7 @@ flutter pub get
 flutter analyze
 flutter test
 flutter test integration_test   # needs a device or emulator
-flutter build apk --debug
+flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json
 ```
 
 Packages are pinned to exact versions in `pubspec.yaml`; `pubspec.lock` is committed.
