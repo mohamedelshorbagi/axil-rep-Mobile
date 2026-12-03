@@ -50,4 +50,14 @@ flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dar
 ```
 
 Packages are pinned to exact versions in `pubspec.yaml`; `pubspec.lock` is committed.
+
+## Web preview (development only, AXILR-161)
+The app also builds for the web so it can be clicked through in a browser while developing, always with the mock backend (`flavors/demo/dart_defines.json`). It is not a delivery target: stores get the Android and iOS builds only, and no web hosting is planned. The offline store needs two files in `web/`, taken from the official releases and tied to the pinned versions:
+
+| File | Source | Must match |
+|---|---|---|
+| `web/sqlite3.wasm` | https://github.com/simolus3/sqlite3.dart/releases/tag/sqlite3-3.9.2 | sqlite3 3.9.2 (transitive) |
+| `web/drift_worker.js` | https://github.com/simolus3/drift/releases/tag/drift-2.35.4 | drift 2.35.4 |
+
+Replace both whenever drift or sqlite3 changes version in `pubspec.lock`.
 Companion packages added by AXILR-160 and awaiting the owner's confirmation in its PR: drift_flutter, drift_dev, build_runner, firebase_core, intl, material_ui.

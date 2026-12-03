@@ -11,6 +11,7 @@ analyzer:
     - ios/**
     - lib/core/i18n/generated/**
     - "**/*.g.dart"
+    - web/**
 
 linter:
   rules:
