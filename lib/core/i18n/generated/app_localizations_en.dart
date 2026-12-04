@@ -757,4 +757,190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderMarkDone => 'Mark done';
+
+  @override
+  String get checkInNoPinPharmacy =>
+      'This pharmacy has no map pin yet, so the check-in is recorded without a distance.';
+
+  @override
+  String checkInFarPharmacy(int distance, int radius) {
+    return 'You are $distance m from the pharmacy (zone $radius m).';
+  }
+
+  @override
+  String checkInDonePharmacy(String time, int distance) {
+    return 'Checked in at $time · $distance m from the pharmacy';
+  }
+
+  @override
+  String egp(String amount) {
+    return 'EGP $amount';
+  }
+
+  @override
+  String get payCash => 'Cash on delivery';
+
+  @override
+  String get payCredit => 'Credit';
+
+  @override
+  String get salesDeliveriesToday => 'Deliveries today';
+
+  @override
+  String deliveriesDone(int done, int total) {
+    return '$done of $total delivered';
+  }
+
+  @override
+  String get deliveriesNone => 'No deliveries today.';
+
+  @override
+  String get salesSuggested => 'Suggested visits';
+
+  @override
+  String get salesNoSuggestions => 'Nothing to suggest today.';
+
+  @override
+  String suggestStaleStock(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Stock last updated $days days ago',
+      one: 'Stock last updated yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestNoVisit(int days) {
+    return 'No visit for $days days';
+  }
+
+  @override
+  String get deliveryPreparing => 'Preparing';
+
+  @override
+  String get deliveryOnTheWay => 'On the way';
+
+  @override
+  String get deliveryDelivered => 'Delivered';
+
+  @override
+  String get deliveryNotSent => 'Not sent yet; it syncs when you have signal.';
+
+  @override
+  String deliveryProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deliveryStart => 'Start delivery';
+
+  @override
+  String get deliveryStarted =>
+      'On the way. The pharmacy is told when this syncs.';
+
+  @override
+  String get deliveryCheckInDeliver => 'Check in and deliver';
+
+  @override
+  String deliveryDeliveredAt(String time) {
+    return 'Delivered at $time';
+  }
+
+  @override
+  String deliveryTitle(String id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String get deliveryItems => 'Items';
+
+  @override
+  String get deliveryProof => 'Proof of delivery';
+
+  @override
+  String get deliveryPhotoHelp => 'Photo of the delivered order (required).';
+
+  @override
+  String get deliveryTakePhoto => 'Take photo';
+
+  @override
+  String get deliveryRetake => 'Retake photo';
+
+  @override
+  String get deliveryPhotoMissing => 'Add the delivery photo first.';
+
+  @override
+  String get deliveryCameraDenied =>
+      'The camera is blocked for this app. Allow it in Settings, then try again.';
+
+  @override
+  String get deliveryConfirm => 'Confirm delivered';
+
+  @override
+  String get deliveryDone => 'Delivered. It syncs when you have signal.';
+
+  @override
+  String get pharmaciesSearch => 'Search pharmacy';
+
+  @override
+  String get pharmaciesEmpty =>
+      'No pharmacies yet. They arrive with the next sync.';
+
+  @override
+  String get pharmaciesNoMatch => 'No pharmacy matches your search.';
+
+  @override
+  String pharmacyStockUpdated(String date) {
+    return 'Stock updated $date';
+  }
+
+  @override
+  String get pharmacyContact => 'Contact';
+
+  @override
+  String get pharmacyPhone => 'Phone';
+
+  @override
+  String get pharmacyBestTime => 'Best time to reach';
+
+  @override
+  String get pharmacyStock => 'Stock';
+
+  @override
+  String get pharmacyNoStock => 'No stock reported yet.';
+
+  @override
+  String pharmacyVisited(String time) {
+    return 'Visited today at $time';
+  }
+
+  @override
+  String get pharmacyVisitTitle => 'Pharmacy visit';
+
+  @override
+  String get visitCheckDisplayed => 'Products displayed well';
+
+  @override
+  String get visitCheckStock => 'Stock checked and updated';
+
+  @override
+  String get visitCheckOffer => 'Offer explained to the pharmacist';
+
+  @override
+  String get pharmacyVisitNote => 'Note';
+
+  @override
+  String get pharmacyVisitSave => 'Save visit';
+
+  @override
+  String get pharmacyVisitSaved =>
+      'Pharmacy visit saved. It syncs when you have signal.';
 }

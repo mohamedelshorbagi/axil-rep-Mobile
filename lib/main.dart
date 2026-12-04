@@ -19,6 +19,9 @@ import 'features/auth/bloc/auth_cubit.dart';
 import 'features/auth/data/auth_api.dart';
 import 'features/plan/data/plan_repository.dart';
 import 'features/visits/data/visit_repository.dart';
+import 'core/camera/photo_capture.dart';
+import 'features/deliveries/data/sales_repository.dart';
+import 'features/deliveries/sales_services.dart';
 import 'features/visits/visit_services.dart';
 import 'core/audio/voice_recorder.dart';
 import 'core/location/location_service.dart';
@@ -69,6 +72,13 @@ void main() {
             ? const DemoLocationService()
             : const GeolocatorLocationService(),
         recorder: RecordVoiceRecorder.new,
+      ),
+      sales: SalesServices(
+        repository: SalesRepository(db: db, sync: syncCubit),
+        location: config.useMockApi
+            ? const DemoLocationService()
+            : const GeolocatorLocationService(),
+        camera: ImagePickerPhotoCapture(),
       ),
       showMockBanner: config.useMockApi,
     ),

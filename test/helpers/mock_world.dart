@@ -5,6 +5,7 @@ import 'package:axil_rep_mobile/core/sync/sync_database.dart';
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
 import 'package:axil_rep_mobile/features/auth/data/auth_api.dart';
 import 'package:axil_rep_mobile/features/plan/data/plan_repository.dart';
+import 'package:axil_rep_mobile/features/deliveries/data/sales_repository.dart';
 import 'package:axil_rep_mobile/features/visits/data/visit_repository.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -49,6 +50,8 @@ class MockWorld {
   );
 
   late final VisitRepository visits = VisitRepository(db: db, sync: sync);
+
+  late final SalesRepository sales = SalesRepository(db: db, sync: sync);
 
   /// Signs in a demo account ([key] from [MockBackend.accounts]).
   Future<AuthCubit> signIn([String key = 'medical']) async {
