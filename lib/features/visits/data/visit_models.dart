@@ -33,10 +33,22 @@ class ScheduledVisit {
 
 /// A product the rep can present, from the pulled `product` records.
 class Product {
-  const Product({required this.id, required this.names});
+  const Product({
+    required this.id,
+    required this.names,
+    this.price,
+    this.discountPct = 0,
+  });
 
   final String id;
   final Map<String, String> names;
+
+  /// List price per pack in EGP; null when the product cannot be ordered
+  /// (AXILR-133). Only for the estimate: the BE sets the real price.
+  final double? price;
+
+  /// The product discount in percent (0..100), applied first.
+  final double discountPct;
 
   String name(Locale locale) =>
       names[locale.languageCode] ??
@@ -46,6 +58,7 @@ class Product {
 
   factory Product.fromJson(String id, Map<String, Object?> json) {
     final raw = json['name'];
+    final price = json['price'], disc = json['discountPct'];
     return Product(
       id: id,
       names: {
@@ -53,6 +66,8 @@ class Product {
           for (final e in raw.entries)
             if (e.value is String) e.key: e.value! as String,
       },
+      price: price is num && price > 0 ? price.toDouble() : null,
+      discountPct: disc is num && disc > 0 && disc < 100 ? disc.toDouble() : 0,
     );
   }
 }

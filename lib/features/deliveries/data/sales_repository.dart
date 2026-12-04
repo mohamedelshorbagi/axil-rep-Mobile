@@ -6,6 +6,7 @@ import '../../../core/sync/sync_cubit.dart';
 import '../../../core/sync/sync_database.dart' hide VisitRecord;
 import '../../visits/data/visit_models.dart' show Product;
 import 'delivery_models.dart';
+import 'order_models.dart';
 
 /// Offline-first storage of the sales rep's day (AXILR-107).
 ///
@@ -85,6 +86,61 @@ class SalesRepository {
         },
         'note': visit.note.trim(),
       });
+
+  /// Orders the rep placed for pharmacies (AXILR-133).
+  Stream<List<FieldOrder>> watchOrders() => _records(
+    'order',
+  ).map((rows) => [for (final (_, json) in rows) ?FieldOrder.fromJson(json)]);
+
+  /// Expired-stock returns the rep raised (AXILR-133).
+  Stream<List<ReturnRequest>> watchReturns() => _records('return').map(
+    (rows) => [for (final (_, json) in rows) ?ReturnRequest.fromJson(json)],
+  );
+
+  /// Places an order on behalf of [pharmacyId]; it goes to tele sales like
+  /// any pharmacy order. No price is sent: the BE prices it.
+  Future<void> createOrder({
+    required String id,
+    required String pharmacyId,
+    required Map<String, int> cart,
+    required PayMethod pay,
+    required DateTime at,
+  }) => _sync.enqueue(OrderOps.orderCreate, {
+    'id': id,
+    'pharmacyId': pharmacyId,
+    'onBehalf': true,
+    'createdAt': at.toUtc().toIso8601String(),
+    'lines': [
+      for (final MapEntry(key: p, value: q) in cart.entries)
+        if (q > 0) {'productId': p, 'qty': q},
+    ],
+    'pay': pay.name,
+  });
+
+  /// Raises an expired-stock return for the manager to approve.
+  Future<void> createReturn({
+    required String id,
+    required String pharmacyId,
+    required String productId,
+    required int qty,
+    required String expiry,
+    required String batch,
+    required DateTime at,
+    Photo? photo,
+  }) => _sync.enqueue(OrderOps.returnCreate, {
+    'id': id,
+    'pharmacyId': pharmacyId,
+    'onBehalf': true,
+    'createdAt': at.toUtc().toIso8601String(),
+    'productId': productId,
+    'qty': qty,
+    'expiry': expiry,
+    'batch': batch.trim(),
+    if (photo != null) ...{
+      'photo': base64Encode(photo.bytes),
+      'mime': photo.mime,
+    },
+  });
 
   Stream<List<(String, Map<String, Object?>)>> _records(String entity) =>
       (_db.select(

@@ -943,4 +943,170 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pharmacyVisitSaved =>
       'Pharmacy visit saved. It syncs when you have signal.';
+
+  @override
+  String get orderOnBehalf => 'Order on behalf';
+
+  @override
+  String get orderNoProducts => 'No products can be ordered yet.';
+
+  @override
+  String orderDiscount(String pct) {
+    return '$pct% off';
+  }
+
+  @override
+  String get orderLess => 'Less';
+
+  @override
+  String get orderMore => 'More';
+
+  @override
+  String get orderSetQty => 'OK';
+
+  @override
+  String get orderToTeleSales => 'Goes to tele sales like any pharmacy order.';
+
+  @override
+  String get orderEstimate => 'Estimated total before cash discount';
+
+  @override
+  String get orderEstimateNote => 'The company sets the final price.';
+
+  @override
+  String get orderSend => 'Send order';
+
+  @override
+  String get orderSent =>
+      'Order sent to tele sales. It syncs when you have signal.';
+
+  @override
+  String orderNumber(String number) {
+    return 'Order #$number';
+  }
+
+  @override
+  String get orderNotSent => 'Waiting to send';
+
+  @override
+  String orderPacks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count packs',
+      one: '1 pack',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderStatusPreorder => 'Pre-order';
+
+  @override
+  String get orderStatusRequested => 'Requested';
+
+  @override
+  String get orderStatusAwaiting => 'Awaiting discount decision';
+
+  @override
+  String get orderStatusAccepted => 'Accepted';
+
+  @override
+  String get orderStatusPreparing => 'Preparing';
+
+  @override
+  String get orderStatusOnTheWay => 'On the way';
+
+  @override
+  String get orderStatusDelivered => 'Delivered';
+
+  @override
+  String get orderStatusCancelled => 'Cancelled';
+
+  @override
+  String get orderStatusRejected => 'Rejected';
+
+  @override
+  String get pharmacyOrders => 'Orders on behalf';
+
+  @override
+  String get pharmacyReturns => 'Returns';
+
+  @override
+  String get pharmacyNoOrders => 'No orders yet.';
+
+  @override
+  String get pharmacyNoReturns => 'No returns yet.';
+
+  @override
+  String get returnNew => 'New return';
+
+  @override
+  String get returnTitle => 'Expired-stock return';
+
+  @override
+  String get returnPickPharmacy => 'Which pharmacy is the return for?';
+
+  @override
+  String get returnProduct => 'Product';
+
+  @override
+  String get returnQty => 'Quantity (packs)';
+
+  @override
+  String get returnExpiry => 'Expiry month';
+
+  @override
+  String get returnBatch => 'Batch number';
+
+  @override
+  String get returnPhoto => 'Photo of the packs (optional)';
+
+  @override
+  String get returnPhotoAdded => 'Photo added';
+
+  @override
+  String get returnSend => 'Send for approval';
+
+  @override
+  String get returnSent =>
+      'Return sent for approval. It syncs when you have signal.';
+
+  @override
+  String get returnNeedProduct => 'Choose the product';
+
+  @override
+  String get returnNeedQty => 'Enter 1 to 9999 packs';
+
+  @override
+  String get returnNeedExpiry => 'Choose the expiry month';
+
+  @override
+  String get returnNeedBatch => 'Enter the batch number';
+
+  @override
+  String returnLine(String product, int qty) {
+    return '$product × $qty';
+  }
+
+  @override
+  String returnDetails(String month, String batch) {
+    return 'Expiry $month · batch $batch';
+  }
+
+  @override
+  String get returnStatusPending => 'Waiting for approval';
+
+  @override
+  String get returnStatusApproved => 'Approved';
+
+  @override
+  String get returnStatusRejected => 'Rejected';
+
+  @override
+  String get returnReplacement => 'Replacement on the next delivery';
+
+  @override
+  String get returnsEmpty =>
+      'No returns yet. Raise one from here or from a pharmacy.';
 }

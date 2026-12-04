@@ -144,6 +144,44 @@ extension on MockBackend {
         'data': e.value,
       });
     }
+    // Two earlier returns (AXILR-133): one approved, one rejected.
+    String earlier(int days) =>
+        now.subtract(Duration(days: days)).toUtc().toIso8601String();
+    final returns = {
+      'ret-demo-1': {
+        'pharmacyId': 'ph-nour',
+        'productId': 'gastrimed',
+        'qty': 8,
+        'expiry': '2026-09',
+        'batch': 'GM-2510',
+        'createdAt': earlier(6),
+        'number': 'R-204',
+        'status': 'approved',
+        'hasPhoto': true,
+      },
+      'ret-demo-2': {
+        'pharmacyId': 'ph-shifa',
+        'productId': 'airvent',
+        'qty': 3,
+        'expiry': '2027-03',
+        'batch': 'AV-2603',
+        'createdAt': earlier(3),
+        'number': 'R-207',
+        'status': 'rejected',
+        'reason': {
+          'en': 'Not expired yet; return it after March 2027.',
+          'ar': 'لم تنتهِ صلاحيته بعد؛ أعده بعد مارس 2027.',
+        },
+      },
+    };
+    for (final e in returns.entries) {
+      _changes.add({
+        'entity': 'return',
+        'id': e.key,
+        'deleted': false,
+        'data': {'id': e.key, ...e.value},
+      });
+    }
   }
 
   /// The latest version of a record, or null.
@@ -205,6 +243,57 @@ extension on MockBackend {
           p['id'],
           (d) => {...d, ...p},
         ),
+        'order.create' => _orderOnBehalf(p),
+        // The photo is stored by the BE; the record only says there is one.
+        'return.create' => {
+          'entity': 'return',
+          'id': p['id'],
+          'deleted': false,
+          'data': {
+            for (final e in p.entries)
+              if (e.key != 'photo' && e.key != 'mime') e.key: e.value,
+            'number': 'R-${210 + _count('return')}',
+            'status': 'pending',
+            'hasPhoto': p['photo'] is String,
+          },
+        },
         _ => null,
       };
+
+  int _count(String entity) => {
+    for (final c in _changes)
+      if (c['entity'] == entity) c['id'],
+  }.length;
+
+  /// Prices the order as the BE would (product discount, then 2% cash
+  /// discount for cash orders) and gives it the next order number. A
+  /// replayed client ID keeps its first number.
+  Map<String, Object?> _orderOnBehalf(Map<String, Object?> p) {
+    final existing = _latest('order', p['id']);
+    if (existing != null) return existing;
+    var net = 0.0;
+    final lines = p['lines'];
+    if (lines is List<Object?>) {
+      for (final l in lines) {
+        if (l is! Map<String, Object?>) continue;
+        final product = _demoProducts[l['productId']];
+        final price = product?['price'], qty = l['qty'];
+        if (price is! num || qty is! int) continue;
+        final disc = product!['discountPct'];
+        net += price * qty * (1 - (disc is num ? disc : 0) / 100);
+      }
+    }
+    if (p['pay'] == 'cash') net *= 0.98;
+    return {
+      'entity': 'order',
+      'id': p['id'],
+      'deleted': false,
+      'data': {
+        ...p,
+        'number': '${10490 + _count('order')}',
+        'status': 'requested',
+        'total': (net * 100).roundToDouble() / 100,
+      },
+    };
+  }
 }
