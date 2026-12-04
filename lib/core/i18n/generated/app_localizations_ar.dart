@@ -436,4 +436,164 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get planDemoRejectReason =>
       'انقل زيارة مسائية واحدة إلى الصباح من فضلك.';
+
+  @override
+  String get todayNoVisits => 'لا توجد زيارات مجدولة اليوم';
+
+  @override
+  String get todayNoVisitsHelp =>
+      'تأتي الزيارات من خطتك الأسبوعية المعتمدة. يمكنك إضافة زيارة غير مخططة.';
+
+  @override
+  String todayProgress(int done, int total) {
+    return 'تمت $done من $total زيارات';
+  }
+
+  @override
+  String get todayNext => 'الزيارة التالية';
+
+  @override
+  String get todayStops => 'محطات اليوم';
+
+  @override
+  String get visitStart => 'ابدأ الزيارة';
+
+  @override
+  String get visitContinue => 'متابعة الزيارة';
+
+  @override
+  String get visitAddUnplanned => 'إضافة زيارة غير مخططة';
+
+  @override
+  String get visitPickAccount => 'من تزور؟';
+
+  @override
+  String get visitStatusDone => 'تمت';
+
+  @override
+  String get visitStatusInProgress => 'جارية';
+
+  @override
+  String get visitUnplanned => 'غير مخططة';
+
+  @override
+  String get checkInTitle => 'تسجيل الوصول';
+
+  @override
+  String get checkInHelp =>
+      'سجّل وصولك عند الوصول. يُقرأ موقعك مرة واحدة الآن.';
+
+  @override
+  String get checkInNoPin =>
+      'لا يوجد موقع على الخريطة لهذا الطبيب بعد، لذلك يُسجَّل الوصول بدون مسافة.';
+
+  @override
+  String get checkInButton => 'سجّل الوصول هنا';
+
+  @override
+  String get checkInLocating => 'جارٍ تحديد موقعك…';
+
+  @override
+  String get checkInDenied =>
+      'الموقع مطلوب لتسجيل الوصول. اسمح به عندما يطلبه الهاتف.';
+
+  @override
+  String get checkInDeniedForever =>
+      'الموقع محظور لهذا التطبيق. اسمح به من الإعدادات ثم حاول مرة أخرى.';
+
+  @override
+  String get checkInOff =>
+      'الموقع مغلق على هذا الهاتف. شغّله ثم حاول مرة أخرى.';
+
+  @override
+  String get checkInUnavailable =>
+      'تعذر تحديد موقعك. اقترب من نافذة أو اخرج وحاول مرة أخرى.';
+
+  @override
+  String get checkInOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get checkInTryAgain => 'حاول مرة أخرى';
+
+  @override
+  String checkInFar(int distance, int radius) {
+    return 'أنت على بعد $distance م من العيادة (النطاق $radius م).';
+  }
+
+  @override
+  String get checkInFarHelp =>
+      'يمكنك تسجيل الوصول مع ذكر السبب، وسيظهر لمشرفك.';
+
+  @override
+  String get checkInFarReason => 'السبب';
+
+  @override
+  String get checkInAnyway => 'سجّل الوصول على أي حال';
+
+  @override
+  String checkInDone(String time, int distance) {
+    return 'تم تسجيل الوصول $time · على بعد $distance م من العيادة';
+  }
+
+  @override
+  String checkInDoneNoPin(String time) {
+    return 'تم تسجيل الوصول $time';
+  }
+
+  @override
+  String get checkInFlagged => 'خارج النطاق. سيرى مشرفك السبب.';
+
+  @override
+  String get checkInMocked => 'تم اكتشاف موقع وهمي. سيظهر لمشرفك.';
+
+  @override
+  String get visitProducts => 'المنتجات المعروضة';
+
+  @override
+  String get visitFeedback => 'رأي الطبيب';
+
+  @override
+  String get feedbackPositive => 'إيجابي';
+
+  @override
+  String get feedbackNeutral => 'محايد';
+
+  @override
+  String get feedbackConcerned => 'متحفظ';
+
+  @override
+  String get visitNotes => 'ملاحظات';
+
+  @override
+  String get visitVoiceNotes => 'ملاحظات صوتية';
+
+  @override
+  String get visitRecord => 'اضغط للتسجيل';
+
+  @override
+  String get visitStopRecording => 'إيقاف التسجيل';
+
+  @override
+  String get visitRecording => 'جارٍ التسجيل';
+
+  @override
+  String get visitVoiceLimit => 'حتى دقيقتين لكل ملاحظة.';
+
+  @override
+  String visitVoiceNote(int n) {
+    return 'ملاحظة $n';
+  }
+
+  @override
+  String get visitDeleteNote => 'حذف';
+
+  @override
+  String get visitMicDenied =>
+      'الميكروفون مطلوب للملاحظات الصوتية. اسمح به من الإعدادات.';
+
+  @override
+  String get visitFinish => 'إنهاء الزيارة';
+
+  @override
+  String get visitSaved => 'تم حفظ الزيارة. ستتم المزامنة عند توفر الشبكة.';
 }

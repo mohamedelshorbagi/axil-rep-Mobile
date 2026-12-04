@@ -3,6 +3,7 @@ import 'package:axil_rep_mobile/core/config/branding_cubit.dart';
 import 'package:axil_rep_mobile/core/sync/sync_cubit.dart';
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
 import 'package:axil_rep_mobile/features/plan/data/plan_repository.dart';
+import 'package:axil_rep_mobile/features/visits/visit_services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +19,7 @@ Future<SyncCubit> pumpFieldApp(
   SyncCubit? sync,
   BrandingCubit? branding,
   PlanRepository? plan,
+  VisitServices? visits,
   bool demoTools = false,
 }) async {
   final syncCubit = sync ?? testSyncCubit(cubit);
@@ -27,6 +29,7 @@ Future<SyncCubit> pumpFieldApp(
       syncCubit: syncCubit,
       brandingCubit: branding,
       planRepository: plan,
+      visits: visits,
       locale: locale,
       showMockBanner: demoTools,
     ),

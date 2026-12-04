@@ -1,11 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/auth/field_role.dart';
 import '../../core/auth/session.dart';
 import '../../core/config/branding_cubit.dart';
 import '../../core/i18n/generated/app_localizations.dart';
 import '../plan/data/plan_repository.dart';
 import '../plan/view/plan_screen.dart';
+import '../visits/view/today_tab.dart';
+import '../visits/visit_services.dart';
 import '../sync/view/sync_status_button.dart';
 import 'more_tab.dart';
 import 'shell_tab.dart';
@@ -17,6 +20,7 @@ class AppShell extends StatefulWidget {
     required this.session,
     this.demoTools = false,
     this.planRepository,
+    this.visits,
   });
 
   final Session session;
@@ -26,6 +30,9 @@ class AppShell extends StatefulWidget {
 
   /// Weekly plan storage (AXILR-109); null shows the placeholder.
   final PlanRepository? planRepository;
+
+  /// Medical rep visits (AXILR-82); null keeps Today as a placeholder.
+  final VisitServices? visits;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -59,6 +66,14 @@ class _AppShellState extends State<AppShell> {
           session: widget.session,
           demoTools: widget.demoTools,
         ),
+        ShellTab.today
+            when widget.visits != null &&
+                widget.session.activeRole == FieldRole.medical =>
+          TodayTab(
+            repository: widget.visits!.repository,
+            location: widget.visits!.location,
+            recorder: widget.visits!.recorder,
+          ),
         ShellTab.plan when widget.planRepository != null => PlanTab(
           repository: widget.planRepository!,
           demoTools: widget.demoTools,

@@ -19,7 +19,12 @@ class CompanyConfig {
     this.locales = appLocales,
     this.defaultLocale,
     this.modules = const {},
+    this.visitRadiusM = defaultVisitRadiusM,
   });
+
+  /// Medical rep visit check-in zone in metres. ASSUMED 200 m until the BRD
+  /// confirms it; each company can change it in its config (`rules`).
+  static const defaultVisitRadiusM = 200;
 
   /// Languages the app itself is translated into.
   static const appLocales = [Locale('en'), Locale('ar')];
@@ -50,6 +55,10 @@ class CompanyConfig {
 
   /// Module switches; a module that is not listed is on.
   final Map<String, bool> modules;
+
+  /// How far from the doctor a visit check-in counts as on site. Farther is
+  /// allowed with a reason and flagged; the BE decides in the end.
+  final int visitRadiusM;
 
   /// The company name in [locale], falling back to English, then any name.
   String? nameFor(Locale locale) =>
@@ -105,6 +114,10 @@ class CompanyConfig {
       modules: {
         for (final e in _map(json['modules']).entries)
           if (e.value is bool) e.key: e.value! as bool,
+      },
+      visitRadiusM: switch (_map(json['rules'])['visitCheckInRadiusM']) {
+        final int m when m > 0 => m,
+        _ => defaultVisitRadiusM,
       },
     );
   }

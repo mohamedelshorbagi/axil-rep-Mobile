@@ -18,6 +18,10 @@ import 'core/sync/sync_queue.dart';
 import 'features/auth/bloc/auth_cubit.dart';
 import 'features/auth/data/auth_api.dart';
 import 'features/plan/data/plan_repository.dart';
+import 'features/visits/data/visit_repository.dart';
+import 'features/visits/visit_services.dart';
+import 'core/audio/voice_recorder.dart';
+import 'core/location/location_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,6 +61,14 @@ void main() {
         sync: syncCubit,
         api: apiClient,
         token: authCubit.accessToken,
+      ),
+      visits: VisitServices(
+        repository: VisitRepository(db: db, sync: syncCubit),
+        // The mock build stands at a fixed demo spot; real builds use GPS.
+        location: config.useMockApi
+            ? const DemoLocationService()
+            : const GeolocatorLocationService(),
+        recorder: RecordVoiceRecorder.new,
       ),
       showMockBanner: config.useMockApi,
     ),

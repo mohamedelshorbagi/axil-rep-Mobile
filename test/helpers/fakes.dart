@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:axil_rep_mobile/core/auth/session.dart';
 import 'package:axil_rep_mobile/core/auth/session_store.dart';
+import 'package:axil_rep_mobile/core/audio/voice_recorder.dart';
+import 'package:axil_rep_mobile/core/location/location_service.dart';
 import 'package:axil_rep_mobile/core/networking/api_client.dart';
 import 'package:axil_rep_mobile/core/sync/sync_api.dart';
 import 'package:axil_rep_mobile/core/sync/sync_cubit.dart';
@@ -207,3 +209,59 @@ ApiClient configApi(Map<String, Object?>? config) => ApiClient(
   baseUrl: Uri.parse('https://api.example.test/'),
   httpClient: configClient(config),
 );
+
+/// Location for tests: answers [result] and counts the requests.
+class FakeLocationService implements LocationService {
+  FakeLocationService([this.result = const FakeLocationAt.demo()]);
+
+  LocationResult result;
+  int requests = 0;
+  int settingsOpened = 0;
+
+  @override
+  Future<LocationResult> current() async {
+    requests++;
+    return result;
+  }
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+}
+
+/// The demo spot of the mock build, as a test fix.
+class FakeLocationAt extends LocationFix {
+  const FakeLocationAt.demo({super.mocked})
+    : super(
+        lat: DemoLocationService.demoLat,
+        lng: DemoLocationService.demoLng,
+        accuracyM: 10,
+      );
+}
+
+/// Microphone for tests: [granted] decides the permission; stop() returns
+/// a few bytes of "audio".
+class FakeVoiceRecorder implements VoiceRecorder {
+  FakeVoiceRecorder({this.granted = true});
+
+  bool granted;
+  bool recording = false;
+
+  @override
+  Future<bool> start() async {
+    if (!granted) return false;
+    recording = true;
+    return true;
+  }
+
+  @override
+  Future<VoiceClip?> stop() async {
+    recording = false;
+    return const VoiceClip(bytes: [1, 2, 3, 4], duration: Duration(seconds: 3));
+  }
+
+  @override
+  Future<void> cancel() async => recording = false;
+
+  @override
+  Future<void> dispose() async {}
+}

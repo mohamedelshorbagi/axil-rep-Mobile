@@ -86,6 +86,24 @@ class PlanDrafts extends Table {
   Set<Column<Object>> get primaryKey => {weekStart};
 }
 
+/// Visits the rep recorded on this phone (AXILR-82): the check-in and the
+/// report while it is being written. What the BE must know goes through the
+/// sync queue; this table only lets the rep leave a visit and come back.
+class VisitRecords extends Table {
+  /// Client-generated visit ID, also used in the queued operations.
+  TextColumn get id => text()();
+
+  /// Local date of the visit, `YYYY-MM-DD`.
+  TextColumn get day => text()();
+
+  /// JSON of the visit.
+  TextColumn get data => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Device settings that are not personal data and survive sign-out: the
 /// cached company config and the language the rep picked (AXILR-99).
 @DataClassName('AppSetting')
@@ -100,7 +118,14 @@ class AppSettings extends Table {
 /// The device's offline store (AXILR-97). Feature tasks add their own tables
 /// here; personal data in it is cleared on sign-out.
 @DriftDatabase(
-  tables: [SyncOperations, SyncedRecords, SyncMeta, AppSettings, PlanDrafts],
+  tables: [
+    SyncOperations,
+    SyncedRecords,
+    SyncMeta,
+    AppSettings,
+    PlanDrafts,
+    VisitRecords,
+  ],
 )
 class SyncDatabase extends _$SyncDatabase {
   SyncDatabase(super.e);
@@ -118,13 +143,14 @@ class SyncDatabase extends _$SyncDatabase {
   );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(appSettings);
       if (from < 3) await m.createTable(planDrafts);
+      if (from < 4) await m.createTable(visitRecords);
     },
   );
 
@@ -135,5 +161,6 @@ class SyncDatabase extends _$SyncDatabase {
     await delete(syncedRecords).go();
     await delete(syncMeta).go();
     await delete(planDrafts).go();
+    await delete(visitRecords).go();
   });
 }
