@@ -238,4 +238,199 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageArabic => 'العربية';
+
+  @override
+  String planWeekOf(String range) {
+    return 'Week of $range';
+  }
+
+  @override
+  String planNoPlanTitle(String range) {
+    return 'No plan yet for $range';
+  }
+
+  @override
+  String get planNoPlanBody =>
+      'Your manager reviews it before the week starts.';
+
+  @override
+  String get planAutoOptions => 'Automatic options';
+
+  @override
+  String get planAutoOptionsSub => 'Routes by road distance and visit hours';
+
+  @override
+  String get planFromScratch => 'Build from scratch';
+
+  @override
+  String get planFromScratchSub => 'Pick doctors day by day';
+
+  @override
+  String get planStatusDraft =>
+      'Draft saved on this phone. Submit it for approval.';
+
+  @override
+  String get planStatusDraftResubmit =>
+      'Changes saved on this phone. Submit again to send them.';
+
+  @override
+  String get planStatusWaitingToSend =>
+      'Submitted. It will be sent when you have a connection.';
+
+  @override
+  String get planStatusSubmitted =>
+      'Waiting for your manager. You can still edit until they decide.';
+
+  @override
+  String get planStatusApproved => 'Approved. Locked for editing.';
+
+  @override
+  String get planStatusRejected => 'Sent back by your manager';
+
+  @override
+  String planVisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits',
+      one: '1 visit',
+      zero: 'No visits',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planStatVisits => 'visits';
+
+  @override
+  String get planStatDoctors => 'doctors';
+
+  @override
+  String get planStatOffHours => 'off-hours';
+
+  @override
+  String get dayTypeField => 'Field';
+
+  @override
+  String get dayTypeTraining => 'Training';
+
+  @override
+  String get dayTypeLeave => 'Leave';
+
+  @override
+  String get dayTypeMeeting => 'Meeting';
+
+  @override
+  String get planEdit => 'Edit';
+
+  @override
+  String get planSubmit => 'Submit';
+
+  @override
+  String get planResubmit => 'Submit again';
+
+  @override
+  String get planEditTitle => 'Edit plan';
+
+  @override
+  String get planEditSaved => 'Changes save on this phone';
+
+  @override
+  String get planDayType => 'Day type';
+
+  @override
+  String get planNoVisitsDayType =>
+      'No visits this day. Coverage targets ignore it.';
+
+  @override
+  String get planNoVisitsYet => 'No visits yet.';
+
+  @override
+  String get planAddVisit => 'Add doctor or pharmacy';
+
+  @override
+  String planAllowed(String window) {
+    return 'Allowed $window';
+  }
+
+  @override
+  String get planOutsideHours => 'Outside allowed hours';
+
+  @override
+  String planRemoved(String name) {
+    return 'Removed $name';
+  }
+
+  @override
+  String get planUndo => 'Undo';
+
+  @override
+  String get planAllAdded => 'All your doctors are already on this day.';
+
+  @override
+  String get planNoAccounts =>
+      'Your doctors have not arrived yet. Sync when you have a connection.';
+
+  @override
+  String get planChangeTime => 'Change time';
+
+  @override
+  String get planRemove => 'Remove';
+
+  @override
+  String get planReviewTitle => 'Review and submit';
+
+  @override
+  String get planReviewOffHours => 'Visits outside allowed hours';
+
+  @override
+  String get planReviewOffHoursHelp =>
+      'Give a reason for each one; your manager sees it.';
+
+  @override
+  String get planReasonLabel => 'Reason';
+
+  @override
+  String get planReviewEmpty => 'Add at least one visit before submitting.';
+
+  @override
+  String get planSent => 'Sent to your manager';
+
+  @override
+  String planOption(int n) {
+    return 'Option $n';
+  }
+
+  @override
+  String get planKm => 'km';
+
+  @override
+  String get planHours => 'hours';
+
+  @override
+  String get planSelected => 'Selected';
+
+  @override
+  String get planUseOption => 'Use this option';
+
+  @override
+  String get planOptionsHint =>
+      'A good route, not a perfect one. You can change any visit after choosing.';
+
+  @override
+  String get planOptionsOffline =>
+      'Route options need a connection. Try again when you are online, or build the plan yourself.';
+
+  @override
+  String get planRetry => 'Try again';
+
+  @override
+  String get planDemoApprove => 'Demo: manager approves';
+
+  @override
+  String get planDemoReject => 'Demo: manager sends back';
+
+  @override
+  String get planDemoRejectReason =>
+      'Please move one evening visit to the morning.';
 }

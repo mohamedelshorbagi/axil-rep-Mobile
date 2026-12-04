@@ -14,7 +14,8 @@ import 'package:http/testing.dart';
 
 /// The mock BE behind a switchable network, recording what was sent.
 class Network {
-  Network() : backend = MockBackend(latency: Duration.zero);
+  // No demo doctors: these tests count exactly what the pull returns.
+  Network() : backend = MockBackend(latency: Duration.zero, demoData: false);
 
   final MockBackend backend;
   bool offline = false;

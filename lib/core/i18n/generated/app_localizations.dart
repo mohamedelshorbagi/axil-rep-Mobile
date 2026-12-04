@@ -463,6 +463,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'العربية'**
   String get languageArabic;
+
+  /// No description provided for @planWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {range}'**
+  String planWeekOf(String range);
+
+  /// No description provided for @planNoPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan yet for {range}'**
+  String planNoPlanTitle(String range);
+
+  /// No description provided for @planNoPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your manager reviews it before the week starts.'**
+  String get planNoPlanBody;
+
+  /// No description provided for @planAutoOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic options'**
+  String get planAutoOptions;
+
+  /// No description provided for @planAutoOptionsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes by road distance and visit hours'**
+  String get planAutoOptionsSub;
+
+  /// No description provided for @planFromScratch.
+  ///
+  /// In en, this message translates to:
+  /// **'Build from scratch'**
+  String get planFromScratch;
+
+  /// No description provided for @planFromScratchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick doctors day by day'**
+  String get planFromScratchSub;
+
+  /// No description provided for @planStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved on this phone. Submit it for approval.'**
+  String get planStatusDraft;
+
+  /// No description provided for @planStatusDraftResubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved on this phone. Submit again to send them.'**
+  String get planStatusDraftResubmit;
+
+  /// No description provided for @planStatusWaitingToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted. It will be sent when you have a connection.'**
+  String get planStatusWaitingToSend;
+
+  /// No description provided for @planStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your manager. You can still edit until they decide.'**
+  String get planStatusSubmitted;
+
+  /// No description provided for @planStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. Locked for editing.'**
+  String get planStatusApproved;
+
+  /// No description provided for @planStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back by your manager'**
+  String get planStatusRejected;
+
+  /// No description provided for @planVisitCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No visits} =1{1 visit} other{{count} visits}}'**
+  String planVisitCount(int count);
+
+  /// No description provided for @planStatVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'visits'**
+  String get planStatVisits;
+
+  /// No description provided for @planStatDoctors.
+  ///
+  /// In en, this message translates to:
+  /// **'doctors'**
+  String get planStatDoctors;
+
+  /// No description provided for @planStatOffHours.
+  ///
+  /// In en, this message translates to:
+  /// **'off-hours'**
+  String get planStatOffHours;
+
+  /// No description provided for @dayTypeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get dayTypeField;
+
+  /// No description provided for @dayTypeTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get dayTypeTraining;
+
+  /// No description provided for @dayTypeLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get dayTypeLeave;
+
+  /// No description provided for @dayTypeMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting'**
+  String get dayTypeMeeting;
+
+  /// No description provided for @planEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get planEdit;
+
+  /// No description provided for @planSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get planSubmit;
+
+  /// No description provided for @planResubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit again'**
+  String get planResubmit;
+
+  /// No description provided for @planEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get planEditTitle;
+
+  /// No description provided for @planEditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes save on this phone'**
+  String get planEditSaved;
+
+  /// No description provided for @planDayType.
+  ///
+  /// In en, this message translates to:
+  /// **'Day type'**
+  String get planDayType;
+
+  /// No description provided for @planNoVisitsDayType.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits this day. Coverage targets ignore it.'**
+  String get planNoVisitsDayType;
+
+  /// No description provided for @planNoVisitsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits yet.'**
+  String get planNoVisitsYet;
+
+  /// No description provided for @planAddVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add doctor or pharmacy'**
+  String get planAddVisit;
+
+  /// No description provided for @planAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed {window}'**
+  String planAllowed(String window);
+
+  /// No description provided for @planOutsideHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside allowed hours'**
+  String get planOutsideHours;
+
+  /// No description provided for @planRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}'**
+  String planRemoved(String name);
+
+  /// No description provided for @planUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get planUndo;
+
+  /// No description provided for @planAllAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'All your doctors are already on this day.'**
+  String get planAllAdded;
+
+  /// No description provided for @planNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your doctors have not arrived yet. Sync when you have a connection.'**
+  String get planNoAccounts;
+
+  /// No description provided for @planChangeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get planChangeTime;
+
+  /// No description provided for @planRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get planRemove;
+
+  /// No description provided for @planReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and submit'**
+  String get planReviewTitle;
+
+  /// No description provided for @planReviewOffHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits outside allowed hours'**
+  String get planReviewOffHours;
+
+  /// No description provided for @planReviewOffHoursHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a reason for each one; your manager sees it.'**
+  String get planReviewOffHoursHelp;
+
+  /// No description provided for @planReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get planReasonLabel;
+
+  /// No description provided for @planReviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one visit before submitting.'**
+  String get planReviewEmpty;
+
+  /// No description provided for @planSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your manager'**
+  String get planSent;
+
+  /// No description provided for @planOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {n}'**
+  String planOption(int n);
+
+  /// No description provided for @planKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get planKm;
+
+  /// No description provided for @planHours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get planHours;
+
+  /// No description provided for @planSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get planSelected;
+
+  /// No description provided for @planUseOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this option'**
+  String get planUseOption;
+
+  /// No description provided for @planOptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A good route, not a perfect one. You can change any visit after choosing.'**
+  String get planOptionsHint;
+
+  /// No description provided for @planOptionsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Route options need a connection. Try again when you are online, or build the plan yourself.'**
+  String get planOptionsOffline;
+
+  /// No description provided for @planRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get planRetry;
+
+  /// No description provided for @planDemoApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: manager approves'**
+  String get planDemoApprove;
+
+  /// No description provided for @planDemoReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: manager sends back'**
+  String get planDemoReject;
+
+  /// No description provided for @planDemoRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Please move one evening visit to the morning.'**
+  String get planDemoRejectReason;
 }
 
 class _AppLocalizationsDelegate

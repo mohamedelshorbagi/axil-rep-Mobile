@@ -4,6 +4,7 @@ import 'package:axil_rep_mobile/core/sync/sync_cubit.dart';
 import 'package:axil_rep_mobile/core/sync/sync_database.dart';
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
 import 'package:axil_rep_mobile/features/auth/data/auth_api.dart';
+import 'package:axil_rep_mobile/features/plan/data/plan_repository.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -38,6 +39,13 @@ class MockWorld {
   );
 
   late final SyncCubit sync = testSyncCubit(auth, db: db, client: client);
+
+  late final PlanRepository plan = PlanRepository(
+    db: db,
+    sync: sync,
+    api: ApiClient(baseUrl: MockBackend.mockBaseUrl, httpClient: client),
+    token: auth.accessToken,
+  );
 
   /// Signs in a demo account ([key] from [MockBackend.accounts]).
   Future<AuthCubit> signIn([String key = 'medical']) async {

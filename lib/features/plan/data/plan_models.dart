@@ -1,0 +1,288 @@
+import 'package:material_ui/material_ui.dart';
+
+/// A doctor or linked pharmacy the rep may visit, as the BE sends it in the
+/// pulled `account` records (proposed contract, docs/INTEGRATION.md).
+@immutable
+class PlanAccount {
+  const PlanAccount({
+    required this.id,
+    required this.names,
+    this.specialties = const {},
+    this.accountClass = '',
+    this.isPharmacy = false,
+    this.windowStart,
+    this.windowEnd,
+  });
+
+  final String id;
+
+  /// Display name per language code.
+  final Map<String, String> names;
+  final Map<String, String> specialties;
+
+  /// Doctor class (A, B, C); empty for pharmacies.
+  final String accountClass;
+  final bool isPharmacy;
+
+  /// Hours in which visits are allowed, in minutes after midnight.
+  final int? windowStart;
+  final int? windowEnd;
+
+  String name(Locale locale) => _pick(names, locale);
+  String specialty(Locale locale) => _pick(specialties, locale);
+
+  /// True when a visit at [minutes] falls outside the allowed hours.
+  bool isOffHours(int minutes) {
+    final start = windowStart, end = windowEnd;
+    if (start == null || end == null) return false;
+    return minutes < start || minutes > end;
+  }
+
+  String? get windowLabel => windowStart == null || windowEnd == null
+      ? null
+      : '${formatMinutes(windowStart!)}–${formatMinutes(windowEnd!)}';
+
+  factory PlanAccount.fromJson(String id, Map<String, Object?> json) {
+    final window = json['window'];
+    int? start, end;
+    if (window is Map<String, Object?>) {
+      start = parseMinutes(window['from']);
+      end = parseMinutes(window['to']);
+    }
+    return PlanAccount(
+      id: id,
+      names: _strings(json['name']),
+      specialties: _strings(json['specialty']),
+      accountClass: json['class'] is String ? json['class']! as String : '',
+      isPharmacy: json['type'] == 'pharmacy',
+      windowStart: start,
+      windowEnd: end,
+    );
+  }
+
+  static String _pick(Map<String, String> m, Locale locale) =>
+      m[locale.languageCode] ?? m['en'] ?? (m.isEmpty ? '' : m.values.first);
+
+  static Map<String, String> _strings(Object? value) => {
+    if (value is Map<String, Object?>)
+      for (final e in value.entries)
+        if (e.value is String) e.key: e.value! as String,
+  };
+}
+
+/// What a working day is used for. Only field days hold visits.
+enum DayType { field, training, leave, meeting }
+
+@immutable
+class PlanVisit {
+  const PlanVisit({
+    required this.accountId,
+    required this.minutes,
+    this.offHoursReason,
+  });
+
+  final String accountId;
+
+  /// Planned time, in minutes after midnight.
+  final int minutes;
+
+  /// Why the visit is outside the doctor's hours; required to submit.
+  final String? offHoursReason;
+
+  PlanVisit copyWith({int? minutes, String? offHoursReason}) => PlanVisit(
+    accountId: accountId,
+    minutes: minutes ?? this.minutes,
+    offHoursReason: offHoursReason ?? this.offHoursReason,
+  );
+
+  Map<String, Object?> toJson() => {
+    'accountId': accountId,
+    'time': formatMinutes(minutes),
+    if (offHoursReason case final reason? when reason.trim().isNotEmpty)
+      'offHoursReason': reason.trim(),
+  };
+
+  static PlanVisit? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final id = json['accountId'], time = parseMinutes(json['time']);
+    if (id is! String || time == null) return null;
+    final reason = json['offHoursReason'];
+    return PlanVisit(
+      accountId: id,
+      minutes: time,
+      offHoursReason: reason is String ? reason : null,
+    );
+  }
+}
+
+@immutable
+class PlanDay {
+  const PlanDay({
+    required this.date,
+    this.type = DayType.field,
+    this.visits = const [],
+  });
+
+  final DateTime date;
+  final DayType type;
+
+  /// Visits in time order; empty unless [type] is field.
+  final List<PlanVisit> visits;
+
+  PlanDay copyWith({DayType? type, List<PlanVisit>? visits}) => PlanDay(
+    date: date,
+    type: type ?? this.type,
+    visits: visits ?? this.visits,
+  );
+
+  /// Visits that count: none on training, leave or meeting days.
+  List<PlanVisit> get countedVisits =>
+      type == DayType.field ? visits : const [];
+
+  Map<String, Object?> toJson() => {
+    'date': isoDate(date),
+    'type': type.name,
+    'visits': [for (final v in countedVisits) v.toJson()],
+  };
+
+  static PlanDay? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final date = DateTime.tryParse(json['date'] as String? ?? '');
+    if (date == null) return null;
+    final type =
+        DayType.values.where((t) => t.name == json['type']).firstOrNull ??
+        DayType.field;
+    final raw = json['visits'];
+    final visits = [
+      if (raw is List<Object?>)
+        for (final v in raw) ?PlanVisit.fromJson(v),
+    ]..sort((a, b) => a.minutes.compareTo(b.minutes));
+    return PlanDay(date: dateOnly(date), type: type, visits: visits);
+  }
+}
+
+/// A rep's plan for one working week (Sunday to Thursday).
+@immutable
+class WeekPlan {
+  const WeekPlan({required this.weekStart, required this.days});
+
+  /// An empty field week starting on [weekStart].
+  factory WeekPlan.empty(DateTime weekStart) => WeekPlan(
+    weekStart: dateOnly(weekStart),
+    days: [
+      for (var i = 0; i < workDays; i++)
+        PlanDay(date: dateOnly(weekStart).add(Duration(days: i))),
+    ],
+  );
+
+  static const workDays = 5;
+
+  final DateTime weekStart;
+  final List<PlanDay> days;
+
+  String get id => isoDate(weekStart);
+
+  List<PlanVisit> get visits => [for (final d in days) ...d.countedVisits];
+
+  WeekPlan replaceDay(int index, PlanDay day) => WeekPlan(
+    weekStart: weekStart,
+    days: [for (var i = 0; i < days.length; i++) i == index ? day : days[i]],
+  );
+
+  /// Visits outside their account's allowed hours.
+  List<PlanVisit> offHours(Map<String, PlanAccount> accounts) => [
+    for (final v in visits)
+      if (accounts[v.accountId]?.isOffHours(v.minutes) ?? false) v,
+  ];
+
+  /// Off-hours visits still without a reason; they block submitting.
+  List<PlanVisit> missingReasons(Map<String, PlanAccount> accounts) => [
+    for (final v in offHours(accounts))
+      if ((v.offHoursReason ?? '').trim().isEmpty) v,
+  ];
+
+  Map<String, Object?> toJson() => {
+    'weekStart': id,
+    'days': [for (final d in days) d.toJson()],
+  };
+
+  static WeekPlan? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final start = DateTime.tryParse(json['weekStart'] as String? ?? '');
+    final raw = json['days'];
+    if (start == null || raw is! List<Object?>) return null;
+    final empty = WeekPlan.empty(start);
+    final parsed = [for (final d in raw) ?PlanDay.fromJson(d)];
+    final byDate = {for (final day in parsed) isoDate(day.date): day};
+    return WeekPlan(
+      weekStart: empty.weekStart,
+      days: [for (final d in empty.days) byDate[isoDate(d.date)] ?? d],
+    );
+  }
+}
+
+/// Where the plan stands with the manager.
+enum PlanStatus { none, draft, submitted, approved, rejected }
+
+/// A route the BE proposes for the week (MR-03).
+@immutable
+class RouteOption {
+  const RouteOption({
+    required this.id,
+    required this.plan,
+    required this.km,
+    required this.hours,
+    required this.notes,
+  });
+
+  final String id;
+  final WeekPlan plan;
+  final num km;
+  final num hours;
+  final Map<String, String> notes;
+
+  String note(Locale locale) => notes[locale.languageCode] ?? notes['en'] ?? '';
+
+  static RouteOption? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final plan = WeekPlan.fromJson(json['plan']);
+    final id = json['id'];
+    if (plan == null || id is! String) return null;
+    return RouteOption(
+      id: id,
+      plan: plan,
+      km: json['km'] is num ? json['km']! as num : 0,
+      hours: json['hours'] is num ? json['hours']! as num : 0,
+      notes: PlanAccount._strings(json['note']),
+    );
+  }
+}
+
+/// The Sunday that starts the working week after the one containing [now].
+DateTime nextWeekStart(DateTime now) {
+  final today = dateOnly(now);
+  // DateTime.weekday: Monday 1 … Sunday 7.
+  final daysToSunday = 7 - (today.weekday % 7);
+  return today.add(Duration(days: daysToSunday));
+}
+
+DateTime dateOnly(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+
+String isoDate(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// `HH:mm` to minutes after midnight; null when malformed.
+int? parseMinutes(Object? value) {
+  if (value is! String) return null;
+  final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(value);
+  if (m == null) return null;
+  final h = int.parse(m[1]!), min = int.parse(m[2]!);
+  if (h > 23 || min > 59) return null;
+  return h * 60 + min;
+}
+
+String formatMinutes(int minutes) =>
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
+    '${(minutes % 60).toString().padLeft(2, '0')}';
