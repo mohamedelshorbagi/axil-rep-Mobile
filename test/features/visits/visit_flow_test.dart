@@ -91,6 +91,16 @@ void main() {
       (op.kind, jsonDecode(op.payload) as Map<String, Object?>),
   ];
 
+  /// A doctor visit needs a product presented and rated (AXILR-136).
+  Future<void> present(
+    WidgetTester tester, [
+    String product = 'cardiora',
+    int stars = 4,
+  ]) async {
+    await tapKey(tester, 'visit.product.$product');
+    await tapKey(tester, 'visit.rating.$product.$stars');
+  }
+
   Future<void> closeApp(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(world.db.close);
@@ -109,7 +119,7 @@ void main() {
     expect(find.byKey(const Key('visit.checkedIn')), findsOneWidget);
     expect(find.byKey(const Key('visit.flagged')), findsNothing);
 
-    await tapKey(tester, 'visit.product.cardiora');
+    await present(tester);
     await tapKey(tester, 'visit.feedback.positive');
     await tester.enterText(
       find.byKey(const Key('visit.notes')),
@@ -134,6 +144,8 @@ void main() {
     final ops = pending();
     final report = ops.firstWhere((o) => o.$1 == VisitRepository.reportKind);
     expect(report.$2['products'], ['cardiora']);
+    expect(report.$2['ratings'], {'cardiora': 4});
+    expect(report.$2['jointVisit'], isFalse);
     expect(report.$2['feedback'], 'positive');
     expect(report.$2['notes'], 'Asked about the combination with Lipovan.');
     final voice = ops.firstWhere((o) => o.$1 == VisitRepository.voiceKind);
@@ -204,6 +216,7 @@ void main() {
     world.offline = true;
     await tapKey(tester, 'today.start');
     await tapKey(tester, 'visit.checkIn');
+    await present(tester);
     await tapKey(tester, 'visit.finish');
     expect(pending().map((o) => o.$1), [
       VisitRepository.checkInKind,
@@ -232,9 +245,15 @@ void main() {
     );
     await settle(tester);
     await tapKey(tester, 'visit.farConfirm');
+    await present(tester, 'lipovan', 5);
     await tapKey(tester, 'visit.finish');
     await scrollToTop(tester);
     expect(find.text('1 of 6 visits done'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Unplanned'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('Unplanned'), findsOneWidget);
     await closeApp(tester);
   });
@@ -249,6 +268,157 @@ void main() {
     await tapKey(tester, 'visit.record');
     expect(find.byKey(const Key('visit.micDenied')), findsOneWidget);
     expect(find.byKey(const Key('visit.finish')), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('a doctor visit cannot finish without a product rated 1 to 5', (
+    tester,
+  ) async {
+    await openToday(tester);
+    world.offline = true;
+    await tapKey(tester, 'today.start');
+    await tapKey(tester, 'visit.checkIn');
+
+    await tapKey(tester, 'visit.finish');
+    expect(find.text('Pick at least one product you presented.'), findsOne);
+    expect(pending().map((o) => o.$1), [VisitRepository.checkInKind]);
+
+    await tapKey(tester, 'visit.product.cardiora');
+    // The warning follows what is still missing.
+    expect(
+      find.text('Rate every product you presented, 1 to 5 stars.'),
+      findsOne,
+    );
+    await tapKey(tester, 'visit.finish');
+    expect(
+      find.text('Rate every product you presented, 1 to 5 stars.'),
+      findsOne,
+    );
+    expect(pending(), hasLength(1));
+
+    await tapKey(tester, 'visit.rating.cardiora.2');
+    expect(find.byKey(const Key('visit.finishProblem')), findsNothing);
+    // Removing the product drops its rating with it.
+    await scrollToTop(tester);
+    await tapKey(tester, 'visit.product.cardiora');
+    await tapKey(tester, 'visit.product.cardiora');
+    await tapKey(tester, 'visit.finish');
+    expect(find.byKey(const Key('visit.finishProblem')), findsOne);
+    await tapKey(tester, 'visit.rating.cardiora.5');
+    await tapKey(tester, 'visit.finish');
+    final report = pending().last;
+    expect(report.$1, VisitRepository.reportKind);
+    expect(report.$2['ratings'], {'cardiora': 5});
+    await closeApp(tester);
+  });
+
+  testWidgets('joint visit, a doctor request and a reminder are saved '
+      'offline and followed up', (tester) async {
+    await openToday(tester);
+    expect(find.text('1 reminder due'), findsOne);
+    world.offline = true;
+    await tapKey(tester, 'today.start');
+    await tapKey(tester, 'visit.checkIn');
+    await present(tester);
+    await tapKey(tester, 'visit.joint');
+
+    await tapKey(tester, 'visit.addRequest');
+    final save = find.byKey(const Key('visit.requestSave'));
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+    await tapKey(tester, 'visit.requestType.samples');
+    await tester.enterText(
+      find.byKey(const Key('visit.requestNote')),
+      'Ten starter packs',
+    );
+    await tapKey(tester, 'visit.requestSave');
+    expect(find.byKey(const Key('visit.request.0')), findsOne);
+
+    await tapKey(tester, 'visit.addReminder');
+    await tester.enterText(
+      find.byKey(const Key('visit.reminderNote')),
+      'Bring the new study',
+    );
+    await settle(tester);
+    await tapKey(tester, 'visit.reminderSave');
+    expect(find.byKey(const Key('visit.reminder.0')), findsOne);
+
+    await tapKey(tester, 'visit.finish');
+    final ops = pending();
+    final report = ops.firstWhere((o) => o.$1 == VisitRepository.reportKind);
+    expect(report.$2['jointVisit'], isTrue);
+    final requests = report.$2['requests']! as List<Object?>;
+    expect(requests.single, containsPair('type', 'samples'));
+    expect(requests.single, containsPair('note', 'Ten starter packs'));
+    final reminder = ops.firstWhere(
+      (o) => o.$1 == VisitRepository.reminderKind,
+    );
+    expect(reminder.$2['accountId'], 'doc-salma');
+    expect(reminder.$2['visitId'], report.$2['id']);
+    expect(reminder.$2['note'], 'Bring the new study');
+    final due = DateTime.parse(reminder.$2['due']! as String);
+    final today = DateTime.now();
+    expect(
+      due.difference(DateTime(today.year, today.month, today.day)).inDays,
+      7,
+    );
+
+    // Follow-ups show the offline work at once.
+    await scrollToTop(tester);
+    await tapKey(tester, 'today.followUps');
+    final requestId = (requests.single! as Map<String, Object?>)['id'];
+    final reminderId = reminder.$2['id'];
+    expect(find.byKey(Key('followUps.reminder.$reminderId')), findsOne);
+    expect(find.byKey(const Key('followUps.reminder.rem-demo-1')), findsOne);
+    expect(
+      find.descendant(
+        of: find.byKey(Key('followUps.request.$requestId.status')),
+        matching: find.text('Waiting to send'),
+      ),
+      findsOne,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('followUps.request.req-demo-1.status')),
+        matching: find.text('Done'),
+      ),
+      findsOne,
+    );
+
+    // Marking a reminder done works offline too.
+    await tapKey(tester, 'followUps.reminder.rem-demo-1');
+    expect(
+      find.byKey(const Key('followUps.reminder.rem-demo-1')),
+      findsNothing,
+    );
+    expect(pending().last.$1, VisitRepository.reminderDoneKind);
+
+    world.offline = false;
+    world.sync.syncNow().ignore();
+    await settle(tester);
+    expect(pending(), isEmpty);
+    expect(
+      find.byKey(const Key('followUps.reminder.rem-demo-1')),
+      findsNothing,
+    );
+    expect(find.byKey(Key('followUps.reminder.$reminderId')), findsOne);
+    expect(
+      find.descendant(
+        of: find.byKey(Key('followUps.request.$requestId.status')),
+        matching: find.text('Open'),
+      ),
+      findsOne,
+    );
+    await closeApp(tester);
+  });
+
+  testWidgets('follow-ups in Arabic are right-to-left', (tester) async {
+    await openToday(tester, locale: const Locale('ar'));
+    expect(find.text('تذكير واحد مستحق'), findsOne);
+    await tapKey(tester, 'today.followUps');
+    final reminder = find.byKey(const Key('followUps.reminder.rem-demo-1'));
+    expect(directionOf(tester, reminder), TextDirection.rtl);
+    expect(find.text('المتابعات'), findsOne);
+    expect(find.text('تم'), findsOne);
     await closeApp(tester);
   });
 

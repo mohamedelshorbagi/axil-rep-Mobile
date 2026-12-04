@@ -657,4 +657,106 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visitSaved => 'تم حفظ الزيارة. ستتم المزامنة عند توفر الشبكة.';
+
+  @override
+  String get visitRatingHelp => 'قيّم كل منتج قدّمته من 1 إلى 5 نجوم.';
+
+  @override
+  String visitStars(int count) {
+    return '$count من 5 نجوم';
+  }
+
+  @override
+  String get visitJoint => 'حضر مديري هذه الزيارة';
+
+  @override
+  String get visitRequests => 'طلبات الطبيب';
+
+  @override
+  String get visitAddRequest => 'إضافة طلب';
+
+  @override
+  String get visitReminders => 'تذكيرات';
+
+  @override
+  String get visitAddReminder => 'إضافة تذكير';
+
+  @override
+  String get visitSaveItem => 'حفظ';
+
+  @override
+  String get requestSamples => 'عينات';
+
+  @override
+  String get requestLiterature => 'مطبوعات علمية';
+
+  @override
+  String get requestMedicalInfo => 'معلومة طبية';
+
+  @override
+  String get requestMeeting => 'اجتماع أو فعالية';
+
+  @override
+  String get requestOther => 'أخرى';
+
+  @override
+  String get requestNote => 'تفاصيل (اختياري)';
+
+  @override
+  String get reminderNote => 'ما الذي تتابعه';
+
+  @override
+  String get reminderTomorrow => 'غدًا';
+
+  @override
+  String get reminderNextWeek => 'بعد أسبوع';
+
+  @override
+  String get reminderTwoWeeks => 'بعد أسبوعين';
+
+  @override
+  String reminderDue(String date) {
+    return 'موعده $date';
+  }
+
+  @override
+  String get finishNoProduct => 'اختر منتجًا واحدًا على الأقل قدّمته.';
+
+  @override
+  String get finishUnrated => 'قيّم كل منتج قدّمته من 1 إلى 5 نجوم.';
+
+  @override
+  String get followUps => 'المتابعات';
+
+  @override
+  String followUpsDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تذكيرًا مستحقًا',
+      few: '$count تذكيرات مستحقة',
+      two: 'تذكيران مستحقان',
+      one: 'تذكير واحد مستحق',
+      zero: 'لا شيء مستحق اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get followUpsNoReminders => 'لا توجد تذكيرات مفتوحة.';
+
+  @override
+  String get followUpsNoRequests => 'لا توجد طلبات من الأطباء بعد.';
+
+  @override
+  String get requestSending => 'بانتظار الإرسال';
+
+  @override
+  String get requestOpen => 'مفتوح';
+
+  @override
+  String get requestDone => 'تم';
+
+  @override
+  String get reminderMarkDone => 'تم';
 }

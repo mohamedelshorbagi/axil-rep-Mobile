@@ -17,6 +17,9 @@ class FarCheckIn {
   final double distanceM;
 }
 
+/// Why the visit cannot be finished yet (G7).
+enum FinishProblem { noProduct, unrated }
+
 class VisitState {
   const VisitState({
     required this.visit,
@@ -29,6 +32,7 @@ class VisitState {
     this.recording = false,
     this.recordSeconds = 0,
     this.micDenied = false,
+    this.finishProblem,
   });
 
   final VisitRecord visit;
@@ -46,7 +50,20 @@ class VisitState {
   final int recordSeconds;
   final bool micDenied;
 
+  /// Set when the rep tried to finish an incomplete report.
+  final FinishProblem? finishProblem;
+
   bool get checkedIn => visit.checkIn != null;
+
+  /// What still blocks finishing: a doctor visit needs at least one product
+  /// presented, and every product presented needs a 1 to 5 star rating.
+  FinishProblem? get blocking {
+    if (visit.products.isEmpty && !(account?.isPharmacy ?? false)) {
+      return FinishProblem.noProduct;
+    }
+    if (visit.unratedProducts.isNotEmpty) return FinishProblem.unrated;
+    return null;
+  }
 
   VisitState copyWith({
     VisitRecord? visit,
@@ -57,6 +74,7 @@ class VisitState {
     bool? recording,
     int? recordSeconds,
     bool? micDenied,
+    FinishProblem? Function()? finishProblem,
   }) => VisitState(
     visit: visit ?? this.visit,
     account: account,
@@ -68,6 +86,7 @@ class VisitState {
     recording: recording ?? this.recording,
     recordSeconds: recordSeconds ?? this.recordSeconds,
     micDenied: micDenied ?? this.micDenied,
+    finishProblem: finishProblem == null ? this.finishProblem : finishProblem(),
   );
 }
 
@@ -162,9 +181,70 @@ class VisitCubit extends Cubit<VisitState> {
 
   Future<void> toggleProduct(String id) {
     final products = {...state.visit.products};
-    if (!products.remove(id)) products.add(id);
-    return _update(state.visit.copyWith(products: products));
+    final ratings = {...state.visit.ratings};
+    if (products.remove(id)) {
+      ratings.remove(id);
+    } else {
+      products.add(id);
+    }
+    return _update(state.visit.copyWith(products: products, ratings: ratings));
   }
+
+  /// 1 to 5 stars for a product presented (G7).
+  Future<void> rate(String productId, int stars) {
+    if (stars < 1 || stars > 5 || !state.visit.products.contains(productId)) {
+      return Future.value();
+    }
+    return _update(
+      state.visit.copyWith(ratings: {...state.visit.ratings, productId: stars}),
+    );
+  }
+
+  Future<void> setJoint(bool joint) =>
+      _update(state.visit.copyWith(joint: joint));
+
+  Future<void> addRequest(RequestType type, String note) => _update(
+    state.visit.copyWith(
+      requests: [
+        ...state.visit.requests,
+        DoctorRequest(id: newClientId(), type: type, note: note.trim()),
+      ],
+    ),
+  );
+
+  Future<void> removeRequest(String id) => _update(
+    state.visit.copyWith(
+      requests: [
+        for (final r in state.visit.requests)
+          if (r.id != id) r,
+      ],
+    ),
+  );
+
+  /// A follow-up for this doctor, due [days] from today.
+  Future<void> addReminder(int days, String note) => _update(
+    state.visit.copyWith(
+      reminders: [
+        ...state.visit.reminders,
+        Reminder(
+          id: newClientId(),
+          accountId: state.visit.accountId,
+          due: dateOnly(_clock()).add(Duration(days: days)),
+          note: note.trim(),
+          visitId: state.visit.id,
+        ),
+      ],
+    ),
+  );
+
+  Future<void> removeReminder(String id) => _update(
+    state.visit.copyWith(
+      reminders: [
+        for (final r in state.visit.reminders)
+          if (r.id != id) r,
+      ],
+    ),
+  );
 
   Future<void> setFeedback(DoctorFeedback feedback) =>
       _update(state.visit.copyWith(feedback: feedback));
@@ -213,16 +293,29 @@ class VisitCubit extends Cubit<VisitState> {
     ),
   );
 
-  /// Saves the report and queues it; false before check-in.
+  /// Saves the report and queues it; false before check-in or while the
+  /// report is incomplete ([VisitState.blocking]).
   Future<bool> finish() async {
     if (!state.checkedIn || state.visit.done) return false;
+    final problem = state.blocking;
+    if (problem != null) {
+      emit(state.copyWith(finishProblem: () => problem));
+      return false;
+    }
     if (state.recording) await stopRecording();
     await _repo.finish(state.visit, _clock());
     return true;
   }
 
   Future<void> _update(VisitRecord visit) async {
-    emit(state.copyWith(visit: visit));
+    // A warning already shown follows what still blocks finishing, and
+    // goes away once the report is complete.
+    final next = state.copyWith(visit: visit);
+    emit(
+      next.copyWith(
+        finishProblem: () => next.finishProblem == null ? null : next.blocking,
+      ),
+    );
     if (visit.checkIn != null) await _repo.save(visit);
   }
 

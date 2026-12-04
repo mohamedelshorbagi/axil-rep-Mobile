@@ -8,10 +8,13 @@ import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/location/location_service.dart';
 import '../../plan/data/plan_models.dart';
 import '../../plan/view/plan_widgets.dart';
+import '../../../core/sync/sync_cubit.dart';
+import '../bloc/follow_ups_cubit.dart';
 import '../bloc/today_cubit.dart';
 import '../bloc/visit_cubit.dart';
 import '../data/visit_models.dart';
 import '../data/visit_repository.dart';
+import 'follow_ups_screen.dart';
 import 'visit_screen.dart';
 
 /// Today tab of the medical rep (F-02): the day's visits and what is done.
@@ -30,8 +33,14 @@ class TodayTab extends StatelessWidget {
   final VoiceRecorder Function() recorder;
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-    create: (_) => TodayCubit(repo: repository),
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => TodayCubit(repo: repository)),
+      BlocProvider(
+        create: (context) =>
+            FollowUpsCubit(repo: repository, sync: context.read<SyncCubit>()),
+      ),
+    ],
     child: BlocBuilder<TodayCubit, TodayState>(
       builder: (context, state) {
         if (!state.loaded) return const SizedBox.shrink();
@@ -89,6 +98,36 @@ class _TodayBody extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(date, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 12),
+        BlocBuilder<FollowUpsCubit, FollowUpsState>(
+          builder: (context, follow) => Card(
+            child: ListTile(
+              key: const Key('today.followUps'),
+              leading: Badge(
+                isLabelVisible: follow.dueCount > 0,
+                label: Text('${follow.dueCount}'),
+                child: const Icon(Icons.checklist_outlined),
+              ),
+              title: Text(l10n.followUps),
+              subtitle: Text(
+                l10n.followUpsDue(follow.dueCount),
+                key: const Key('today.followUps.due'),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                final cubit = context.read<FollowUpsCubit>();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BlocProvider.value(
+                      value: cubit,
+                      child: const FollowUpsScreen(),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
         const SizedBox(height: 12),
         if (stops.isEmpty)
           Card(

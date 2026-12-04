@@ -21,6 +21,8 @@ class VisitRepository {
   static const checkInKind = 'visit.checkin';
   static const reportKind = 'visit.report';
   static const voiceKind = 'visit.voice';
+  static const reminderKind = 'reminder.create';
+  static const reminderDoneKind = 'reminder.done';
 
   final SyncDatabase _db;
   final SyncCubit _sync;
@@ -87,21 +89,87 @@ class VisitRepository {
     });
   }
 
-  /// Queues the report and its voice notes; the audio is then dropped from
-  /// the phone's visit copy (the queue holds it until it is sent).
+  /// Queues the report, its voice notes and the reminders set in it; the
+  /// audio is then dropped from the phone's visit copy (the queue holds it
+  /// until it is sent).
   Future<void> finish(VisitRecord visit, DateTime at) async {
+    final products = visit.products.toList()..sort();
     await _sync.enqueue(reportKind, {
       'id': visit.id,
+      'accountId': visit.accountId,
       'finishedAt': at.toUtc().toIso8601String(),
-      'products': visit.products.toList()..sort(),
+      'products': products,
+      'ratings': {for (final p in products) p: visit.ratings[p]},
       'feedback': visit.feedback?.name,
       'notes': visit.notes.trim(),
+      'jointVisit': visit.joint,
+      'requests': [for (final r in visit.requests) r.toJson()],
       'voiceNotes': [for (final n in visit.voiceNotes) n.id],
     });
     for (final note in visit.voiceNotes) {
       await _sync.enqueue(voiceKind, {'visitId': visit.id, ...note.toJson()});
     }
+    for (final reminder in visit.reminders) {
+      await _sync.enqueue(reminderKind, reminder.toJson());
+    }
     await save(visit.copyWith(finishedAt: at, voiceNotes: const <VoiceNote>[]));
+  }
+
+  /// Reminders as the server has them (pulled `reminder` records).
+  Stream<List<Reminder>> watchReminders() => _records('reminder')
+      .map((rows) => [for (final (_, json) in rows) ?Reminder.fromJson(json)]);
+
+  /// Doctor requests as the server has them (pulled `doctor_request`
+  /// records), with their status.
+  Stream<List<RequestStatus>> watchRequests() => _records('doctor_request').map(
+    (rows) => [for (final (_, json) in rows) ?RequestStatus.fromJson(json)],
+  );
+
+  /// Marks a reminder done; queued, so it works offline.
+  Future<void> completeReminder(Reminder reminder, DateTime at) =>
+      _sync.enqueue(reminderDoneKind, {
+        'id': reminder.id,
+        'at': at.toUtc().toIso8601String(),
+      });
+
+  /// Reminders and requests still waiting in the queue, so the rep sees
+  /// what they recorded offline at once.
+  static ({
+    List<Reminder> created,
+    Set<String> done,
+    List<RequestStatus> requests,
+  })
+  pending(SyncStatus status) {
+    final created = <Reminder>[];
+    final done = <String>{};
+    final requests = <RequestStatus>[];
+    for (final op in status.operations) {
+      final payload = jsonDecode(op.payload);
+      if (payload is! Map<String, Object?>) continue;
+      switch (op.kind) {
+        case reminderKind:
+          if (Reminder.fromJson(payload) case final r?) created.add(r);
+        case reminderDoneKind:
+          if (payload['id'] case final String id) done.add(id);
+        case reportKind:
+          final account = payload['accountId'];
+          if (account is! String) continue;
+          if (payload['requests'] case final List<Object?> list) {
+            for (final raw in list) {
+              if (DoctorRequest.fromJson(raw) case final r?) {
+                requests.add(
+                  RequestStatus(
+                    request: r,
+                    accountId: account,
+                    status: RequestState.sending,
+                  ),
+                );
+              }
+            }
+          }
+      }
+    }
+    return (created: created, done: done, requests: requests);
   }
 
   Stream<List<(String, Map<String, Object?>)>> _records(String entity) =>

@@ -150,6 +150,130 @@ class VoiceNote {
   static String encode(List<int> bytes) => base64Encode(bytes);
 }
 
+/// What a doctor asked the rep for during a visit (G5).
+enum RequestType { samples, literature, medicalInfo, meeting, other }
+
+/// A doctor's request, sent with the visit report; the office follows it
+/// up and the BE reports its status.
+@immutable
+class DoctorRequest {
+  const DoctorRequest({required this.id, required this.type, this.note = ''});
+
+  /// Client-generated ID.
+  final String id;
+  final RequestType type;
+  final String note;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'type': type.name,
+    'note': note.trim(),
+  };
+
+  static DoctorRequest? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final id = json['id'];
+    final type = RequestType.values
+        .where((t) => t.name == json['type'])
+        .firstOrNull;
+    if (id is! String || type == null) return null;
+    return DoctorRequest(
+      id: id,
+      type: type,
+      note: json['note'] is String ? json['note']! as String : '',
+    );
+  }
+}
+
+/// Where a doctor request stands: waiting in the phone's queue, open at the
+/// office, or done.
+enum RequestState { sending, open, done }
+
+/// A doctor request with the doctor and its status.
+@immutable
+class RequestStatus {
+  const RequestStatus({
+    required this.request,
+    required this.accountId,
+    required this.status,
+  });
+
+  final DoctorRequest request;
+  final String accountId;
+  final RequestState status;
+
+  /// A pulled `doctor_request` record.
+  static RequestStatus? fromJson(Object? json) {
+    final request = DoctorRequest.fromJson(json);
+    if (request == null || json is! Map<String, Object?>) return null;
+    final account = json['accountId'];
+    if (account is! String) return null;
+    return RequestStatus(
+      request: request,
+      accountId: account,
+      status: json['status'] == 'done' ? RequestState.done : RequestState.open,
+    );
+  }
+}
+
+/// A follow-up the rep set for a doctor (G5), due on a day.
+@immutable
+class Reminder {
+  const Reminder({
+    required this.id,
+    required this.accountId,
+    required this.due,
+    this.note = '',
+    this.visitId,
+    this.done = false,
+  });
+
+  /// Client-generated ID.
+  final String id;
+  final String accountId;
+
+  /// Day it is due (date only).
+  final DateTime due;
+  final String note;
+
+  /// The visit it was set in.
+  final String? visitId;
+  final bool done;
+
+  Reminder markDone() => Reminder(
+    id: id,
+    accountId: accountId,
+    due: due,
+    note: note,
+    visitId: visitId,
+    done: true,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'accountId': accountId,
+    'due': isoDate(due),
+    'note': note.trim(),
+    'visitId': visitId,
+    'done': done,
+  };
+
+  static Reminder? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final id = json['id'], account = json['accountId'];
+    final due = DateTime.tryParse('${json['due']}');
+    if (id is! String || account is! String || due == null) return null;
+    return Reminder(
+      id: id,
+      accountId: account,
+      due: dateOnly(due),
+      note: json['note'] is String ? json['note']! as String : '',
+      visitId: json['visitId'] is String ? json['visitId']! as String : null,
+      done: json['done'] == true,
+    );
+  }
+}
+
 /// A visit the rep is doing or did today, kept on the phone.
 @immutable
 class VisitRecord {
@@ -164,6 +288,10 @@ class VisitRecord {
     this.notes = '',
     this.voiceNotes = const [],
     this.finishedAt,
+    this.ratings = const {},
+    this.joint = false,
+    this.requests = const [],
+    this.reminders = const [],
   });
 
   /// Client-generated ID; the queued operations carry it.
@@ -182,8 +310,22 @@ class VisitRecord {
   final List<VoiceNote> voiceNotes;
   final DateTime? finishedAt;
 
+  /// 1 to 5 stars per product presented (G7); every product needs one.
+  final Map<String, int> ratings;
+
+  /// The rep's manager joined this visit (G5).
+  final bool joint;
+  final List<DoctorRequest> requests;
+  final List<Reminder> reminders;
+
   bool get done => finishedAt != null;
   bool get unplanned => scheduledId == null;
+
+  /// Products presented that have no rating yet.
+  List<String> get unratedProducts => [
+    for (final p in products)
+      if ((ratings[p] ?? 0) < 1 || (ratings[p] ?? 0) > 5) p,
+  ];
 
   VisitRecord copyWith({
     CheckIn? checkIn,
@@ -192,6 +334,10 @@ class VisitRecord {
     String? notes,
     List<VoiceNote>? voiceNotes,
     DateTime? finishedAt,
+    Map<String, int>? ratings,
+    bool? joint,
+    List<DoctorRequest>? requests,
+    List<Reminder>? reminders,
   }) => VisitRecord(
     id: id,
     day: day,
@@ -203,6 +349,10 @@ class VisitRecord {
     notes: notes ?? this.notes,
     voiceNotes: voiceNotes ?? this.voiceNotes,
     finishedAt: finishedAt ?? this.finishedAt,
+    ratings: ratings ?? this.ratings,
+    joint: joint ?? this.joint,
+    requests: requests ?? this.requests,
+    reminders: reminders ?? this.reminders,
   );
 
   Map<String, Object?> toJson() => {
@@ -216,6 +366,10 @@ class VisitRecord {
     'notes': notes,
     'voiceNotes': [for (final v in voiceNotes) v.toJson()],
     'finishedAt': finishedAt?.toUtc().toIso8601String(),
+    'ratings': ratings,
+    'joint': joint,
+    'requests': [for (final r in requests) r.toJson()],
+    'reminders': [for (final r in reminders) r.toJson()],
   };
 
   static VisitRecord? fromJson(Object? json) {
@@ -246,6 +400,20 @@ class VisitRecord {
           for (final n in notes) ?VoiceNote.fromJson(n),
       ],
       finishedAt: DateTime.tryParse('${json['finishedAt']}'),
+      ratings: {
+        if (json['ratings'] case final Map<String, Object?> m)
+          for (final e in m.entries)
+            if (e.value case final int r when r >= 1 && r <= 5) e.key: r,
+      },
+      joint: json['joint'] == true,
+      requests: [
+        if (json['requests'] case final List<Object?> l)
+          for (final r in l) ?DoctorRequest.fromJson(r),
+      ],
+      reminders: [
+        if (json['reminders'] case final List<Object?> l)
+          for (final r in l) ?Reminder.fromJson(r),
+      ],
     );
   }
 }
