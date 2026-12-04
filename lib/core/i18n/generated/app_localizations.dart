@@ -1183,6 +1183,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visit saved. It syncs when you have signal.'**
   String get visitSaved;
+
+  /// No description provided for @visitRatingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate each product you presented, 1 to 5 stars.'**
+  String get visitRatingHelp;
+
+  /// No description provided for @visitStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 5 stars'**
+  String visitStars(int count);
+
+  /// No description provided for @visitJoint.
+  ///
+  /// In en, this message translates to:
+  /// **'My manager joined this visit'**
+  String get visitJoint;
+
+  /// No description provided for @visitRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor requests'**
+  String get visitRequests;
+
+  /// No description provided for @visitAddRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Add request'**
+  String get visitAddRequest;
+
+  /// No description provided for @visitReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get visitReminders;
+
+  /// No description provided for @visitAddReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get visitAddReminder;
+
+  /// No description provided for @visitSaveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get visitSaveItem;
+
+  /// No description provided for @requestSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples'**
+  String get requestSamples;
+
+  /// No description provided for @requestLiterature.
+  ///
+  /// In en, this message translates to:
+  /// **'Literature'**
+  String get requestLiterature;
+
+  /// No description provided for @requestMedicalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical information'**
+  String get requestMedicalInfo;
+
+  /// No description provided for @requestMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting or event'**
+  String get requestMeeting;
+
+  /// No description provided for @requestOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get requestOther;
+
+  /// No description provided for @requestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get requestNote;
+
+  /// No description provided for @reminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What to follow up'**
+  String get reminderNote;
+
+  /// No description provided for @reminderTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get reminderTomorrow;
+
+  /// No description provided for @reminderNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'In a week'**
+  String get reminderNextWeek;
+
+  /// No description provided for @reminderTwoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'In 2 weeks'**
+  String get reminderTwoWeeks;
+
+  /// No description provided for @reminderDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String reminderDue(String date);
+
+  /// No description provided for @finishNoProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one product you presented.'**
+  String get finishNoProduct;
+
+  /// No description provided for @finishUnrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate every product you presented, 1 to 5 stars.'**
+  String get finishUnrated;
+
+  /// No description provided for @followUps.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-ups'**
+  String get followUps;
+
+  /// No description provided for @followUpsDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing due today} =1{1 reminder due} other{{count} reminders due}}'**
+  String followUpsDue(int count);
+
+  /// No description provided for @followUpsNoReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'No open reminders.'**
+  String get followUpsNoReminders;
+
+  /// No description provided for @followUpsNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No doctor requests yet.'**
+  String get followUpsNoRequests;
+
+  /// No description provided for @requestSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get requestSending;
+
+  /// No description provided for @requestOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get requestOpen;
+
+  /// No description provided for @requestDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get requestDone;
+
+  /// No description provided for @reminderMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get reminderMarkDone;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
@@ -28,11 +29,35 @@ class VisitScreen extends StatelessWidget {
               ? SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: FilledButton.icon(
-                      key: const Key('visit.finish'),
-                      onPressed: () => _finish(context),
-                      icon: const Icon(Icons.check),
-                      label: Text(AppLocalizations.of(context).visitFinish),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (state.finishProblem case final problem?)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              switch (problem) {
+                                FinishProblem.noProduct => AppLocalizations.of(
+                                  context,
+                                ).finishNoProduct,
+                                FinishProblem.unrated => AppLocalizations.of(
+                                  context,
+                                ).finishUnrated,
+                              },
+                              key: const Key('visit.finishProblem'),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        FilledButton.icon(
+                          key: const Key('visit.finish'),
+                          onPressed: () => _finish(context),
+                          icon: const Icon(Icons.check),
+                          label: Text(AppLocalizations.of(context).visitFinish),
+                        ),
+                      ],
                     ),
                   ),
                 )
@@ -237,6 +262,26 @@ class _ReportState extends State<_Report> {
     super.dispose();
   }
 
+  Future<void> _addRequest(BuildContext context) async {
+    final cubit = context.read<VisitCubit>();
+    final result = await showModalBottomSheet<(RequestType, String)>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _RequestSheet(),
+    );
+    if (result != null) await cubit.addRequest(result.$1, result.$2);
+  }
+
+  Future<void> _addReminder(BuildContext context) async {
+    final cubit = context.read<VisitCubit>();
+    final result = await showModalBottomSheet<(int, String)>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _ReminderSheet(),
+    );
+    if (result != null) await cubit.addReminder(result.$1, result.$2);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -292,6 +337,18 @@ class _ReportState extends State<_Report> {
               ),
           ],
         ),
+        if (visit.products.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(l10n.visitRatingHelp, style: theme.textTheme.bodySmall),
+          for (final p in state.products)
+            if (visit.products.contains(p.id))
+              _RatingRow(
+                productId: p.id,
+                name: p.name(locale),
+                stars: visit.ratings[p.id] ?? 0,
+                onRate: (n) => cubit.rate(p.id, n),
+              ),
+        ],
         const SizedBox(height: 16),
         Text(l10n.visitFeedback, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
@@ -326,6 +383,76 @@ class _ReportState extends State<_Report> {
             border: const OutlineInputBorder(),
           ),
         ),
+        const SizedBox(height: 8),
+        SwitchListTile(
+          key: const Key('visit.joint'),
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.group_outlined),
+          title: Text(l10n.visitJoint),
+          value: visit.joint,
+          onChanged: cubit.setJoint,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.visitRequests,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            TextButton.icon(
+              key: const Key('visit.addRequest'),
+              onPressed: () => _addRequest(context),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.visitAddRequest),
+            ),
+          ],
+        ),
+        for (final (i, r) in visit.requests.indexed)
+          ListTile(
+            key: Key('visit.request.$i'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.assignment_outlined),
+            title: Text(requestTypeLabel(l10n, r.type)),
+            subtitle: r.note.isEmpty ? null : Text(r.note),
+            trailing: IconButton(
+              key: Key('visit.request.$i.remove'),
+              tooltip: l10n.planRemove,
+              onPressed: () => cubit.removeRequest(r.id),
+              icon: const Icon(Icons.delete_outline),
+            ),
+          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.visitReminders,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            TextButton.icon(
+              key: const Key('visit.addReminder'),
+              onPressed: () => _addReminder(context),
+              icon: const Icon(Icons.alarm_add_outlined),
+              label: Text(l10n.visitAddReminder),
+            ),
+          ],
+        ),
+        for (final (i, r) in visit.reminders.indexed)
+          ListTile(
+            key: Key('visit.reminder.$i'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.alarm_outlined),
+            title: Text(r.note.isEmpty ? l10n.visitReminders : r.note),
+            subtitle: Text(l10n.reminderDue(dueLabel(context, r.due))),
+            trailing: IconButton(
+              key: Key('visit.reminder.$i.remove'),
+              tooltip: l10n.planRemove,
+              onPressed: () => cubit.removeReminder(r.id),
+              icon: const Icon(Icons.delete_outline),
+            ),
+          ),
         const SizedBox(height: 16),
         Text(l10n.visitVoiceNotes, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
@@ -375,4 +502,207 @@ class _ReportState extends State<_Report> {
       ],
     );
   }
+}
+
+String requestTypeLabel(AppLocalizations l10n, RequestType type) =>
+    switch (type) {
+      RequestType.samples => l10n.requestSamples,
+      RequestType.literature => l10n.requestLiterature,
+      RequestType.medicalInfo => l10n.requestMedicalInfo,
+      RequestType.meeting => l10n.requestMeeting,
+      RequestType.other => l10n.requestOther,
+    };
+
+/// "Tue 8 Dec" in the current language.
+String dueLabel(BuildContext context, DateTime due) =>
+    DateFormat.MMMEd(Localizations.localeOf(context).toLanguageTag())
+        .format(due);
+
+/// 1 to 5 stars for one product presented (G7).
+class _RatingRow extends StatelessWidget {
+  const _RatingRow({
+    required this.productId,
+    required this.name,
+    required this.stars,
+    required this.onRate,
+  });
+
+  final String productId;
+  final String name;
+  final int stars;
+  final ValueChanged<int> onRate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      key: Key('visit.rating.$productId'),
+      children: [
+        Expanded(child: Text(name)),
+        for (var n = 1; n <= 5; n++)
+          IconButton(
+            key: Key('visit.rating.$productId.$n'),
+            visualDensity: VisualDensity.compact,
+            tooltip: l10n.visitStars(n),
+            onPressed: () => onRate(n),
+            icon: Icon(
+              n <= stars ? Icons.star : Icons.star_border,
+              color: n <= stars ? scheme.primary : scheme.outline,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// What the doctor asked for: a type and optional details.
+class _RequestSheet extends StatefulWidget {
+  const _RequestSheet();
+
+  @override
+  State<_RequestSheet> createState() => _RequestSheetState();
+}
+
+class _RequestSheetState extends State<_RequestSheet> {
+  final _note = TextEditingController();
+  RequestType? _type;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final type = _type;
+    return _Sheet(
+      title: l10n.visitAddRequest,
+      saveKey: 'visit.requestSave',
+      onSave: type == null
+          ? null
+          : () => Navigator.of(context).pop((type, _note.text)),
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final t in RequestType.values)
+              ChoiceChip(
+                key: Key('visit.requestType.${t.name}'),
+                label: Text(requestTypeLabel(l10n, t)),
+                selected: t == type,
+                onSelected: (_) => setState(() => _type = t),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('visit.requestNote'),
+          controller: _note,
+          decoration: InputDecoration(
+            labelText: l10n.requestNote,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A follow-up for this doctor: when, and what.
+class _ReminderSheet extends StatefulWidget {
+  const _ReminderSheet();
+
+  @override
+  State<_ReminderSheet> createState() => _ReminderSheetState();
+}
+
+class _ReminderSheetState extends State<_ReminderSheet> {
+  final _note = TextEditingController();
+  int _days = 7;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _Sheet(
+      title: l10n.visitAddReminder,
+      saveKey: 'visit.reminderSave',
+      onSave: _note.text.trim().isEmpty
+          ? null
+          : () => Navigator.of(context).pop((_days, _note.text)),
+      children: [
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final (days, label) in [
+              (1, l10n.reminderTomorrow),
+              (7, l10n.reminderNextWeek),
+              (14, l10n.reminderTwoWeeks),
+            ])
+              ChoiceChip(
+                key: Key('visit.reminderIn.$days'),
+                label: Text(label),
+                selected: _days == days,
+                onSelected: (_) => setState(() => _days = days),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('visit.reminderNote'),
+          controller: _note,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: l10n.reminderNote,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Sheet extends StatelessWidget {
+  const _Sheet({
+    required this.title,
+    required this.saveKey,
+    required this.onSave,
+    required this.children,
+  });
+
+  final String title;
+  final String saveKey;
+  final VoidCallback? onSave;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
+          ...children,
+          const SizedBox(height: 16),
+          FilledButton(
+            key: Key(saveKey),
+            onPressed: onSave,
+            child: Text(AppLocalizations.of(context).visitSaveItem),
+          ),
+        ],
+      ),
+    ),
+  );
 }

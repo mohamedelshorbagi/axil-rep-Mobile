@@ -40,6 +40,16 @@ void main() {
     await tester.tap(find.byKey(const Key('visit.checkIn')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('visit.checkedIn')), findsOneWidget);
+    // A doctor visit needs a product presented and rated (AXILR-136).
+    for (final key in ['visit.product.cardiora', 'visit.rating.cardiora.4']) {
+      await tester.scrollUntilVisible(
+        find.byKey(Key(key)),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.byKey(const Key('visit.finish')));
     await tester.pumpAndSettle();
     expect(world.sync.state.operations, hasLength(2));

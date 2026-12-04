@@ -144,3 +144,13 @@ The medical rep's day works offline: reference data comes through the sync pull,
   - `visit.report`: `{ "id", "finishedAt", "products": [code], "feedback": "positive" | "neutral" | "concerned" | null, "notes", "voiceNotes": [noteId] }`.
   - `visit.voice`: `{ "id" (note ID), "visitId", "seconds", "mime" ("audio/mp4", AAC 32 kbit/s mono), "audio" (base64) }`. One operation per note, at most 2 minutes (about 480 KB). Transcription is V2. If the BE prefers a separate upload endpoint for audio, this operation changes; the rest stays.
 - **Mock backend:** sends a demo `visit_day` for the current date (weekends included), six products, and map pins around a fixed demo spot that the mock build uses as the phone's position. Visit operations are applied and echoed as `visit` / `visit_voice` records without the audio.
+
+Additions PROPOSED by AXILR-136 (G5/G7, to be confirmed by [BE] AXILR-135 and [DB] AXILR-134):
+- `visit.report` gains `"accountId"`, `"ratings": { code: 1..5 }` (one per product presented; required by the app for a doctor visit, which needs at least one product), `"jointVisit": bool` and `"requests": [ { "id" (client ID), "type": "samples" | "literature" | "medicalInfo" | "meeting" | "other", "note" } ]`. The BE creates one open doctor request per entry, keyed by its client ID.
+- New queued operations:
+  - `reminder.create`: `{ "id" (client ID), "accountId", "due": "YYYY-MM-DD", "note", "visitId" }`. Sent after the report of the visit it was set in.
+  - `reminder.done`: `{ "id", "at" (UTC ISO 8601) }`. Replaying it is harmless.
+- New pulled records:
+  - `reminder`, id = client ID: `{ "id", "accountId", "due", "note", "visitId", "done" }`. Done reminders may be sent once with `done: true` or deleted.
+  - `doctor_request`, id = client ID: `{ "id", "accountId", "visitId", "type", "note", "status": "open" | "done" }`. The office changes the status; the app shows it in Follow-ups.
+- **Mock backend:** turns the report's requests into open `doctor_request` records, stores reminders and marks them done, and seeds one reminder due today and one handled request.

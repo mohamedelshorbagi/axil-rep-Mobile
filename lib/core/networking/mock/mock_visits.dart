@@ -139,6 +139,33 @@ extension on MockBackend {
         ],
       },
     });
+    // A reminder due today and a request the office already handled, so
+    // the Follow-ups screen has something to show (AXILR-136).
+    _changes
+      ..add({
+        'entity': 'reminder',
+        'id': 'rem-demo-1',
+        'deleted': false,
+        'data': {
+          'id': 'rem-demo-1',
+          'accountId': 'doc-hany',
+          'due': day,
+          'note': 'Bring the Cardiora outcomes study',
+          'done': false,
+        },
+      })
+      ..add({
+        'entity': 'doctor_request',
+        'id': 'req-demo-1',
+        'deleted': false,
+        'data': {
+          'id': 'req-demo-1',
+          'accountId': 'doc-salma',
+          'type': 'literature',
+          'note': 'Lipovan dosing leaflet',
+          'status': 'done',
+        },
+      });
   }
 
   /// Visit operations become a `visit` record (the audio is not echoed
@@ -147,8 +174,46 @@ extension on MockBackend {
     String kind,
     Map<String, Object?> payload,
   ) {
+    // Reminders (AXILR-136) are stored under their own client ID.
+    if (kind == 'reminder.create') {
+      return {
+        'entity': 'reminder',
+        'id': payload['id'],
+        'deleted': false,
+        'data': {...payload, 'done': false},
+      };
+    }
+    if (kind == 'reminder.done') {
+      final latest = _changes.lastWhere(
+        (c) => c['entity'] == 'reminder' && c['id'] == payload['id'],
+        orElse: () => const {},
+      );
+      if (latest.isEmpty) return {'entity': 'reminder_done', ...payload};
+      return {
+        ...latest,
+        'data': {...(latest['data']! as Map<String, Object?>), 'done': true},
+      };
+    }
     const kinds = {'visit.checkin', 'visit.report', 'visit.voice'};
     if (!kinds.contains(kind)) return null;
+    // Doctor requests in a report become open `doctor_request` records the
+    // office follows up (AXILR-136).
+    if (kind == 'visit.report' && payload['requests'] is List<Object?>) {
+      for (final r in payload['requests']! as List<Object?>) {
+        if (r is! Map<String, Object?>) continue;
+        _changes.add({
+          'entity': 'doctor_request',
+          'id': r['id'],
+          'deleted': false,
+          'data': {
+            ...r,
+            'accountId': payload['accountId'],
+            'visitId': payload['id'],
+            'status': 'open',
+          },
+        });
+      }
+    }
     final id = kind == 'visit.voice' ? payload['visitId'] : payload['id'];
     return {
       'entity': kind == 'visit.voice' ? 'visit_voice' : 'visit',

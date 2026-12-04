@@ -656,4 +656,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitSaved => 'Visit saved. It syncs when you have signal.';
+
+  @override
+  String get visitRatingHelp =>
+      'Rate each product you presented, 1 to 5 stars.';
+
+  @override
+  String visitStars(int count) {
+    return '$count of 5 stars';
+  }
+
+  @override
+  String get visitJoint => 'My manager joined this visit';
+
+  @override
+  String get visitRequests => 'Doctor requests';
+
+  @override
+  String get visitAddRequest => 'Add request';
+
+  @override
+  String get visitReminders => 'Reminders';
+
+  @override
+  String get visitAddReminder => 'Add reminder';
+
+  @override
+  String get visitSaveItem => 'Save';
+
+  @override
+  String get requestSamples => 'Samples';
+
+  @override
+  String get requestLiterature => 'Literature';
+
+  @override
+  String get requestMedicalInfo => 'Medical information';
+
+  @override
+  String get requestMeeting => 'Meeting or event';
+
+  @override
+  String get requestOther => 'Other';
+
+  @override
+  String get requestNote => 'Details (optional)';
+
+  @override
+  String get reminderNote => 'What to follow up';
+
+  @override
+  String get reminderTomorrow => 'Tomorrow';
+
+  @override
+  String get reminderNextWeek => 'In a week';
+
+  @override
+  String get reminderTwoWeeks => 'In 2 weeks';
+
+  @override
+  String reminderDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get finishNoProduct => 'Pick at least one product you presented.';
+
+  @override
+  String get finishUnrated => 'Rate every product you presented, 1 to 5 stars.';
+
+  @override
+  String get followUps => 'Follow-ups';
+
+  @override
+  String followUpsDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders due',
+      one: '1 reminder due',
+      zero: 'Nothing due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get followUpsNoReminders => 'No open reminders.';
+
+  @override
+  String get followUpsNoRequests => 'No doctor requests yet.';
+
+  @override
+  String get requestSending => 'Waiting to send';
+
+  @override
+  String get requestOpen => 'Open';
+
+  @override
+  String get requestDone => 'Done';
+
+  @override
+  String get reminderMarkDone => 'Mark done';
 }
