@@ -435,6 +435,67 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please move one evening visit to the morning.';
 
   @override
+  String get planThreeWeeks => 'Three weeks';
+
+  @override
+  String get planLastWeek => 'Last week';
+
+  @override
+  String get planThisWeek => 'This week';
+
+  @override
+  String get planNextWeek => 'Next week';
+
+  @override
+  String get planNoPlanShort => 'No plan';
+
+  @override
+  String get planChipDraft => 'Draft';
+
+  @override
+  String get planChipSubmitted => 'Waiting';
+
+  @override
+  String get planChipApproved => 'Approved';
+
+  @override
+  String get planChipRejected => 'Sent back';
+
+  @override
+  String get planCopyWeek => 'Copy this week';
+
+  @override
+  String get planCopyWeekSub =>
+      'Same doctors and times as this week. Change what you need.';
+
+  @override
+  String get planShortest => 'Shortest route';
+
+  @override
+  String get planManagerEdited => 'Your manager changed this plan';
+
+  @override
+  String planChangeAdded(String time) {
+    return 'Added at $time';
+  }
+
+  @override
+  String planChangeRemoved(String time) {
+    return 'Removed (was $time)';
+  }
+
+  @override
+  String planChangeMoved(String from, String to) {
+    return 'Moved from $from to $to';
+  }
+
+  @override
+  String get planGotIt => 'Got it';
+
+  @override
+  String get planDemoEdit => 'Demo: manager changes the plan';
+
+  @override
   String get todayNoVisits => 'No visits scheduled today';
 
   @override

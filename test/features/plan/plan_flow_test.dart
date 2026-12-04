@@ -193,6 +193,115 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('route options come shortest first', (tester) async {
+    await openPlan(tester);
+    await tapKey(tester, 'plan.autoOptions');
+    expect(find.byKey(const Key('plan.option.shortest')), findsOneWidget);
+    final first = tester.getTopLeft(find.byKey(const Key('plan.option.opt-2')));
+    final second = tester.getTopLeft(
+      find.byKey(const Key('plan.option.opt-1')),
+    );
+    expect(first.dy, lessThan(second.dy), reason: '79 km before 86 km');
+    await closeApp(tester);
+  });
+
+  testWidgets('copy week turns this week into next week\'s draft, offline', (
+    tester,
+  ) async {
+    await openPlan(tester);
+    world.offline = true;
+    await tapKey(tester, 'plan.copyWeek');
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.byKey(const Key('plan.status.draft')), findsOneWidget);
+    // This week's demo plan: 26 visits, one outside the allowed hours.
+    expect(
+      tester.widget<Text>(find.byKey(const Key('plan.stat.visits'))).data,
+      '26',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('plan.stat.offHours'))).data,
+      '1',
+    );
+    expect(
+      world.sync.state.operations,
+      isEmpty,
+      reason: 'a copy is a draft on the phone until it is submitted',
+    );
+    await closeApp(tester);
+  });
+
+  testWidgets('the three-week view shows last, this and next week', (
+    tester,
+  ) async {
+    await openPlan(tester);
+    await tapKey(tester, 'plan.threeWeeks');
+    Text status(String week) => tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(Key('plan.week.$week.status')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(status('last').data, 'Approved');
+    expect(status('this').data, 'Approved');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('plan.week.next.status')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(status('next').data, 'No plan');
+    expect(find.byKey(const Key('plan.week.this.day.0')), findsOneWidget);
+
+    await tapKey(tester, 'plan.week.this.day.0');
+    expect(find.text('Dr. Salma Nabil'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('the manager changes the plan: the rep sees what changed', (
+    tester,
+  ) async {
+    await openPlan(tester);
+    await tapKey(tester, 'plan.autoOptions');
+    await tapKey(tester, 'plan.option.use');
+    await tapKey(tester, 'plan.editor.review');
+    await tester.enterText(reasonFields(), 'Clinic asked for a midday slot');
+    await settle(tester);
+    await tapKey(tester, 'plan.review.submit');
+
+    await tapKey(tester, 'plan.demo.edit');
+    await scrollToTop(tester);
+    expect(find.byKey(const Key('plan.managerEdit')), findsOneWidget);
+    expect(find.byKey(const Key('plan.status.approved')), findsOneWidget);
+    expect(find.text('Dr. Dalia asked for a visit this week.'), findsOneWidget);
+    expect(
+      find.textContaining('Dr. Dalia Fathy · Removed (was 19:00)'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Dr. Omar Khalil · Moved from 10:10 to 11:10'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Dr. Dalia Fathy · Added at 20:00'),
+      findsOneWidget,
+    );
+
+    await tapKey(tester, 'plan.managerEdit.dismiss');
+    expect(find.byKey(const Key('plan.managerEdit')), findsNothing);
+    await closeApp(tester);
+  });
+
+  testWidgets('the three weeks in Arabic are right-to-left', (tester) async {
+    await openPlan(tester, locale: const Locale('ar'));
+    expect(find.text('انسخ هذا الأسبوع'), findsOneWidget);
+    await tapKey(tester, 'plan.threeWeeks');
+    final last = find.byKey(const Key('plan.week.last'));
+    expect(directionOf(tester, last), TextDirection.rtl);
+    expect(find.text('الأسبوع الماضي'), findsOneWidget);
+    expect(find.text('معتمدة'), findsNWidgets(2));
+    await closeApp(tester);
+  });
+
   testWidgets('the plan in Arabic is right-to-left with Arabic names', (
     tester,
   ) async {

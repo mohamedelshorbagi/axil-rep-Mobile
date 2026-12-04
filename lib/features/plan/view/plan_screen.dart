@@ -11,6 +11,7 @@ import 'plan_editor_screen.dart';
 import 'plan_options_screen.dart';
 import 'plan_review_screen.dart';
 import 'plan_widgets.dart';
+import 'three_week_screen.dart';
 
 /// Plan tab of the medical rep (MR-01): next week's plan and its status.
 class PlanTab extends StatelessWidget {
@@ -59,14 +60,31 @@ class PlanScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text(
-                    l10n.planWeekOf(range),
-                    style: Theme.of(context).textTheme.titleMedium,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.planWeekOf(range),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      TextButton.icon(
+                        key: const Key('plan.threeWeeks'),
+                        onPressed: () =>
+                            PlanScreen.open(context, const ThreeWeekScreen()),
+                        icon: const Icon(Icons.calendar_view_week_outlined),
+                        label: Text(l10n.planThreeWeeks),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   if (plan == null)
-                    _NoPlan(range: range)
+                    _NoPlan(range: range, canCopy: state.thisWeek != null)
                   else ...[
+                    if (state.edit case final edit?) ...[
+                      _ManagerEditCard(edit: edit, accounts: state.accounts),
+                      const SizedBox(height: 12),
+                    ],
                     _StatusBanner(state: state),
                     const SizedBox(height: 12),
                     PlanStats(plan: plan, accounts: state.accounts),
@@ -80,6 +98,29 @@ class PlanScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     _DemoDecision(),
                   ],
+                  if (demoTools &&
+                      plan != null &&
+                      (state.status == PlanStatus.submitted ||
+                          state.status == PlanStatus.approved) &&
+                      !state.waitingToSend) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: OutlinedButton(
+                        key: const Key('plan.demo.edit'),
+                        onPressed: () async {
+                          try {
+                            await context.read<PlanCubit>().demoEdit();
+                          } on NetworkException {
+                            // Offline demo: nothing to do.
+                          } on ApiException {
+                            // The plan has not reached the mock yet.
+                          }
+                        },
+                        child: Text(l10n.planDemoEdit),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -92,9 +133,12 @@ class PlanScreen extends StatelessWidget {
 }
 
 class _NoPlan extends StatelessWidget {
-  const _NoPlan({required this.range});
+  const _NoPlan({required this.range, required this.canCopy});
 
   final String range;
+
+  /// This week has a plan that can be copied.
+  final bool canCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +179,20 @@ class _NoPlan extends StatelessWidget {
                 onTap: () =>
                     PlanScreen.open(context, const PlanOptionsScreen()),
               ),
+              if (canCopy)
+                ListTile(
+                  key: const Key('plan.copyWeek'),
+                  leading: const Icon(Icons.copy_all_outlined),
+                  title: Text(l10n.planCopyWeek),
+                  subtitle: Text(l10n.planCopyWeekSub),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    await cubit.copyThisWeek();
+                    if (context.mounted) {
+                      await PlanScreen.open(context, const PlanEditorScreen());
+                    }
+                  },
+                ),
               ListTile(
                 key: const Key('plan.fromScratch'),
                 leading: const Icon(Icons.edit_outlined),
@@ -284,37 +342,92 @@ class _DayTile extends StatelessWidget {
               await PlanScreen.open(context, PlanEditorScreen(initialDay: day));
             }
           } else {
-            await _showDay(context, d);
+            await showPlanDay(context, d, state.accounts);
           }
         },
       ),
     );
   }
+}
 
-  Future<void> _showDay(BuildContext context, PlanDay d) {
+/// The manager changed the plan (G6): what changed, until the rep
+/// dismisses it.
+class _ManagerEditCard extends StatelessWidget {
+  const _ManagerEditCard({required this.edit, required this.accounts});
+
+  final ManagerEdit edit;
+  final Map<String, PlanAccount> accounts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
-    return showModalBottomSheet<void>(
-      context: context,
-      builder: (_) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.all(16),
+    final scheme = Theme.of(context).colorScheme;
+    String change(PlanChange c) {
+      String t(int? m) => m == null ? '' : formatMinutes(m);
+      return switch (c.kind) {
+        PlanChangeKind.added => l10n.planChangeAdded(t(c.to)),
+        PlanChangeKind.removed => l10n.planChangeRemoved(t(c.from)),
+        PlanChangeKind.moved => l10n.planChangeMoved(t(c.from), t(c.to)),
+      };
+    }
+
+    return Container(
+      key: const Key('plan.managerEdit'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            dayLabel(context, d.date),
-            style: Theme.of(context).textTheme.titleMedium,
+          Row(
+            children: [
+              Icon(
+                Icons.manage_accounts_outlined,
+                color: scheme.onTertiaryContainer,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.planManagerEdited,
+                  style: TextStyle(
+                    color: scheme.onTertiaryContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
-          for (final (i, v) in d.countedVisits.indexed)
-            ListTile(
-              leading: VisitMarker(
-                n: i + 1,
-                offHours:
-                    state.accounts[v.accountId]?.isOffHours(v.minutes) ?? false,
+          if (edit.note case final note?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                note,
+                key: const Key('plan.managerEdit.note'),
+                style: TextStyle(color: scheme.onTertiaryContainer),
               ),
-              title: Text(
-                state.accounts[v.accountId]?.name(locale) ?? v.accountId,
-              ),
-              trailing: TimeText(v.minutes),
             ),
+          for (final (i, c) in edit.changes.indexed)
+            Padding(
+              key: Key('plan.managerEdit.change.$i'),
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                '${dayLabel(context, c.date)} · '
+                '${accounts[c.accountId]?.name(locale) ?? c.accountId} · '
+                '${change(c)}',
+                style: TextStyle(color: scheme.onTertiaryContainer),
+              ),
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              key: const Key('plan.managerEdit.dismiss'),
+              onPressed: () => context.read<PlanCubit>().dismissEdit(),
+              child: Text(l10n.planGotIt),
+            ),
+          ),
         ],
       ),
     );

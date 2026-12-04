@@ -51,6 +51,7 @@ class MockBackend {
         });
       }
       _seedVisits();
+      _seedPlans();
     }
   }
 
@@ -153,6 +154,7 @@ class MockBackend {
         request,
         () => _decidePlan(request),
       ),
+      'POST /demo/plans/edit' => _authorized(request, () => _editPlan(request)),
       'GET /me' => _me(request),
       'POST /sync/push' => _authorized(request, () => _syncPush(request)),
       'GET /sync/pull' => _authorized(request, () => _syncPull(request)),

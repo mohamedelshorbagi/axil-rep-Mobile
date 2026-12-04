@@ -16,6 +16,63 @@ void main() {
     expect(nextWeekStart(DateTime(2026, 12, 5)), DateTime.utc(2026, 12, 6));
   });
 
+  test('the current working week starts on the last Sunday', () {
+    expect(weekStartOf(DateTime(2026, 12, 3)), DateTime.utc(2026, 11, 29));
+    expect(weekStartOf(DateTime(2026, 12, 6)), DateTime.utc(2026, 12, 6));
+  });
+
+  test('copy week keeps day types, visits and reasons on the new dates', () {
+    final source = WeekPlan.empty(DateTime.utc(2026, 11, 29))
+        .replaceDay(
+          0,
+          PlanDay(
+            date: DateTime.utc(2026, 11, 29),
+            visits: const [
+              PlanVisit(
+                accountId: 'doc-tamer',
+                minutes: 17 * 60,
+                offHoursReason: 'Before the clinic opens',
+              ),
+            ],
+          ),
+        )
+        .replaceDay(
+          2,
+          PlanDay(date: DateTime.utc(2026, 12, 1), type: DayType.training),
+        );
+    final copy = source.copyTo(DateTime.utc(2026, 12, 6));
+    expect(copy.id, '2026-12-06');
+    expect(copy.days.map((d) => d.date.day), [6, 7, 8, 9, 10]);
+    expect(
+      copy.days[0].visits.single.offHoursReason,
+      'Before the clinic opens',
+    );
+    expect(copy.days[2].type, DayType.training);
+  });
+
+  test('a manager edit is read defensively', () {
+    final edit = ManagerEdit.fromJson({
+      'at': '2026-12-04T08:00:00Z',
+      'note': '  ',
+      'changes': [
+        {
+          'date': '2026-12-06',
+          'accountId': 'doc-hany',
+          'change': 'moved',
+          'from': '11:00',
+          'to': '12:00',
+        },
+        {'date': '2026-12-07', 'accountId': 'doc-omar', 'change': 'renamed'},
+        'junk',
+      ],
+    })!;
+    expect(edit.note, isNull);
+    expect(edit.changes.single.kind, PlanChangeKind.moved);
+    expect(edit.changes.single.from, 11 * 60);
+    expect(edit.changes.single.to, 12 * 60);
+    expect(ManagerEdit.fromJson({'note': 'no date'}), isNull);
+  });
+
   test('an empty week has five field days, Sunday to Thursday', () {
     final week = WeekPlan.empty(DateTime.utc(2026, 12, 6));
     expect(week.days.map((d) => d.date.day), [6, 7, 8, 9, 10]);
