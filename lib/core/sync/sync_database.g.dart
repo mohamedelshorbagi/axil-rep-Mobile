@@ -1626,6 +1626,317 @@ class PlanDraftsCompanion extends UpdateCompanion<PlanDraft> {
   }
 }
 
+class $VisitRecordsTable extends VisitRecords
+    with TableInfo<$VisitRecordsTable, VisitRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VisitRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, day, data, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'visit_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VisitRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VisitRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VisitRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $VisitRecordsTable createAlias(String alias) {
+    return $VisitRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class VisitRecord extends DataClass implements Insertable<VisitRecord> {
+  /// Client-generated visit ID, also used in the queued operations.
+  final String id;
+
+  /// Local date of the visit, `YYYY-MM-DD`.
+  final String day;
+
+  /// JSON of the visit.
+  final String data;
+  final DateTime updatedAt;
+  const VisitRecord({
+    required this.id,
+    required this.day,
+    required this.data,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['day'] = Variable<String>(day);
+    map['data'] = Variable<String>(data);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  VisitRecordsCompanion toCompanion(bool nullToAbsent) {
+    return VisitRecordsCompanion(
+      id: Value(id),
+      day: Value(day),
+      data: Value(data),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory VisitRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VisitRecord(
+      id: serializer.fromJson<String>(json['id']),
+      day: serializer.fromJson<String>(json['day']),
+      data: serializer.fromJson<String>(json['data']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'day': serializer.toJson<String>(day),
+      'data': serializer.toJson<String>(data),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  VisitRecord copyWith({
+    String? id,
+    String? day,
+    String? data,
+    DateTime? updatedAt,
+  }) => VisitRecord(
+    id: id ?? this.id,
+    day: day ?? this.day,
+    data: data ?? this.data,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  VisitRecord copyWithCompanion(VisitRecordsCompanion data) {
+    return VisitRecord(
+      id: data.id.present ? data.id.value : this.id,
+      day: data.day.present ? data.day.value : this.day,
+      data: data.data.present ? data.data.value : this.data,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VisitRecord(')
+          ..write('id: $id, ')
+          ..write('day: $day, ')
+          ..write('data: $data, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, day, data, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VisitRecord &&
+          other.id == this.id &&
+          other.day == this.day &&
+          other.data == this.data &&
+          other.updatedAt == this.updatedAt);
+}
+
+class VisitRecordsCompanion extends UpdateCompanion<VisitRecord> {
+  final Value<String> id;
+  final Value<String> day;
+  final Value<String> data;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const VisitRecordsCompanion({
+    this.id = const Value.absent(),
+    this.day = const Value.absent(),
+    this.data = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VisitRecordsCompanion.insert({
+    required String id,
+    required String day,
+    required String data,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       day = Value(day),
+       data = Value(data),
+       updatedAt = Value(updatedAt);
+  static Insertable<VisitRecord> custom({
+    Expression<String>? id,
+    Expression<String>? day,
+    Expression<String>? data,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (day != null) 'day': day,
+      if (data != null) 'data': data,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VisitRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? day,
+    Value<String>? data,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return VisitRecordsCompanion(
+      id: id ?? this.id,
+      day: day ?? this.day,
+      data: data ?? this.data,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VisitRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('day: $day, ')
+          ..write('data: $data, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SyncDatabase extends GeneratedDatabase {
   _$SyncDatabase(QueryExecutor e) : super(e);
   $SyncDatabaseManager get managers => $SyncDatabaseManager(this);
@@ -1634,6 +1945,7 @@ abstract class _$SyncDatabase extends GeneratedDatabase {
   late final $SyncMetaTable syncMeta = $SyncMetaTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $PlanDraftsTable planDrafts = $PlanDraftsTable(this);
+  late final $VisitRecordsTable visitRecords = $VisitRecordsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1644,6 +1956,7 @@ abstract class _$SyncDatabase extends GeneratedDatabase {
     syncMeta,
     appSettings,
     planDrafts,
+    visitRecords,
   ];
 }
 
@@ -2597,6 +2910,196 @@ typedef $$PlanDraftsTableProcessedTableManager =
       PlanDraft,
       PrefetchHooks Function()
     >;
+typedef $$VisitRecordsTableCreateCompanionBuilder =
+    VisitRecordsCompanion Function({
+      required String id,
+      required String day,
+      required String data,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$VisitRecordsTableUpdateCompanionBuilder =
+    VisitRecordsCompanion Function({
+      Value<String> id,
+      Value<String> day,
+      Value<String> data,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$VisitRecordsTableFilterComposer
+    extends Composer<_$SyncDatabase, $VisitRecordsTable> {
+  $$VisitRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VisitRecordsTableOrderingComposer
+    extends Composer<_$SyncDatabase, $VisitRecordsTable> {
+  $$VisitRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VisitRecordsTableAnnotationComposer
+    extends Composer<_$SyncDatabase, $VisitRecordsTable> {
+  $$VisitRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$VisitRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$SyncDatabase,
+          $VisitRecordsTable,
+          VisitRecord,
+          $$VisitRecordsTableFilterComposer,
+          $$VisitRecordsTableOrderingComposer,
+          $$VisitRecordsTableAnnotationComposer,
+          $$VisitRecordsTableCreateCompanionBuilder,
+          $$VisitRecordsTableUpdateCompanionBuilder,
+          (
+            VisitRecord,
+            BaseReferences<_$SyncDatabase, $VisitRecordsTable, VisitRecord>,
+          ),
+          VisitRecord,
+          PrefetchHooks Function()
+        > {
+  $$VisitRecordsTableTableManager(_$SyncDatabase db, $VisitRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VisitRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VisitRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VisitRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VisitRecordsCompanion(
+                id: id,
+                day: day,
+                data: data,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String day,
+                required String data,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => VisitRecordsCompanion.insert(
+                id: id,
+                day: day,
+                data: data,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VisitRecordsTable, VisitRecord>(table),
+                  BaseReferences<
+                    _$SyncDatabase,
+                    $VisitRecordsTable,
+                    VisitRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VisitRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SyncDatabase,
+      $VisitRecordsTable,
+      VisitRecord,
+      $$VisitRecordsTableFilterComposer,
+      $$VisitRecordsTableOrderingComposer,
+      $$VisitRecordsTableAnnotationComposer,
+      $$VisitRecordsTableCreateCompanionBuilder,
+      $$VisitRecordsTableUpdateCompanionBuilder,
+      (
+        VisitRecord,
+        BaseReferences<_$SyncDatabase, $VisitRecordsTable, VisitRecord>,
+      ),
+      VisitRecord,
+      PrefetchHooks Function()
+    >;
 
 class $SyncDatabaseManager {
   final _$SyncDatabase _db;
@@ -2611,4 +3114,6 @@ class $SyncDatabaseManager {
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$PlanDraftsTableTableManager get planDrafts =>
       $$PlanDraftsTableTableManager(_db, _db.planDrafts);
+  $$VisitRecordsTableTableManager get visitRecords =>
+      $$VisitRecordsTableTableManager(_db, _db.visitRecords);
 }

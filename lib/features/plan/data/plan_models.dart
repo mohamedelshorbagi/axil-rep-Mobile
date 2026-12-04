@@ -12,6 +12,9 @@ class PlanAccount {
     this.isPharmacy = false,
     this.windowStart,
     this.windowEnd,
+    this.lat,
+    this.lng,
+    this.addresses = const {},
   });
 
   final String id;
@@ -27,6 +30,13 @@ class PlanAccount {
   /// Hours in which visits are allowed, in minutes after midnight.
   final int? windowStart;
   final int? windowEnd;
+
+  /// Where the doctor or pharmacy is; null when the BE has no pin yet.
+  final double? lat;
+  final double? lng;
+  final Map<String, String> addresses;
+
+  String address(Locale locale) => _pick(addresses, locale);
 
   String name(Locale locale) => _pick(names, locale);
   String specialty(Locale locale) => _pick(specialties, locale);
@@ -57,6 +67,15 @@ class PlanAccount {
       isPharmacy: json['type'] == 'pharmacy',
       windowStart: start,
       windowEnd: end,
+      lat: switch (json['lat']) {
+        final num n => n.toDouble(),
+        _ => null,
+      },
+      lng: switch (json['lng']) {
+        final num n => n.toDouble(),
+        _ => null,
+      },
+      addresses: _strings(json['address']),
     );
   }
 

@@ -118,3 +118,17 @@ Mock backend:
 - `GET /plans/options` returns two routes. Tuesday has one visit outside its doctor's hours, so the flag shows.
 - `POST /demo/plans/decide` (demo only, behind the plan screen's "Demo" buttons) approves the plan or sends it back.
 - The mock forgets everything when the app restarts, while the phone keeps its pull cursor. After a restart, sign out and in again to see the demo doctors.
+
+## Visit contract (PROPOSED by AXILR-82, to be confirmed by the axil-rep-BE visit service task)
+The medical rep's day works offline: reference data comes through the sync pull, and everything the rep records goes through the sync queue with client-generated IDs.
+
+- **Pulled records:**
+  - `visit_day`, id `YYYY-MM-DD`: `{ "date", "visits": [ { "id", "accountId", "time": "HH:mm" } ] }`. The BE builds it from the approved weekly plan, including the manager's changes.
+  - `product`, id = product code: `{ "name": { "en", "ar" } }`.
+  - `account` (from the weekly plan contract) gains optional `lat`, `lng` (WGS84 degrees) and `address: { "en", "ar" }`. Without a pin the check-in is recorded with no distance.
+- **Company config:** `rules.visitCheckInRadiusM` (integer metres, default 200, ASSUMED until the BRD confirms it).
+- **Queued operations** (all carry the visit's client ID `id`; replaying one is harmless):
+  - `visit.checkin`: `{ "id", "accountId", "scheduledId" (null for an unplanned visit), "at" (UTC ISO 8601), "lat", "lng", "accuracyM", "distanceM", "mocked", "farReason" }`. `distanceM` and `mocked` are what the phone measured; the BE recomputes the distance, validates, and flags far or mock-location check-ins for the supervisor. `farReason` is required by the app when the rep is outside the zone.
+  - `visit.report`: `{ "id", "finishedAt", "products": [code], "feedback": "positive" | "neutral" | "concerned" | null, "notes", "voiceNotes": [noteId] }`.
+  - `visit.voice`: `{ "id" (note ID), "visitId", "seconds", "mime" ("audio/mp4", AAC 32 kbit/s mono), "audio" (base64) }`. One operation per note, at most 2 minutes (about 480 KB). Transcription is V2. If the BE prefers a separate upload endpoint for audio, this operation changes; the rest stays.
+- **Mock backend:** sends a demo `visit_day` for the current date (weekends included), six products, and map pins around a fixed demo spot that the mock build uses as the phone's position. Visit operations are applied and echoed as `visit` / `visit_voice` records without the audio.

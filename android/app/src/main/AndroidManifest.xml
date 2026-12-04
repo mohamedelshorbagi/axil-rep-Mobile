@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Visit check-in (AXILR-82): asked just in time, never in the background. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Visit voice notes (AXILR-82): asked when the rep first records. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
         android:label="${appName}"
         android:name="${applicationName}"

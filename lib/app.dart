@@ -12,6 +12,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/bloc/auth_cubit.dart';
 import 'features/auth/view/sign_in_screen.dart';
 import 'features/plan/data/plan_repository.dart';
+import 'features/visits/visit_services.dart';
 import 'features/shell/app_shell.dart';
 
 /// Root widget of the field app.
@@ -26,6 +27,7 @@ class FieldApp extends StatefulWidget {
     required this.syncCubit,
     this.brandingCubit,
     this.planRepository,
+    this.visits,
     this.locale,
     this.showMockBanner = false,
   });
@@ -38,6 +40,9 @@ class FieldApp extends StatefulWidget {
 
   /// Weekly plan storage; null keeps the Plan tab as a placeholder.
   final PlanRepository? planRepository;
+
+  /// Medical rep visits (AXILR-82); null keeps Today as a placeholder.
+  final VisitServices? visits;
 
   /// Forces a locale (used by tests); null follows the device.
   final Locale? locale;
@@ -150,6 +155,7 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
             session: session,
             demoTools: widget.showMockBanner,
             planRepository: widget.planRepository,
+            visits: widget.visits,
           ),
         },
       ),

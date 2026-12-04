@@ -433,4 +433,166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planDemoRejectReason =>
       'Please move one evening visit to the morning.';
+
+  @override
+  String get todayNoVisits => 'No visits scheduled today';
+
+  @override
+  String get todayNoVisitsHelp =>
+      'Visits come from your approved weekly plan. You can still add an unplanned visit.';
+
+  @override
+  String todayProgress(int done, int total) {
+    return '$done of $total visits done';
+  }
+
+  @override
+  String get todayNext => 'Next visit';
+
+  @override
+  String get todayStops => 'Today\'s stops';
+
+  @override
+  String get visitStart => 'Start visit';
+
+  @override
+  String get visitContinue => 'Continue visit';
+
+  @override
+  String get visitAddUnplanned => 'Add unplanned visit';
+
+  @override
+  String get visitPickAccount => 'Who are you visiting?';
+
+  @override
+  String get visitStatusDone => 'Done';
+
+  @override
+  String get visitStatusInProgress => 'In progress';
+
+  @override
+  String get visitUnplanned => 'Unplanned';
+
+  @override
+  String get checkInTitle => 'Check in';
+
+  @override
+  String get checkInHelp =>
+      'Check in when you arrive. Your location is read once, now.';
+
+  @override
+  String get checkInNoPin =>
+      'This doctor has no map pin yet, so the check-in is recorded without a distance.';
+
+  @override
+  String get checkInButton => 'Check in here';
+
+  @override
+  String get checkInLocating => 'Finding your location…';
+
+  @override
+  String get checkInDenied =>
+      'Location is needed to check in. Allow it when the phone asks.';
+
+  @override
+  String get checkInDeniedForever =>
+      'Location is blocked for this app. Allow it in Settings, then try again.';
+
+  @override
+  String get checkInOff =>
+      'Location is off on this phone. Turn it on, then try again.';
+
+  @override
+  String get checkInUnavailable =>
+      'Could not find your location. Move near a window or outside and try again.';
+
+  @override
+  String get checkInOpenSettings => 'Open settings';
+
+  @override
+  String get checkInTryAgain => 'Try again';
+
+  @override
+  String checkInFar(int distance, int radius) {
+    return 'You are $distance m from the clinic (zone $radius m).';
+  }
+
+  @override
+  String get checkInFarHelp =>
+      'You can still check in. Give a reason; your supervisor will see it.';
+
+  @override
+  String get checkInFarReason => 'Reason';
+
+  @override
+  String get checkInAnyway => 'Check in anyway';
+
+  @override
+  String checkInDone(String time, int distance) {
+    return 'Checked in at $time · $distance m from the clinic';
+  }
+
+  @override
+  String checkInDoneNoPin(String time) {
+    return 'Checked in at $time';
+  }
+
+  @override
+  String get checkInFlagged =>
+      'Outside the zone. Your supervisor will see your reason.';
+
+  @override
+  String get checkInMocked =>
+      'Mock location detected. Your supervisor will see it.';
+
+  @override
+  String get visitProducts => 'Products presented';
+
+  @override
+  String get visitFeedback => 'Doctor\'s feedback';
+
+  @override
+  String get feedbackPositive => 'Positive';
+
+  @override
+  String get feedbackNeutral => 'Neutral';
+
+  @override
+  String get feedbackConcerned => 'Concerned';
+
+  @override
+  String get visitNotes => 'Notes';
+
+  @override
+  String get visitVoiceNotes => 'Voice notes';
+
+  @override
+  String get visitRecord => 'Tap to record';
+
+  @override
+  String get visitStopRecording => 'Stop recording';
+
+  @override
+  String get visitRecording => 'Recording';
+
+  @override
+  String get visitVoiceLimit => 'Up to 2 minutes each.';
+
+  @override
+  String visitVoiceNote(int n) {
+    return 'Note $n';
+  }
+
+  @override
+  String get visitDeleteNote => 'Delete';
+
+  @override
+  String get visitMicDenied =>
+      'The microphone is needed for voice notes. Allow it in Settings.';
+
+  @override
+  String get visitFinish => 'Finish visit';
+
+  @override
+  String get visitSaved => 'Visit saved. It syncs when you have signal.';
 }

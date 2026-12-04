@@ -238,8 +238,9 @@ class _Version extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final decoded = jsonDecode(json);
+    // Voice note audio is not readable text; leave it out.
     final fields = decoded is Map<String, Object?>
-        ? decoded.entries.where((e) => e.key != 'simulate')
+        ? decoded.entries.where((e) => e.key != 'simulate' && e.key != 'audio')
         : <MapEntry<String, Object?>>[MapEntry('', decoded)];
     return DecoratedBox(
       decoration: BoxDecoration(

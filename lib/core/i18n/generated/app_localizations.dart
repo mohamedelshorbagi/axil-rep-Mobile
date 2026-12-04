@@ -793,6 +793,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please move one evening visit to the morning.'**
   String get planDemoRejectReason;
+
+  /// No description provided for @todayNoVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits scheduled today'**
+  String get todayNoVisits;
+
+  /// No description provided for @todayNoVisitsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits come from your approved weekly plan. You can still add an unplanned visit.'**
+  String get todayNoVisitsHelp;
+
+  /// No description provided for @todayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} visits done'**
+  String todayProgress(int done, int total);
+
+  /// No description provided for @todayNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next visit'**
+  String get todayNext;
+
+  /// No description provided for @todayStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s stops'**
+  String get todayStops;
+
+  /// No description provided for @visitStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start visit'**
+  String get visitStart;
+
+  /// No description provided for @visitContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue visit'**
+  String get visitContinue;
+
+  /// No description provided for @visitAddUnplanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Add unplanned visit'**
+  String get visitAddUnplanned;
+
+  /// No description provided for @visitPickAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Who are you visiting?'**
+  String get visitPickAccount;
+
+  /// No description provided for @visitStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get visitStatusDone;
+
+  /// No description provided for @visitStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get visitStatusInProgress;
+
+  /// No description provided for @visitUnplanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unplanned'**
+  String get visitUnplanned;
+
+  /// No description provided for @checkInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get checkInTitle;
+
+  /// No description provided for @checkInHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in when you arrive. Your location is read once, now.'**
+  String get checkInHelp;
+
+  /// No description provided for @checkInNoPin.
+  ///
+  /// In en, this message translates to:
+  /// **'This doctor has no map pin yet, so the check-in is recorded without a distance.'**
+  String get checkInNoPin;
+
+  /// No description provided for @checkInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in here'**
+  String get checkInButton;
+
+  /// No description provided for @checkInLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get checkInLocating;
+
+  /// No description provided for @checkInDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is needed to check in. Allow it when the phone asks.'**
+  String get checkInDenied;
+
+  /// No description provided for @checkInDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is blocked for this app. Allow it in Settings, then try again.'**
+  String get checkInDeniedForever;
+
+  /// No description provided for @checkInOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off on this phone. Turn it on, then try again.'**
+  String get checkInOff;
+
+  /// No description provided for @checkInUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find your location. Move near a window or outside and try again.'**
+  String get checkInUnavailable;
+
+  /// No description provided for @checkInOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get checkInOpenSettings;
+
+  /// No description provided for @checkInTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get checkInTryAgain;
+
+  /// No description provided for @checkInFar.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {distance} m from the clinic (zone {radius} m).'**
+  String checkInFar(int distance, int radius);
+
+  /// No description provided for @checkInFarHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still check in. Give a reason; your supervisor will see it.'**
+  String get checkInFarHelp;
+
+  /// No description provided for @checkInFarReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get checkInFarReason;
+
+  /// No description provided for @checkInAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in anyway'**
+  String get checkInAnyway;
+
+  /// No description provided for @checkInDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in at {time} · {distance} m from the clinic'**
+  String checkInDone(String time, int distance);
+
+  /// No description provided for @checkInDoneNoPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in at {time}'**
+  String checkInDoneNoPin(String time);
+
+  /// No description provided for @checkInFlagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the zone. Your supervisor will see your reason.'**
+  String get checkInFlagged;
+
+  /// No description provided for @checkInMocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock location detected. Your supervisor will see it.'**
+  String get checkInMocked;
+
+  /// No description provided for @visitProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products presented'**
+  String get visitProducts;
+
+  /// No description provided for @visitFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor\'s feedback'**
+  String get visitFeedback;
+
+  /// No description provided for @feedbackPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive'**
+  String get feedbackPositive;
+
+  /// No description provided for @feedbackNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get feedbackNeutral;
+
+  /// No description provided for @feedbackConcerned.
+  ///
+  /// In en, this message translates to:
+  /// **'Concerned'**
+  String get feedbackConcerned;
+
+  /// No description provided for @visitNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get visitNotes;
+
+  /// No description provided for @visitVoiceNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes'**
+  String get visitVoiceNotes;
+
+  /// No description provided for @visitRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to record'**
+  String get visitRecord;
+
+  /// No description provided for @visitStopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get visitStopRecording;
+
+  /// No description provided for @visitRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get visitRecording;
+
+  /// No description provided for @visitVoiceLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 2 minutes each.'**
+  String get visitVoiceLimit;
+
+  /// No description provided for @visitVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note {n}'**
+  String visitVoiceNote(int n);
+
+  /// No description provided for @visitDeleteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get visitDeleteNote;
+
+  /// No description provided for @visitMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is needed for voice notes. Allow it in Settings.'**
+  String get visitMicDenied;
+
+  /// No description provided for @visitFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish visit'**
+  String get visitFinish;
+
+  /// No description provided for @visitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit saved. It syncs when you have signal.'**
+  String get visitSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 part 'mock_plans.dart';
+part 'mock_visits.dart';
 
 /// A demo account served by [MockBackend]. All accounts are invented.
 class MockAccount {
@@ -49,6 +50,7 @@ class MockBackend {
           'data': e.value,
         });
       }
+      _seedVisits();
     }
   }
 
@@ -57,7 +59,10 @@ class MockBackend {
 
   /// Invented doctors and a linked pharmacy for the medical rep demo; the
   /// first pull delivers them as `account` records.
-  static Map<String, Map<String, Object?>> get demoAccounts => _demoAccounts;
+  static Map<String, Map<String, Object?>> get demoAccounts => {
+    for (final e in _demoAccounts.entries)
+      e.key: {...e.value, ...?_demoPlaces[e.key]},
+  };
 
   /// Shared password of every demo account. Not a real credential.
   static const demoPassword = 'Demo-1234';
@@ -116,6 +121,7 @@ class MockBackend {
       'deliveries': true,
       'returns': true,
     },
+    'rules': {'visitCheckInRadiusM': 200},
   };
 
   /// Simulated network delay, so loading states are visible in demos.
@@ -230,7 +236,9 @@ class MockBackend {
         });
       } else {
         _appliedOps[clientId] = payload;
-        _changes.add(_changeFor(clientId, kind, payload));
+        _changes.add(
+          _visitChange(kind, payload) ?? _changeFor(clientId, kind, payload),
+        );
         results.add({'clientId': clientId, 'status': 'applied'});
       }
     }
