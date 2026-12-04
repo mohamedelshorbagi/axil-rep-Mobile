@@ -7,6 +7,10 @@ import '../../core/config/branding_cubit.dart';
 import '../../core/i18n/generated/app_localizations.dart';
 import '../plan/data/plan_repository.dart';
 import '../plan/view/plan_screen.dart';
+import '../deliveries/sales_services.dart';
+import '../deliveries/view/deliveries_tab.dart';
+import '../deliveries/view/pharmacies_tab.dart';
+import '../deliveries/view/sales_today_tab.dart';
 import '../visits/view/today_tab.dart';
 import '../visits/visit_services.dart';
 import '../sync/view/sync_status_button.dart';
@@ -21,6 +25,7 @@ class AppShell extends StatefulWidget {
     this.demoTools = false,
     this.planRepository,
     this.visits,
+    this.sales,
   });
 
   final Session session;
@@ -33,6 +38,9 @@ class AppShell extends StatefulWidget {
 
   /// Medical rep visits (AXILR-82); null keeps Today as a placeholder.
   final VisitServices? visits;
+
+  /// Sales rep day (AXILR-107); null keeps its tabs as placeholders.
+  final SalesServices? sales;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -74,6 +82,16 @@ class _AppShellState extends State<AppShell> {
             location: widget.visits!.location,
             recorder: widget.visits!.recorder,
           ),
+        ShellTab.today
+            when widget.sales != null &&
+                widget.session.activeRole == FieldRole.sales =>
+          SalesTodayTab(services: widget.sales!),
+        ShellTab.pharmacies when widget.sales != null => PharmaciesTab(
+          services: widget.sales!,
+        ),
+        ShellTab.deliveries when widget.sales != null => DeliveriesTab(
+          services: widget.sales!,
+        ),
         ShellTab.plan when widget.planRepository != null => PlanTab(
           repository: widget.planRepository!,
           demoTools: widget.demoTools,

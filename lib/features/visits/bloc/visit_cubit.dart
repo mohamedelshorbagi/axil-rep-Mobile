@@ -3,19 +3,12 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/audio/voice_recorder.dart';
+import '../../../core/location/check_in.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/sync/client_id.dart';
 import '../../plan/data/plan_models.dart';
 import '../data/visit_models.dart';
 import '../data/visit_repository.dart';
-
-/// A check-in outside the zone, waiting for the rep's reason.
-class FarCheckIn {
-  const FarCheckIn({required this.fix, required this.distanceM});
-
-  final LocationFix fix;
-  final double distanceM;
-}
 
 /// Why the visit cannot be finished yet (G7).
 enum FinishProblem { noProduct, unrated }
@@ -123,27 +116,21 @@ class VisitCubit extends Cubit<VisitState> {
   Future<void> checkIn() async {
     if (state.locating || state.checkedIn) return;
     emit(state.copyWith(locating: true, problem: () => null, far: () => null));
-    final result = await _location.current();
+    final attempt = await attemptCheckIn(
+      _location,
+      lat: state.account?.lat,
+      lng: state.account?.lng,
+      radiusM: state.radiusM,
+    );
     if (isClosed) return;
-    if (result is! LocationFix) {
-      emit(state.copyWith(locating: false, problem: () => result));
-      return;
+    switch (attempt) {
+      case CheckInNoFix(:final problem):
+        emit(state.copyWith(locating: false, problem: () => problem));
+      case CheckInOutside(:final far):
+        emit(state.copyWith(locating: false, far: () => far));
+      case CheckInInside(:final fix, :final distanceM):
+        await _commit(fix, distanceM, null);
     }
-    final account = state.account;
-    final lat = account?.lat, lng = account?.lng;
-    final distance = lat == null || lng == null
-        ? null
-        : distanceMeters(result.lat, result.lng, lat, lng);
-    if (distance != null && distance > state.radiusM) {
-      emit(
-        state.copyWith(
-          locating: false,
-          far: () => FarCheckIn(fix: result, distanceM: distance),
-        ),
-      );
-      return;
-    }
-    await _commit(result, distance, null);
   }
 
   /// Checks in outside the zone; the reason goes to the supervisor.

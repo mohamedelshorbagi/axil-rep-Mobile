@@ -759,4 +759,192 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderMarkDone => 'تم';
+
+  @override
+  String get checkInNoPinPharmacy =>
+      'لا يوجد موقع على الخريطة لهذه الصيدلية بعد، لذا يُسجَّل الوصول بدون مسافة.';
+
+  @override
+  String checkInFarPharmacy(int distance, int radius) {
+    return 'أنت على بعد $distance م من الصيدلية (النطاق $radius م).';
+  }
+
+  @override
+  String checkInDonePharmacy(String time, int distance) {
+    return 'تم تسجيل الوصول $time · على بعد $distance م من الصيدلية';
+  }
+
+  @override
+  String egp(String amount) {
+    return '$amount ج.م';
+  }
+
+  @override
+  String get payCash => 'نقدًا عند الاستلام';
+
+  @override
+  String get payCredit => 'آجل';
+
+  @override
+  String get salesDeliveriesToday => 'توصيلات اليوم';
+
+  @override
+  String deliveriesDone(int done, int total) {
+    return 'تم تسليم $done من $total';
+  }
+
+  @override
+  String get deliveriesNone => 'لا توصيلات اليوم.';
+
+  @override
+  String get salesSuggested => 'زيارات مقترحة';
+
+  @override
+  String get salesNoSuggestions => 'لا اقتراحات اليوم.';
+
+  @override
+  String suggestStaleStock(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'آخر تحديث للمخزون منذ $days يومًا',
+      few: 'آخر تحديث للمخزون منذ $days أيام',
+      two: 'آخر تحديث للمخزون منذ يومين',
+      one: 'آخر تحديث للمخزون أمس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String suggestNoVisit(int days) {
+    return 'لا زيارة منذ $days يومًا';
+  }
+
+  @override
+  String get deliveryPreparing => 'قيد التجهيز';
+
+  @override
+  String get deliveryOnTheWay => 'في الطريق';
+
+  @override
+  String get deliveryDelivered => 'تم التسليم';
+
+  @override
+  String get deliveryNotSent => 'لم يُرسل بعد؛ تتم المزامنة عند توفر الشبكة.';
+
+  @override
+  String deliveryProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتجًا',
+      few: '$count منتجات',
+      two: 'منتجان',
+      one: 'منتج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deliveryStart => 'بدء التوصيل';
+
+  @override
+  String get deliveryStarted => 'في الطريق. تُبلَّغ الصيدلية عند المزامنة.';
+
+  @override
+  String get deliveryCheckInDeliver => 'تسجيل الوصول والتسليم';
+
+  @override
+  String deliveryDeliveredAt(String time) {
+    return 'تم التسليم $time';
+  }
+
+  @override
+  String deliveryTitle(String id) {
+    return 'الطلب #$id';
+  }
+
+  @override
+  String get deliveryItems => 'الأصناف';
+
+  @override
+  String get deliveryProof => 'إثبات التسليم';
+
+  @override
+  String get deliveryPhotoHelp => 'صورة الطلب المسلّم (مطلوبة).';
+
+  @override
+  String get deliveryTakePhoto => 'التقاط صورة';
+
+  @override
+  String get deliveryRetake => 'إعادة التصوير';
+
+  @override
+  String get deliveryPhotoMissing => 'أضف صورة التسليم أولًا.';
+
+  @override
+  String get deliveryCameraDenied =>
+      'الكاميرا محظورة لهذا التطبيق. اسمح بها من الإعدادات ثم حاول مرة أخرى.';
+
+  @override
+  String get deliveryConfirm => 'تأكيد التسليم';
+
+  @override
+  String get deliveryDone => 'تم التسليم. تتم المزامنة عند توفر الشبكة.';
+
+  @override
+  String get pharmaciesSearch => 'ابحث عن صيدلية';
+
+  @override
+  String get pharmaciesEmpty => 'لا صيدليات بعد. ستصل مع المزامنة القادمة.';
+
+  @override
+  String get pharmaciesNoMatch => 'لا توجد صيدلية مطابقة لبحثك.';
+
+  @override
+  String pharmacyStockUpdated(String date) {
+    return 'تحديث المخزون $date';
+  }
+
+  @override
+  String get pharmacyContact => 'المسؤول';
+
+  @override
+  String get pharmacyPhone => 'الهاتف';
+
+  @override
+  String get pharmacyBestTime => 'أفضل وقت للتواصل';
+
+  @override
+  String get pharmacyStock => 'المخزون';
+
+  @override
+  String get pharmacyNoStock => 'لم يُسجَّل مخزون بعد.';
+
+  @override
+  String pharmacyVisited(String time) {
+    return 'تمت الزيارة اليوم $time';
+  }
+
+  @override
+  String get pharmacyVisitTitle => 'زيارة صيدلية';
+
+  @override
+  String get visitCheckDisplayed => 'المنتجات معروضة جيدًا';
+
+  @override
+  String get visitCheckStock => 'تم فحص المخزون وتحديثه';
+
+  @override
+  String get visitCheckOffer => 'تم شرح العرض للصيدلي';
+
+  @override
+  String get pharmacyVisitNote => 'ملاحظة';
+
+  @override
+  String get pharmacyVisitSave => 'حفظ الزيارة';
+
+  @override
+  String get pharmacyVisitSaved =>
+      'تم حفظ زيارة الصيدلية. تتم المزامنة عند توفر الشبكة.';
 }

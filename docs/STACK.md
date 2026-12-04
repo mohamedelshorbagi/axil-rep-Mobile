@@ -13,6 +13,7 @@ Status date: 2026-12-03. Versions below were pinned by the scaffold task AXILR-1
 | Maps / GPS | google_maps_flutter plus a location package | google_maps_flutter 2.20.0 (D5); geolocator 14.1.2 (approved by the owner 2026-12-04 for AXILR-82: GPS check-in and mock-location flag) |
 | HTTP client | http | 1.6.0 (approved by the owner 2026-12-03 for AXILR-44) |
 | Audio recording | record | 7.2.0 (approved by the owner 2026-12-04 for AXILR-82: visit voice notes; transcription is V2) |
+| Camera photo | image_picker | 1.2.4 (approved by the owner 2026-12-04 for AXILR-107: proof-of-delivery photo; opens the phone's own camera) |
 | Secure storage | flutter_secure_storage | 11.2.0 (defaults accepted 2026-12-03) |
 | Tests | flutter_test and integration_test | Flutter SDK packages; lints: flutter_lints 6.0.0 |
 | UI library and i18n | material_ui (the Material library Flutter 3.50 templates use), flutter_localizations, intl | material_ui 1.12.0, intl 0.20.3; flutter gen-l10n from `assets/i18n/*.arb` |

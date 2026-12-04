@@ -1357,6 +1357,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark done'**
   String get reminderMarkDone;
+
+  /// No description provided for @checkInNoPinPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'This pharmacy has no map pin yet, so the check-in is recorded without a distance.'**
+  String get checkInNoPinPharmacy;
+
+  /// No description provided for @checkInFarPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {distance} m from the pharmacy (zone {radius} m).'**
+  String checkInFarPharmacy(int distance, int radius);
+
+  /// No description provided for @checkInDonePharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in at {time} · {distance} m from the pharmacy'**
+  String checkInDonePharmacy(String time, int distance);
+
+  /// No description provided for @egp.
+  ///
+  /// In en, this message translates to:
+  /// **'EGP {amount}'**
+  String egp(String amount);
+
+  /// No description provided for @payCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get payCash;
+
+  /// No description provided for @payCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get payCredit;
+
+  /// No description provided for @salesDeliveriesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries today'**
+  String get salesDeliveriesToday;
+
+  /// No description provided for @deliveriesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} delivered'**
+  String deliveriesDone(int done, int total);
+
+  /// No description provided for @deliveriesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries today.'**
+  String get deliveriesNone;
+
+  /// No description provided for @salesSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested visits'**
+  String get salesSuggested;
+
+  /// No description provided for @salesNoSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to suggest today.'**
+  String get salesNoSuggestions;
+
+  /// No description provided for @suggestStaleStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Stock last updated yesterday} other{Stock last updated {days} days ago}}'**
+  String suggestStaleStock(int days);
+
+  /// No description provided for @suggestNoVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'No visit for {days} days'**
+  String suggestNoVisit(int days);
+
+  /// No description provided for @deliveryPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get deliveryPreparing;
+
+  /// No description provided for @deliveryOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get deliveryOnTheWay;
+
+  /// No description provided for @deliveryDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get deliveryDelivered;
+
+  /// No description provided for @deliveryNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet; it syncs when you have signal.'**
+  String get deliveryNotSent;
+
+  /// No description provided for @deliveryProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product} other{{count} products}}'**
+  String deliveryProducts(int count);
+
+  /// No description provided for @deliveryStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start delivery'**
+  String get deliveryStart;
+
+  /// No description provided for @deliveryStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way. The pharmacy is told when this syncs.'**
+  String get deliveryStarted;
+
+  /// No description provided for @deliveryCheckInDeliver.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in and deliver'**
+  String get deliveryCheckInDeliver;
+
+  /// No description provided for @deliveryDeliveredAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered at {time}'**
+  String deliveryDeliveredAt(String time);
+
+  /// No description provided for @deliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{id}'**
+  String deliveryTitle(String id);
+
+  /// No description provided for @deliveryItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get deliveryItems;
+
+  /// No description provided for @deliveryProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof of delivery'**
+  String get deliveryProof;
+
+  /// No description provided for @deliveryPhotoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of the delivered order (required).'**
+  String get deliveryPhotoHelp;
+
+  /// No description provided for @deliveryTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get deliveryTakePhoto;
+
+  /// No description provided for @deliveryRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake photo'**
+  String get deliveryRetake;
+
+  /// No description provided for @deliveryPhotoMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the delivery photo first.'**
+  String get deliveryPhotoMissing;
+
+  /// No description provided for @deliveryCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is blocked for this app. Allow it in Settings, then try again.'**
+  String get deliveryCameraDenied;
+
+  /// No description provided for @deliveryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm delivered'**
+  String get deliveryConfirm;
+
+  /// No description provided for @deliveryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered. It syncs when you have signal.'**
+  String get deliveryDone;
+
+  /// No description provided for @pharmaciesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search pharmacy'**
+  String get pharmaciesSearch;
+
+  /// No description provided for @pharmaciesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pharmacies yet. They arrive with the next sync.'**
+  String get pharmaciesEmpty;
+
+  /// No description provided for @pharmaciesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No pharmacy matches your search.'**
+  String get pharmaciesNoMatch;
+
+  /// No description provided for @pharmacyStockUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock updated {date}'**
+  String pharmacyStockUpdated(String date);
+
+  /// No description provided for @pharmacyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get pharmacyContact;
+
+  /// No description provided for @pharmacyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get pharmacyPhone;
+
+  /// No description provided for @pharmacyBestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Best time to reach'**
+  String get pharmacyBestTime;
+
+  /// No description provided for @pharmacyStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get pharmacyStock;
+
+  /// No description provided for @pharmacyNoStock.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock reported yet.'**
+  String get pharmacyNoStock;
+
+  /// No description provided for @pharmacyVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited today at {time}'**
+  String pharmacyVisited(String time);
+
+  /// No description provided for @pharmacyVisitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy visit'**
+  String get pharmacyVisitTitle;
+
+  /// No description provided for @visitCheckDisplayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Products displayed well'**
+  String get visitCheckDisplayed;
+
+  /// No description provided for @visitCheckStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock checked and updated'**
+  String get visitCheckStock;
+
+  /// No description provided for @visitCheckOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer explained to the pharmacist'**
+  String get visitCheckOffer;
+
+  /// No description provided for @pharmacyVisitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get pharmacyVisitNote;
+
+  /// No description provided for @pharmacyVisitSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save visit'**
+  String get pharmacyVisitSave;
+
+  /// No description provided for @pharmacyVisitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy visit saved. It syncs when you have signal.'**
+  String get pharmacyVisitSaved;
 }
 
 class _AppLocalizationsDelegate

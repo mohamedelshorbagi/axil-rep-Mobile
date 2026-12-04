@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:axil_rep_mobile/core/auth/session.dart';
 import 'package:axil_rep_mobile/core/auth/session_store.dart';
 import 'package:axil_rep_mobile/core/audio/voice_recorder.dart';
+import 'package:axil_rep_mobile/core/camera/photo_capture.dart';
 import 'package:axil_rep_mobile/core/location/location_service.dart';
 import 'package:axil_rep_mobile/core/networking/api_client.dart';
 import 'package:axil_rep_mobile/core/sync/sync_api.dart';
@@ -264,4 +265,16 @@ class FakeVoiceRecorder implements VoiceRecorder {
 
   @override
   Future<void> dispose() async {}
+}
+
+/// Camera for tests: answers [next] (a tiny "photo" by default).
+class FakePhotoCapture implements PhotoCapture {
+  PhotoResult next = const PhotoTaken(Photo(bytes: [9, 8, 7, 6]));
+  int opened = 0;
+
+  @override
+  Future<PhotoResult> take() async {
+    opened++;
+    return next;
+  }
 }

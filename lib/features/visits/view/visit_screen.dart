@@ -3,7 +3,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
-import '../../../core/location/location_service.dart';
+import '../../../shared/widgets/check_in_panel.dart';
 import '../../plan/data/plan_models.dart';
 import '../bloc/visit_cubit.dart';
 import '../data/visit_models.dart';
@@ -78,138 +78,34 @@ class VisitScreen extends StatelessWidget {
   }
 }
 
-class _CheckIn extends StatefulWidget {
+class _CheckIn extends StatelessWidget {
   const _CheckIn({required this.state});
 
   final VisitState state;
 
   @override
-  State<_CheckIn> createState() => _CheckInState();
-}
-
-class _CheckInState extends State<_CheckIn> {
-  final _reason = TextEditingController();
-
-  @override
-  void dispose() {
-    _reason.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
-    final theme = Theme.of(context);
-    final state = widget.state;
     final cubit = context.read<VisitCubit>();
     final account = state.account;
-    final far = state.far;
-    final problem = state.problem;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _AccountCard(account: account, locale: locale),
         const SizedBox(height: 16),
-        Text(l10n.checkInTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
-        Text(l10n.checkInHelp),
-        if (account != null && account.lat == null) ...[
-          const SizedBox(height: 8),
-          Text(l10n.checkInNoPin, style: theme.textTheme.bodySmall),
-        ],
-        const SizedBox(height: 16),
-        if (state.locating)
-          Row(
-            key: const Key('visit.locating'),
-            children: [
-              const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: 12),
-              Text(l10n.checkInLocating),
-            ],
-          )
-        else if (far != null)
-          Card(
-            key: const Key('visit.far'),
-            color: theme.colorScheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.checkInFar(far.distanceM.round(), state.radiusM),
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(l10n.checkInFarHelp),
-                  const SizedBox(height: 12),
-                  TextField(
-                    key: const Key('visit.farReason'),
-                    controller: _reason,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: l10n.checkInFarReason,
-                      border: const OutlineInputBorder(),
-                      filled: true,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      TextButton(
-                        onPressed: cubit.cancelFar,
-                        child: Text(l10n.checkInTryAgain),
-                      ),
-                      const Spacer(),
-                      FilledButton(
-                        key: const Key('visit.farConfirm'),
-                        onPressed: _reason.text.trim().isEmpty
-                            ? null
-                            : () => cubit.confirmFar(_reason.text),
-                        child: Text(l10n.checkInAnyway),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          )
-        else ...[
-          if (problem != null) ...[
-            Card(
-              key: const Key('visit.problem'),
-              child: ListTile(
-                leading: const Icon(Icons.location_off),
-                title: Text(switch (problem) {
-                  LocationDenied(permanently: true) =>
-                    l10n.checkInDeniedForever,
-                  LocationDenied() => l10n.checkInDenied,
-                  LocationOff() => l10n.checkInOff,
-                  _ => l10n.checkInUnavailable,
-                }),
-              ),
-            ),
-            if (problem is LocationDenied && problem.permanently)
-              TextButton(
-                key: const Key('visit.openSettings'),
-                onPressed: cubit.openLocationSettings,
-                child: Text(l10n.checkInOpenSettings),
-              ),
-            const SizedBox(height: 8),
-          ],
-          FilledButton.icon(
-            key: const Key('visit.checkIn'),
-            onPressed: cubit.checkIn,
-            icon: const Icon(Icons.my_location),
-            label: Text(
-              problem == null ? l10n.checkInButton : l10n.checkInTryAgain,
-            ),
-          ),
-        ],
+        CheckInPanel(
+          keyPrefix: 'visit',
+          place: CheckInPlace.clinic,
+          radiusM: state.radiusM,
+          locating: state.locating,
+          far: state.far,
+          problem: state.problem,
+          hasPin: account == null || account.lat != null,
+          onCheckIn: cubit.checkIn,
+          onConfirmFar: cubit.confirmFar,
+          onCancelFar: cubit.cancelFar,
+          onOpenSettings: cubit.openLocationSettings,
+        ),
       ],
     );
   }
@@ -290,36 +186,14 @@ class _ReportState extends State<_Report> {
     final state = widget.state;
     final visit = state.visit;
     final cubit = context.read<VisitCubit>();
-    final checkIn = visit.checkIn!;
-    final at = checkIn.at.toLocal();
-    final time = formatMinutes(at.hour * 60 + at.minute);
-    final distance = checkIn.distanceM;
     String mmss(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Card(
-          key: const Key('visit.checkedIn'),
-          color: checkIn.farReason != null || checkIn.mocked
-              ? theme.colorScheme.errorContainer
-              : theme.colorScheme.secondaryContainer,
-          child: ListTile(
-            leading: const Icon(Icons.verified_user_outlined),
-            title: Text(
-              distance == null
-                  ? l10n.checkInDoneNoPin(time)
-                  : l10n.checkInDone(time, distance.round()),
-            ),
-            subtitle: checkIn.farReason == null && !checkIn.mocked
-                ? null
-                : Text(
-                    [
-                      if (checkIn.farReason != null) l10n.checkInFlagged,
-                      if (checkIn.mocked) l10n.checkInMocked,
-                    ].join('\n'),
-                    key: const Key('visit.flagged'),
-                  ),
-          ),
+        CheckedInCard(
+          keyPrefix: 'visit',
+          place: CheckInPlace.clinic,
+          checkIn: visit.checkIn!,
         ),
         const SizedBox(height: 16),
         Text(l10n.visitProducts, style: theme.textTheme.titleSmall),

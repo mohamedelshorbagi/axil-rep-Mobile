@@ -154,3 +154,20 @@ Additions PROPOSED by AXILR-136 (G5/G7, to be confirmed by [BE] AXILR-135 and [D
   - `reminder`, id = client ID: `{ "id", "accountId", "due", "note", "visitId", "done" }`. Done reminders may be sent once with `done: true` or deleted.
   - `doctor_request`, id = client ID: `{ "id", "accountId", "visitId", "type", "note", "status": "open" | "done" }`. The office changes the status; the app shows it in Follow-ups.
 - **Mock backend:** turns the report's requests into open `doctor_request` records, stores reminders and marks them done, and seeds one reminder due today and one handled request.
+
+## Sales rep delivery contract (PROPOSED by AXILR-107, to be confirmed by [BE] AXILR-69 and [DB] AXILR-106)
+The sales rep's day works offline the same way as the medical rep's: reference data comes through the sync pull, and everything the rep records goes through the sync queue.
+
+- **Pulled records:**
+  - `pharmacy`, id = pharmacy ID: `{ "name": { "en", "ar" }, "area": { "en", "ar" }, "address": { "en", "ar" }, "lat", "lng", "contact", "phone", "bestTime": { "en", "ar" }, "stock": [ { "productId", "qty", "updated": "YYYY-MM-DD" } ], "lastVisit": "YYYY-MM-DD" }`. Only `name` is required. A pharmacy without `lat`/`lng` is checked in with no distance.
+  - `delivery`, id = order number: `{ "pharmacyId", "day": "YYYY-MM-DD", "status": "preparing" | "ontheway" | "delivered", "lines": [ { "productId", "qty" } ], "total" (EGP, server-calculated), "pay": "cash" | "credit", "checkIn": { …as below… }, "deliveredAt", "hasPhoto" }`. The app shows the deliveries whose `day` is today.
+  - `pharmacy_visit`, id = client ID: `{ "id", "pharmacyId", "day", "checkIn": { … }, "checks": { "displayed", "stockChecked", "offerExplained": bool }, "note", "finishedAt" }`.
+  - `product` (from the visit contract) gives product names.
+- **Company config:** `rules.deliveryCheckInRadiusM` (integer metres, default 50). The same zone is used for a sales rep's pharmacy visit (ASSUMED).
+- **Queued operations** (keyed by the order number or the visit's client ID; replaying one is harmless):
+  - `delivery.start`: `{ "id", "at" }`. The order goes from preparing to on the way.
+  - `delivery.checkin`: `{ "id", "pharmacyId", "at", "lat", "lng", "accuracyM", "distanceM", "mocked", "farReason" }`. Same rules as `visit.checkin`: the BE recomputes the distance and flags far or mock-location check-ins to the supervisor; the app requires `farReason` outside the zone.
+  - `delivery.proof`: `{ "id", "deliveredAt", "photo" (base64 JPEG, at most 1280 px, quality 70), "mime": "image/jpeg" }`. Marks the order delivered. There is no cash collected step (decision 2026-12-03). If the BE prefers a separate upload endpoint for photos, this operation changes; the rest stays.
+  - `pharmacy_visit.checkin`: `{ "id", "pharmacyId", "day", "checkIn": { "at", "lat", "lng", "accuracyM", "distanceM", "mocked", "farReason" } }`.
+  - `pharmacy_visit.report`: `{ "id", "pharmacyId", "day", "finishedAt", "checks": { "displayed", "stockChecked", "offerExplained" }, "note" }`.
+- **Mock backend:** the first pull brings four invented pharmacies around the demo spot (El-Shifa inside the 50 m zone, Al-Nour about 150 m away) and three deliveries for today (on the way, preparing, delivered). Sales operations update those records; the photo is dropped and only `hasPhoto: true` is kept.

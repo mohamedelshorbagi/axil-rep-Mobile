@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../plan/data/plan_models.dart';
 
+import '../../../core/location/check_in.dart';
+
+export '../../../core/location/check_in.dart' show CheckIn;
+
 /// A visit the BE scheduled for the day from the approved plan.
 class ScheduledVisit {
   const ScheduledVisit({
@@ -55,62 +59,6 @@ class Product {
 
 /// How the doctor received the visit.
 enum DoctorFeedback { positive, neutral, concerned }
-
-/// Where the rep stood at check-in.
-class CheckIn {
-  const CheckIn({
-    required this.at,
-    this.lat,
-    this.lng,
-    this.accuracyM,
-    this.distanceM,
-    this.mocked = false,
-    this.farReason,
-  });
-
-  final DateTime at;
-  final double? lat;
-  final double? lng;
-  final double? accuracyM;
-
-  /// Distance to the doctor; null when the doctor has no pin.
-  final double? distanceM;
-  final bool mocked;
-
-  /// Why the rep checked in outside the zone; the supervisor sees it.
-  final String? farReason;
-
-  Map<String, Object?> toJson() => {
-    'at': at.toUtc().toIso8601String(),
-    'lat': lat,
-    'lng': lng,
-    'accuracyM': accuracyM,
-    'distanceM': distanceM?.round(),
-    'mocked': mocked,
-    'farReason': farReason,
-  };
-
-  static CheckIn? fromJson(Object? json) {
-    if (json is! Map<String, Object?>) return null;
-    final at = DateTime.tryParse('${json['at']}');
-    if (at == null) return null;
-    double? d(String k) => switch (json[k]) {
-      final num n => n.toDouble(),
-      _ => null,
-    };
-    return CheckIn(
-      at: at,
-      lat: d('lat'),
-      lng: d('lng'),
-      accuracyM: d('accuracyM'),
-      distanceM: d('distanceM'),
-      mocked: json['mocked'] == true,
-      farReason: json['farReason'] is String
-          ? json['farReason']! as String
-          : null,
-    );
-  }
-}
 
 /// A voice note waiting to be saved with the visit.
 class VoiceNote {

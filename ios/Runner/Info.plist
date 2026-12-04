@@ -7,9 +7,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Your location is recorded once when you check in at a visit.</string>
+	<string>Your location is recorded once when you check in at a visit or a delivery.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The microphone records voice notes you add to a visit.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera takes the proof-of-delivery photo.</string>
 	<key>CFBundleDisplayName</key>
 	<string>$(APP_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>

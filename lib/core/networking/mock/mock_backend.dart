@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 part 'mock_plans.dart';
+part 'mock_sales.dart';
 part 'mock_visits.dart';
 
 /// A demo account served by [MockBackend]. All accounts are invented.
@@ -52,6 +53,7 @@ class MockBackend {
       }
       _seedVisits();
       _seedPlans();
+      _seedSales();
     }
   }
 
@@ -122,7 +124,7 @@ class MockBackend {
       'deliveries': true,
       'returns': true,
     },
-    'rules': {'visitCheckInRadiusM': 200},
+    'rules': {'visitCheckInRadiusM': 200, 'deliveryCheckInRadiusM': 50},
   };
 
   /// Simulated network delay, so loading states are visible in demos.
@@ -239,7 +241,9 @@ class MockBackend {
       } else {
         _appliedOps[clientId] = payload;
         _changes.add(
-          _visitChange(kind, payload) ?? _changeFor(clientId, kind, payload),
+          _visitChange(kind, payload) ??
+              _salesChange(kind, payload) ??
+              _changeFor(clientId, kind, payload),
         );
         results.add({'clientId': clientId, 'status': 'applied'});
       }

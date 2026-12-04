@@ -20,11 +20,16 @@ class CompanyConfig {
     this.defaultLocale,
     this.modules = const {},
     this.visitRadiusM = defaultVisitRadiusM,
+    this.deliveryRadiusM = defaultDeliveryRadiusM,
   });
 
   /// Medical rep visit check-in zone in metres. ASSUMED 200 m until the BRD
   /// confirms it; each company can change it in its config (`rules`).
   static const defaultVisitRadiusM = 200;
+
+  /// Sales rep check-in zone in metres, at a delivery or a pharmacy visit
+  /// (50 m, from the business rules; per company in `rules`).
+  static const defaultDeliveryRadiusM = 50;
 
   /// Languages the app itself is translated into.
   static const appLocales = [Locale('en'), Locale('ar')];
@@ -59,6 +64,10 @@ class CompanyConfig {
   /// How far from the doctor a visit check-in counts as on site. Farther is
   /// allowed with a reason and flagged; the BE decides in the end.
   final int visitRadiusM;
+
+  /// How far from the pharmacy a sales rep check-in counts as on site.
+  /// Farther is allowed with a reason and flagged to the supervisor.
+  final int deliveryRadiusM;
 
   /// The company name in [locale], falling back to English, then any name.
   String? nameFor(Locale locale) =>
@@ -118,6 +127,10 @@ class CompanyConfig {
       visitRadiusM: switch (_map(json['rules'])['visitCheckInRadiusM']) {
         final int m when m > 0 => m,
         _ => defaultVisitRadiusM,
+      },
+      deliveryRadiusM: switch (_map(json['rules'])['deliveryCheckInRadiusM']) {
+        final int m when m > 0 => m,
+        _ => defaultDeliveryRadiusM,
       },
     );
   }
