@@ -25,6 +25,53 @@ String dayTypeLabel(AppLocalizations l10n, DayType type) => switch (type) {
   DayType.meeting => l10n.dayTypeMeeting,
 };
 
+/// Short status label for the three-week view.
+String planStatusLabel(AppLocalizations l10n, PlanStatus status) =>
+    switch (status) {
+      PlanStatus.none => l10n.planNoPlanShort,
+      PlanStatus.draft => l10n.planChipDraft,
+      PlanStatus.submitted => l10n.planChipSubmitted,
+      PlanStatus.approved => l10n.planChipApproved,
+      PlanStatus.rejected => l10n.planChipRejected,
+    };
+
+/// The visits of one day, read-only, in a bottom sheet.
+Future<void> showPlanDay(
+  BuildContext context,
+  PlanDay day,
+  Map<String, PlanAccount> accounts,
+) {
+  final locale = Localizations.localeOf(context);
+  final l10n = AppLocalizations.of(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    builder: (_) => ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          dayLabel(context, day.date),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        if (day.type != DayType.field)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(dayTypeLabel(l10n, day.type)),
+          ),
+        for (final (i, v) in day.countedVisits.indexed)
+          ListTile(
+            leading: VisitMarker(
+              n: i + 1,
+              offHours: accounts[v.accountId]?.isOffHours(v.minutes) ?? false,
+            ),
+            title: Text(accounts[v.accountId]?.name(locale) ?? v.accountId),
+            trailing: TimeText(v.minutes),
+          ),
+      ],
+    ),
+  );
+}
+
 /// A time such as 18:30, always left-to-right.
 class TimeText extends StatelessWidget {
   const TimeText(this.minutes, {super.key, this.style});

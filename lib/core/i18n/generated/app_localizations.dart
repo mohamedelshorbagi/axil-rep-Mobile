@@ -794,6 +794,114 @@ abstract class AppLocalizations {
   /// **'Please move one evening visit to the morning.'**
   String get planDemoRejectReason;
 
+  /// No description provided for @planThreeWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Three weeks'**
+  String get planThreeWeeks;
+
+  /// No description provided for @planLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get planLastWeek;
+
+  /// No description provided for @planThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get planThisWeek;
+
+  /// No description provided for @planNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get planNextWeek;
+
+  /// No description provided for @planNoPlanShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan'**
+  String get planNoPlanShort;
+
+  /// No description provided for @planChipDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get planChipDraft;
+
+  /// No description provided for @planChipSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get planChipSubmitted;
+
+  /// No description provided for @planChipApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get planChipApproved;
+
+  /// No description provided for @planChipRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back'**
+  String get planChipRejected;
+
+  /// No description provided for @planCopyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this week'**
+  String get planCopyWeek;
+
+  /// No description provided for @planCopyWeekSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Same doctors and times as this week. Change what you need.'**
+  String get planCopyWeekSub;
+
+  /// No description provided for @planShortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest route'**
+  String get planShortest;
+
+  /// No description provided for @planManagerEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Your manager changed this plan'**
+  String get planManagerEdited;
+
+  /// No description provided for @planChangeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added at {time}'**
+  String planChangeAdded(String time);
+
+  /// No description provided for @planChangeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed (was {time})'**
+  String planChangeRemoved(String time);
+
+  /// No description provided for @planChangeMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved from {from} to {to}'**
+  String planChangeMoved(String from, String to);
+
+  /// No description provided for @planGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get planGotIt;
+
+  /// No description provided for @planDemoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: manager changes the plan'**
+  String get planDemoEdit;
+
   /// No description provided for @todayNoVisits.
   ///
   /// In en, this message translates to:

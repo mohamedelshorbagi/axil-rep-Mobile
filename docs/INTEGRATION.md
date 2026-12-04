@@ -112,11 +112,23 @@ The plan uses the sync contract above, so it works offline:
 - **Route options:** `GET plans/options?week=YYYY-MM-DD` (Bearer token) returns `{ "options": [ { "id", "km", "hours", "note": { "en", "ar" }, "plan": { …same shape as above… } } ] }`. It needs a connection; offline, the app says so and the rep can build the plan by hand.
 - **Drafts** are stored only on the phone (the `plan_drafts` table, cleared on sign-out).
 
+Additions PROPOSED by AXILR-138 (G6, to be confirmed by [BE] AXILR-137):
+- **Route options** should come ordered by road distance, shortest first. The app also sorts them by `km` and labels the first one "Shortest route".
+- **Three-week view:** the pull keeps the `plan` records of the previous, current and next week. The app shows them read-only, side by side.
+- **Copy week** happens on the phone: this week's plan, moved seven days, becomes next week's draft and is submitted as usual with `plan.submit`. No endpoint is needed.
+- **Manager edits:** when the manager changes a plan, its `plan` record carries `managerEdit`:
+  - `{ "at": UTC ISO 8601, "note": optional text, "changes": [ { "date": "YYYY-MM-DD", "accountId", "change": "added" | "removed" | "moved", "from": "HH:mm", "to": "HH:mm" } ] }`;
+  - `from` is set for removed and moved visits, `to` for added and moved ones;
+  - `at` identifies the edit: the app shows a notice until the rep taps "Got it", and remembers that per week in `sync_meta` (cleared on sign-out);
+  - the push notification for the edit belongs to the notification task (AXILR-121).
+
 Mock backend:
 - The first pull returns nine invented accounts (`MockBackend.demoAccounts`).
 - `plan.submit` is stored as the week's `plan` record.
 - `GET /plans/options` returns two routes. Tuesday has one visit outside its doctor's hours, so the flag shows.
 - `POST /demo/plans/decide` (demo only, behind the plan screen's "Demo" buttons) approves the plan or sends it back.
+- The first pull also brings approved plans for the current and the previous week (AXILR-138).
+- `POST /demo/plans/edit` (demo only) plays the manager: it removes one visit, moves one by an hour, adds Dr. Dalia Fathy, approves the plan and fills `managerEdit`.
 - The mock forgets everything when the app restarts, while the phone keeps its pull cursor. After a restart, sign out and in again to see the demo doctors.
 
 ## Visit contract (PROPOSED by AXILR-82, to be confirmed by the axil-rep-BE visit service task)

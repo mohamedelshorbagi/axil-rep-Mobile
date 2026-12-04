@@ -10,13 +10,21 @@ import 'plan_models.dart';
 
 /// The plan as the server last sent it (pulled `plan` record).
 class ServerPlan {
-  const ServerPlan({required this.plan, required this.status, this.reason});
+  const ServerPlan({
+    required this.plan,
+    required this.status,
+    this.reason,
+    this.edit,
+  });
 
   final WeekPlan plan;
   final PlanStatus status;
 
   /// Why the manager sent it back.
   final String? reason;
+
+  /// The manager's latest change to the plan, if any (G6).
+  final ManagerEdit? edit;
 }
 
 /// Offline-first storage of the weekly plan (AXILR-109).
@@ -77,8 +85,25 @@ class PlanRepository {
               plan: plan,
               status: status ?? PlanStatus.submitted,
               reason: reason is String ? reason : null,
+              edit: ManagerEdit.fromJson(json['managerEdit']),
             );
           });
+
+  /// The `at` of the manager edit the rep last dismissed for [weekId].
+  Stream<String?> watchSeenEdit(String weekId) =>
+      (_db.select(_db.syncMeta)..where((m) => m.key.equals(_seenKey(weekId))))
+          .watchSingleOrNull()
+          .map((row) => row?.value);
+
+  /// Remembers that the rep has read the manager's change. Kept in
+  /// [SyncMeta], so it is cleared on sign-out.
+  Future<void> markEditSeen(String weekId, String at) => _db
+      .into(_db.syncMeta)
+      .insertOnConflictUpdate(
+        SyncMetaCompanion.insert(key: _seenKey(weekId), value: at),
+      );
+
+  static String _seenKey(String weekId) => 'plan.seenEdit.$weekId';
 
   /// The latest submitted plan for [weekId] still waiting to be sent.
   static WeekPlan? pendingSubmit(SyncStatus status, String weekId) {
@@ -136,6 +161,16 @@ class PlanRepository {
         'decision': approve ? 'approve' : 'reject',
         'reason': ?reason,
       },
+      accessToken: await _token(),
+    );
+    await _sync.syncNow();
+  }
+
+  /// Mock backend only: the manager changes the plan, for demos.
+  Future<void> demoEdit(String weekId) async {
+    await _api.post(
+      'demo/plans/edit',
+      body: {'weekStart': weekId},
       accessToken: await _token(),
     );
     await _sync.syncNow();

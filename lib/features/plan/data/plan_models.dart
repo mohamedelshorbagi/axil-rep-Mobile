@@ -203,6 +203,23 @@ class WeekPlan {
 
   List<PlanVisit> get visits => [for (final d in days) ...d.countedVisits];
 
+  /// The same week moved to start on [newStart] (copy week): day types,
+  /// visits, times and reasons carry over day by day.
+  WeekPlan copyTo(DateTime newStart) {
+    final start = dateOnly(newStart);
+    return WeekPlan(
+      weekStart: start,
+      days: [
+        for (var i = 0; i < days.length; i++)
+          PlanDay(
+            date: start.add(Duration(days: i)),
+            type: days[i].type,
+            visits: days[i].visits,
+          ),
+      ],
+    );
+  }
+
   WeekPlan replaceDay(int index, PlanDay day) => WeekPlan(
     weekStart: weekStart,
     days: [for (var i = 0; i < days.length; i++) i == index ? day : days[i]],
@@ -275,6 +292,79 @@ class RouteOption {
       notes: PlanAccount._strings(json['note']),
     );
   }
+}
+
+/// What the manager did to one visit when editing the plan.
+enum PlanChangeKind { added, removed, moved }
+
+@immutable
+class PlanChange {
+  const PlanChange({
+    required this.date,
+    required this.accountId,
+    required this.kind,
+    this.from,
+    this.to,
+  });
+
+  final DateTime date;
+  final String accountId;
+  final PlanChangeKind kind;
+
+  /// Old and new time, in minutes after midnight (from: removed and moved;
+  /// to: added and moved).
+  final int? from;
+  final int? to;
+
+  static PlanChange? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final date = DateTime.tryParse(json['date'] as String? ?? '');
+    final id = json['accountId'];
+    final kind = PlanChangeKind.values
+        .where((k) => k.name == json['change'])
+        .firstOrNull;
+    if (date == null || id is! String || kind == null) return null;
+    return PlanChange(
+      date: dateOnly(date),
+      accountId: id,
+      kind: kind,
+      from: parseMinutes(json['from']),
+      to: parseMinutes(json['to']),
+    );
+  }
+}
+
+/// The manager changed the rep's plan (G6); the BE lists what changed.
+@immutable
+class ManagerEdit {
+  const ManagerEdit({required this.at, this.note, this.changes = const []});
+
+  /// When the manager saved the change; identifies the edit.
+  final String at;
+  final String? note;
+  final List<PlanChange> changes;
+
+  static ManagerEdit? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final at = json['at'];
+    if (at is! String || at.isEmpty) return null;
+    final note = json['note'];
+    final raw = json['changes'];
+    return ManagerEdit(
+      at: at,
+      note: note is String && note.trim().isNotEmpty ? note.trim() : null,
+      changes: [
+        if (raw is List<Object?>)
+          for (final c in raw) ?PlanChange.fromJson(c),
+      ],
+    );
+  }
+}
+
+/// The Sunday that starts the working week containing [now].
+DateTime weekStartOf(DateTime now) {
+  final today = dateOnly(now);
+  return today.subtract(Duration(days: today.weekday % 7));
 }
 
 /// The Sunday that starts the working week after the one containing [now].

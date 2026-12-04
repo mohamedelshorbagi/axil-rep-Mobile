@@ -438,6 +438,67 @@ class AppLocalizationsAr extends AppLocalizations {
       'انقل زيارة مسائية واحدة إلى الصباح من فضلك.';
 
   @override
+  String get planThreeWeeks => 'ثلاثة أسابيع';
+
+  @override
+  String get planLastWeek => 'الأسبوع الماضي';
+
+  @override
+  String get planThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get planNextWeek => 'الأسبوع القادم';
+
+  @override
+  String get planNoPlanShort => 'لا توجد خطة';
+
+  @override
+  String get planChipDraft => 'مسودة';
+
+  @override
+  String get planChipSubmitted => 'بانتظار المدير';
+
+  @override
+  String get planChipApproved => 'معتمدة';
+
+  @override
+  String get planChipRejected => 'أُعيدت';
+
+  @override
+  String get planCopyWeek => 'انسخ هذا الأسبوع';
+
+  @override
+  String get planCopyWeekSub =>
+      'نفس الأطباء والمواعيد مثل هذا الأسبوع. غيّر ما تحتاجه.';
+
+  @override
+  String get planShortest => 'أقصر طريق';
+
+  @override
+  String get planManagerEdited => 'عدّل مديرك هذه الخطة';
+
+  @override
+  String planChangeAdded(String time) {
+    return 'أُضيفت الساعة $time';
+  }
+
+  @override
+  String planChangeRemoved(String time) {
+    return 'أُزيلت (كانت $time)';
+  }
+
+  @override
+  String planChangeMoved(String from, String to) {
+    return 'نُقلت من $from إلى $to';
+  }
+
+  @override
+  String get planGotIt => 'تم';
+
+  @override
+  String get planDemoEdit => 'تجربة: المدير يعدّل الخطة';
+
+  @override
   String get todayNoVisits => 'لا توجد زيارات مجدولة اليوم';
 
   @override

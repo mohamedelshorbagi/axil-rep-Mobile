@@ -18,6 +18,9 @@ class PlanState {
     this.waitingToSend = false,
     this.sentBefore = false,
     this.loaded = false,
+    this.thisWeek,
+    this.lastWeek,
+    this.edit,
   });
 
   /// The week being planned: the next working week.
@@ -39,6 +42,21 @@ class PlanState {
   final bool sentBefore;
   final bool loaded;
 
+  /// The current and the previous week as the server has them, for the
+  /// three-week view and copy week (G6).
+  final ServerPlan? thisWeek;
+  final ServerPlan? lastWeek;
+
+  /// A change the manager made to next week's plan that the rep has not
+  /// dismissed yet.
+  final ManagerEdit? edit;
+
+  /// Start of the current week.
+  DateTime get thisWeekStart => weekStart.subtract(const Duration(days: 7));
+
+  /// Start of the previous week.
+  DateTime get lastWeekStart => weekStart.subtract(const Duration(days: 14));
+
   /// An approved plan is locked.
   bool get editable => status != PlanStatus.approved;
 
@@ -56,6 +74,9 @@ class PlanState {
     waitingToSend: waitingToSend,
     sentBefore: sentBefore ?? this.sentBefore,
     loaded: loaded,
+    thisWeek: thisWeek,
+    lastWeek: lastWeek,
+    edit: edit,
   );
 }
 
@@ -82,6 +103,18 @@ class PlanCubit extends Cubit<PlanState> {
         _server = s;
         _refresh();
       }),
+      _repo.watchServer(isoDate(state.thisWeekStart)).listen((s) {
+        _thisWeek = s;
+        _refresh();
+      }),
+      _repo.watchServer(isoDate(state.lastWeekStart)).listen((s) {
+        _lastWeek = s;
+        _refresh();
+      }),
+      _repo.watchSeenEdit(week).listen((at) {
+        _seenEdit = at;
+        _refresh();
+      }),
       _sync.stream.listen((_) => _refresh()),
     ]);
   }
@@ -94,6 +127,9 @@ class PlanCubit extends Cubit<PlanState> {
   WeekPlan? _draft;
   bool _draftLoaded = false;
   ServerPlan? _server;
+  ServerPlan? _thisWeek;
+  ServerPlan? _lastWeek;
+  String? _seenEdit;
 
   void _refresh() {
     if (isClosed) return;
@@ -102,50 +138,55 @@ class PlanCubit extends Cubit<PlanState> {
     final server = _server;
     final draft = _draft;
     final sentBefore = pending != null || server != null;
+    final edit = server?.edit;
+    PlanState make({
+      WeekPlan? plan,
+      PlanStatus status = PlanStatus.none,
+      String? reason,
+      bool waitingToSend = false,
+      bool sentBefore = false,
+    }) => PlanState(
+      weekStart: state.weekStart,
+      accounts: _accounts,
+      plan: plan,
+      status: status,
+      reason: reason,
+      waitingToSend: waitingToSend,
+      sentBefore: sentBefore,
+      loaded: _draftLoaded,
+      thisWeek: _thisWeek,
+      lastWeek: _lastWeek,
+      edit: edit != null && edit.at != _seenEdit ? edit : null,
+    );
     if (draft != null) {
       emit(
-        PlanState(
-          weekStart: state.weekStart,
-          accounts: _accounts,
+        make(
           plan: draft,
           status: PlanStatus.draft,
           reason: server?.status == PlanStatus.rejected ? server!.reason : null,
           sentBefore: sentBefore,
-          loaded: _draftLoaded,
         ),
       );
     } else if (pending != null) {
       emit(
-        PlanState(
-          weekStart: state.weekStart,
-          accounts: _accounts,
+        make(
           plan: pending,
           status: PlanStatus.submitted,
           waitingToSend: true,
           sentBefore: true,
-          loaded: _draftLoaded,
         ),
       );
     } else if (server != null) {
       emit(
-        PlanState(
-          weekStart: state.weekStart,
-          accounts: _accounts,
+        make(
           plan: server.plan,
           status: server.status,
           reason: server.reason,
           sentBefore: true,
-          loaded: _draftLoaded,
         ),
       );
     } else {
-      emit(
-        PlanState(
-          weekStart: state.weekStart,
-          accounts: _accounts,
-          loaded: _draftLoaded,
-        ),
-      );
+      emit(make());
     }
   }
 
@@ -165,6 +206,23 @@ class PlanCubit extends Cubit<PlanState> {
   /// A route option becomes the draft; the rep can still change it.
   Future<void> useOption(RouteOption option) =>
       _save(WeekPlan.fromJson(option.plan.toJson()) ?? option.plan);
+
+  /// This week's plan, moved to next week, becomes the draft (copy week).
+  /// Works offline: the copy is made on the phone.
+  Future<void> copyThisWeek() async {
+    final source = state.thisWeek?.plan;
+    if (source == null) return;
+    await _save(source.copyTo(state.weekStart));
+  }
+
+  /// The rep has read the manager's change; the notice goes away.
+  Future<void> dismissEdit() async {
+    final edit = state.edit;
+    if (edit == null) return;
+    _seenEdit = edit.at;
+    _refresh();
+    await _repo.markEditSeen(isoDate(state.weekStart), edit.at);
+  }
 
   /// Opens the current plan for editing (a submitted plan can be changed
   /// until the manager decides; it must then be submitted again).
@@ -247,6 +305,8 @@ class PlanCubit extends Cubit<PlanState> {
 
   Future<void> demoDecide({required bool approve, String? reason}) => _repo
       .demoDecide(isoDate(state.weekStart), approve: approve, reason: reason);
+
+  Future<void> demoEdit() => _repo.demoEdit(isoDate(state.weekStart));
 
   static List<PlanVisit> _sorted(List<PlanVisit> v) =>
       v..sort((a, b) => a.minutes.compareTo(b.minutes));

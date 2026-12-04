@@ -19,7 +19,10 @@ class _PlanOptionsScreenState extends State<PlanOptionsScreen> {
   late Future<List<RouteOption>> _options = _load();
   String? _picked;
 
-  Future<List<RouteOption>> _load() => context.read<PlanCubit>().fetchOptions();
+  /// Shortest road distance first, whatever order the BE sends (G6).
+  Future<List<RouteOption>> _load() async =>
+      [...await context.read<PlanCubit>().fetchOptions()]
+        ..sort((a, b) => a.km.compareTo(b.km));
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +107,17 @@ class _PlanOptionsScreenState extends State<PlanOptionsScreen> {
                                       ),
                                   ],
                                 ),
+                                if (i == 0 && options.length > 1)
+                                  Text(
+                                    l10n.planShortest,
+                                    key: const Key('plan.option.shortest'),
+                                    style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 const SizedBox(height: 8),
                                 Text(
                                   '${o.plan.visits.length} ${l10n.planStatVisits}'
