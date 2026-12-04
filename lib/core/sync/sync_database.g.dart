@@ -1359,6 +1359,273 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
+class $PlanDraftsTable extends PlanDrafts
+    with TableInfo<$PlanDraftsTable, PlanDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlanDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _weekStartMeta = const VerificationMeta(
+    'weekStart',
+  );
+  @override
+  late final GeneratedColumn<String> weekStart = GeneratedColumn<String>(
+    'week_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [weekStart, data, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plan_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlanDraft> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('week_start')) {
+      context.handle(
+        _weekStartMeta,
+        weekStart.isAcceptableOrUnknown(data['week_start']!, _weekStartMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekStartMeta);
+    }
+    if (data.containsKey('data')) {
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {weekStart};
+  @override
+  PlanDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlanDraft(
+      weekStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}week_start'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PlanDraftsTable createAlias(String alias) {
+    return $PlanDraftsTable(attachedDatabase, alias);
+  }
+}
+
+class PlanDraft extends DataClass implements Insertable<PlanDraft> {
+  /// Week start date, `YYYY-MM-DD`.
+  final String weekStart;
+
+  /// JSON of the plan.
+  final String data;
+  final DateTime updatedAt;
+  const PlanDraft({
+    required this.weekStart,
+    required this.data,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['week_start'] = Variable<String>(weekStart);
+    map['data'] = Variable<String>(data);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PlanDraftsCompanion toCompanion(bool nullToAbsent) {
+    return PlanDraftsCompanion(
+      weekStart: Value(weekStart),
+      data: Value(data),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PlanDraft.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlanDraft(
+      weekStart: serializer.fromJson<String>(json['weekStart']),
+      data: serializer.fromJson<String>(json['data']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'weekStart': serializer.toJson<String>(weekStart),
+      'data': serializer.toJson<String>(data),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PlanDraft copyWith({String? weekStart, String? data, DateTime? updatedAt}) =>
+      PlanDraft(
+        weekStart: weekStart ?? this.weekStart,
+        data: data ?? this.data,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  PlanDraft copyWithCompanion(PlanDraftsCompanion data) {
+    return PlanDraft(
+      weekStart: data.weekStart.present ? data.weekStart.value : this.weekStart,
+      data: data.data.present ? data.data.value : this.data,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanDraft(')
+          ..write('weekStart: $weekStart, ')
+          ..write('data: $data, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(weekStart, data, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlanDraft &&
+          other.weekStart == this.weekStart &&
+          other.data == this.data &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PlanDraftsCompanion extends UpdateCompanion<PlanDraft> {
+  final Value<String> weekStart;
+  final Value<String> data;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const PlanDraftsCompanion({
+    this.weekStart = const Value.absent(),
+    this.data = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlanDraftsCompanion.insert({
+    required String weekStart,
+    required String data,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : weekStart = Value(weekStart),
+       data = Value(data),
+       updatedAt = Value(updatedAt);
+  static Insertable<PlanDraft> custom({
+    Expression<String>? weekStart,
+    Expression<String>? data,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (weekStart != null) 'week_start': weekStart,
+      if (data != null) 'data': data,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlanDraftsCompanion copyWith({
+    Value<String>? weekStart,
+    Value<String>? data,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return PlanDraftsCompanion(
+      weekStart: weekStart ?? this.weekStart,
+      data: data ?? this.data,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (weekStart.present) {
+      map['week_start'] = Variable<String>(weekStart.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanDraftsCompanion(')
+          ..write('weekStart: $weekStart, ')
+          ..write('data: $data, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SyncDatabase extends GeneratedDatabase {
   _$SyncDatabase(QueryExecutor e) : super(e);
   $SyncDatabaseManager get managers => $SyncDatabaseManager(this);
@@ -1366,6 +1633,7 @@ abstract class _$SyncDatabase extends GeneratedDatabase {
   late final $SyncedRecordsTable syncedRecords = $SyncedRecordsTable(this);
   late final $SyncMetaTable syncMeta = $SyncMetaTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $PlanDraftsTable planDrafts = $PlanDraftsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1375,6 +1643,7 @@ abstract class _$SyncDatabase extends GeneratedDatabase {
     syncedRecords,
     syncMeta,
     appSettings,
+    planDrafts,
   ];
 }
 
@@ -2162,6 +2431,172 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$PlanDraftsTableCreateCompanionBuilder = PlanDraftsCompanion Function({
+  required String weekStart,
+  required String data,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$PlanDraftsTableUpdateCompanionBuilder = PlanDraftsCompanion Function({
+  Value<String> weekStart,
+  Value<String> data,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$PlanDraftsTableFilterComposer
+    extends Composer<_$SyncDatabase, $PlanDraftsTable> {
+  $$PlanDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlanDraftsTableOrderingComposer
+    extends Composer<_$SyncDatabase, $PlanDraftsTable> {
+  $$PlanDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlanDraftsTableAnnotationComposer
+    extends Composer<_$SyncDatabase, $PlanDraftsTable> {
+  $$PlanDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get weekStart =>
+      $composableBuilder(column: $table.weekStart, builder: (column) => column);
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PlanDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$SyncDatabase,
+          $PlanDraftsTable,
+          PlanDraft,
+          $$PlanDraftsTableFilterComposer,
+          $$PlanDraftsTableOrderingComposer,
+          $$PlanDraftsTableAnnotationComposer,
+          $$PlanDraftsTableCreateCompanionBuilder,
+          $$PlanDraftsTableUpdateCompanionBuilder,
+          (
+            PlanDraft,
+            BaseReferences<_$SyncDatabase, $PlanDraftsTable, PlanDraft>,
+          ),
+          PlanDraft,
+          PrefetchHooks Function()
+        > {
+  $$PlanDraftsTableTableManager(_$SyncDatabase db, $PlanDraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlanDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlanDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlanDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> weekStart = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlanDraftsCompanion(
+                weekStart: weekStart,
+                data: data,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String weekStart,
+                required String data,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PlanDraftsCompanion.insert(
+                weekStart: weekStart,
+                data: data,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlanDraftsTable, PlanDraft>(table),
+                  BaseReferences<_$SyncDatabase, $PlanDraftsTable, PlanDraft>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlanDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SyncDatabase,
+      $PlanDraftsTable,
+      PlanDraft,
+      $$PlanDraftsTableFilterComposer,
+      $$PlanDraftsTableOrderingComposer,
+      $$PlanDraftsTableAnnotationComposer,
+      $$PlanDraftsTableCreateCompanionBuilder,
+      $$PlanDraftsTableUpdateCompanionBuilder,
+      (PlanDraft, BaseReferences<_$SyncDatabase, $PlanDraftsTable, PlanDraft>),
+      PlanDraft,
+      PrefetchHooks Function()
+    >;
 
 class $SyncDatabaseManager {
   final _$SyncDatabase _db;
@@ -2174,4 +2609,6 @@ class $SyncDatabaseManager {
       $$SyncMetaTableTableManager(_db, _db.syncMeta);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$PlanDraftsTableTableManager get planDrafts =>
+      $$PlanDraftsTableTableManager(_db, _db.planDrafts);
 }

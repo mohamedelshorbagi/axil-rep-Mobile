@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+part 'mock_plans.dart';
+
 /// A demo account served by [MockBackend]. All accounts are invented.
 class MockAccount {
   const MockAccount({
@@ -35,10 +37,27 @@ class MockBackend {
   MockBackend({
     this.latency = const Duration(milliseconds: 400),
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    bool demoData = true,
+  }) : _clock = clock ?? DateTime.now {
+    // Reference data the first pull delivers, as the real BE will.
+    if (demoData) {
+      for (final e in demoAccounts.entries) {
+        _changes.add({
+          'entity': 'account',
+          'id': e.key,
+          'deleted': false,
+          'data': e.value,
+        });
+      }
+    }
+  }
 
   /// Base URL the app uses in mock mode; nothing is ever sent to it.
   static final mockBaseUrl = Uri.parse('https://mock-api.invalid/');
+
+  /// Invented doctors and a linked pharmacy for the medical rep demo; the
+  /// first pull delivers them as `account` records.
+  static Map<String, Map<String, Object?>> get demoAccounts => _demoAccounts;
 
   /// Shared password of every demo account. Not a real credential.
   static const demoPassword = 'Demo-1234';
@@ -123,6 +142,11 @@ class MockBackend {
       'POST /auth/password/reset-request' => http.Response('', 202),
       'POST /auth/password/set' => http.Response('', 204),
       'GET /config' => _json(demoConfig),
+      'GET /plans/options' => _authorized(request, () => _planOptions(request)),
+      'POST /demo/plans/decide' => _authorized(
+        request,
+        () => _decidePlan(request),
+      ),
       'GET /me' => _me(request),
       'POST /sync/push' => _authorized(request, () => _syncPush(request)),
       'GET /sync/pull' => _authorized(request, () => _syncPull(request)),
@@ -206,12 +230,7 @@ class MockBackend {
         });
       } else {
         _appliedOps[clientId] = payload;
-        _changes.add({
-          'entity': kind.split('.').first,
-          'id': clientId,
-          'deleted': false,
-          'data': payload,
-        });
+        _changes.add(_changeFor(clientId, kind, payload));
         results.add({'clientId': clientId, 'status': 'applied'});
       }
     }

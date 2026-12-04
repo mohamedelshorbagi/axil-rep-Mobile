@@ -4,18 +4,28 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/auth/session.dart';
 import '../../core/config/branding_cubit.dart';
 import '../../core/i18n/generated/app_localizations.dart';
+import '../plan/data/plan_repository.dart';
+import '../plan/view/plan_screen.dart';
 import '../sync/view/sync_status_button.dart';
 import 'more_tab.dart';
 import 'shell_tab.dart';
 
 /// Signed-in frame: the active role decides the bottom tabs.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.session, this.demoTools = false});
+  const AppShell({
+    super.key,
+    required this.session,
+    this.demoTools = false,
+    this.planRepository,
+  });
 
   final Session session;
 
   /// Demo buttons in the sync centre; mock backend only.
   final bool demoTools;
+
+  /// Weekly plan storage (AXILR-109); null shows the placeholder.
+  final PlanRepository? planRepository;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -44,9 +54,17 @@ class _AppShellState extends State<AppShell> {
         title: Text(tab.label(l10n)),
         actions: [SyncStatusButton(demoTools: widget.demoTools)],
       ),
-      body: tab == ShellTab.more
-          ? MoreTab(session: widget.session, demoTools: widget.demoTools)
-          : _UpcomingTab(tab: tab),
+      body: switch (tab) {
+        ShellTab.more => MoreTab(
+          session: widget.session,
+          demoTools: widget.demoTools,
+        ),
+        ShellTab.plan when widget.planRepository != null => PlanTab(
+          repository: widget.planRepository!,
+          demoTools: widget.demoTools,
+        ),
+        _ => _UpcomingTab(tab: tab),
+      },
       bottomNavigationBar: NavigationBar(
         key: const Key('shell.tabs'),
         selectedIndex: _index,

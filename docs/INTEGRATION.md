@@ -90,3 +90,31 @@ Client rules:
 - The answer is cached on the device (the `app_settings` table, which survives sign-out). Each launch shows the cached copy first, then refreshes it. A failed download never blocks the app.
 
 Mock backend: `GET /config` returns `MockBackend.demoConfig`, an invented company.
+
+## Weekly plan contract (PROPOSED by AXILR-109, to be confirmed by the axil-rep-BE weekly plan task)
+The plan uses the sync contract above, so it works offline:
+- **Doctors and pharmacies** arrive in `GET sync/pull` as `entity: "account"` records:
+  ```json
+  { "type": "doctor", "name": { "en": "…", "ar": "…" }, "specialty": { "en": "…", "ar": "…" }, "class": "A", "window": { "from": "11:00", "to": "13:00" } }
+  ```
+  `type` is `doctor` or `pharmacy`. `window` holds the hours in which visits are allowed.
+- **Submitting** queues a `plan.submit` operation (client ID, replayed by `POST sync/push`). Its payload is the whole week:
+  ```json
+  { "weekStart": "2026-12-06", "days": [ { "date": "2026-12-06", "type": "field", "visits": [ { "accountId": "doc-1", "time": "11:30", "offHoursReason": "…" } ] } ] }
+  ```
+  - The working week is Sunday to Thursday.
+  - `type` is `field`, `training`, `leave` or `meeting`; only field days carry visits.
+  - A visit outside the account's `window` must carry `offHoursReason`; the app refuses to submit without one. The BE should re-check this and flag the visit to the manager.
+  - Resubmitting sends a new operation with a new client ID; the latest one replaces the earlier plan for that week.
+- **Status** comes back in the pull as `entity: "plan"`, `id` = `weekStart`. `data` is the plan plus `status` (`submitted`, `approved` or `rejected`) and, when rejected, `reason`.
+  - An approved plan is locked in the app.
+  - Changes made after a rejection, or while the plan waits for the manager, are kept as a draft until submitted again.
+- **Route options:** `GET plans/options?week=YYYY-MM-DD` (Bearer token) returns `{ "options": [ { "id", "km", "hours", "note": { "en", "ar" }, "plan": { …same shape as above… } } ] }`. It needs a connection; offline, the app says so and the rep can build the plan by hand.
+- **Drafts** are stored only on the phone (the `plan_drafts` table, cleared on sign-out).
+
+Mock backend:
+- The first pull returns nine invented accounts (`MockBackend.demoAccounts`).
+- `plan.submit` is stored as the week's `plan` record.
+- `GET /plans/options` returns two routes. Tuesday has one visit outside its doctor's hours, so the flag shows.
+- `POST /demo/plans/decide` (demo only, behind the plan screen's "Demo" buttons) approves the plan or sends it back.
+- The mock forgets everything when the app restarts, while the phone keeps its pull cursor. After a restart, sign out and in again to see the demo doctors.

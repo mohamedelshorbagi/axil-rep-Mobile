@@ -71,6 +71,21 @@ class SyncMeta extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
+/// The rep's unsent weekly plan drafts (AXILR-109), one per week; personal
+/// data, cleared on sign-out.
+@DataClassName('PlanDraft')
+class PlanDrafts extends Table {
+  /// Week start date, `YYYY-MM-DD`.
+  TextColumn get weekStart => text()();
+
+  /// JSON of the plan.
+  TextColumn get data => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {weekStart};
+}
+
 /// Device settings that are not personal data and survive sign-out: the
 /// cached company config and the language the rep picked (AXILR-99).
 @DataClassName('AppSetting')
@@ -84,7 +99,9 @@ class AppSettings extends Table {
 
 /// The device's offline store (AXILR-97). Feature tasks add their own tables
 /// here; personal data in it is cleared on sign-out.
-@DriftDatabase(tables: [SyncOperations, SyncedRecords, SyncMeta, AppSettings])
+@DriftDatabase(
+  tables: [SyncOperations, SyncedRecords, SyncMeta, AppSettings, PlanDrafts],
+)
 class SyncDatabase extends _$SyncDatabase {
   SyncDatabase(super.e);
 
@@ -101,12 +118,13 @@ class SyncDatabase extends _$SyncDatabase {
   );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(appSettings);
+      if (from < 3) await m.createTable(planDrafts);
     },
   );
 
@@ -116,5 +134,6 @@ class SyncDatabase extends _$SyncDatabase {
     await delete(syncOperations).go();
     await delete(syncedRecords).go();
     await delete(syncMeta).go();
+    await delete(planDrafts).go();
   });
 }

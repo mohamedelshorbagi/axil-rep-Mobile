@@ -244,4 +244,196 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get languageArabic => 'العربية';
+
+  @override
+  String planWeekOf(String range) {
+    return 'أسبوع $range';
+  }
+
+  @override
+  String planNoPlanTitle(String range) {
+    return 'لا توجد خطة بعد لـ $range';
+  }
+
+  @override
+  String get planNoPlanBody => 'يراجعها مديرك قبل بداية الأسبوع.';
+
+  @override
+  String get planAutoOptions => 'اقتراحات تلقائية';
+
+  @override
+  String get planAutoOptionsSub => 'مسارات حسب المسافة ومواعيد الزيارة';
+
+  @override
+  String get planFromScratch => 'البناء من البداية';
+
+  @override
+  String get planFromScratchSub => 'اختر الأطباء يومًا بيوم';
+
+  @override
+  String get planStatusDraft => 'مسودة محفوظة على الهاتف. أرسلها للاعتماد.';
+
+  @override
+  String get planStatusDraftResubmit =>
+      'التعديلات محفوظة على الهاتف. أرسلها مرة أخرى.';
+
+  @override
+  String get planStatusWaitingToSend => 'تم الإرسال. ستصل عند توفر الاتصال.';
+
+  @override
+  String get planStatusSubmitted => 'بانتظار مديرك. يمكنك التعديل حتى يقرر.';
+
+  @override
+  String get planStatusApproved => 'معتمدة ومقفلة للتعديل.';
+
+  @override
+  String get planStatusRejected => 'أعادها مديرك';
+
+  @override
+  String planVisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زيارة',
+      few: '$count زيارات',
+      two: 'زيارتان',
+      one: 'زيارة واحدة',
+      zero: 'لا زيارات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planStatVisits => 'زيارة';
+
+  @override
+  String get planStatDoctors => 'طبيب';
+
+  @override
+  String get planStatOffHours => 'خارج المواعيد';
+
+  @override
+  String get dayTypeField => 'ميداني';
+
+  @override
+  String get dayTypeTraining => 'تدريب';
+
+  @override
+  String get dayTypeLeave => 'إجازة';
+
+  @override
+  String get dayTypeMeeting => 'اجتماع';
+
+  @override
+  String get planEdit => 'تعديل';
+
+  @override
+  String get planSubmit => 'إرسال';
+
+  @override
+  String get planResubmit => 'إعادة الإرسال';
+
+  @override
+  String get planEditTitle => 'تعديل الخطة';
+
+  @override
+  String get planEditSaved => 'تُحفظ التعديلات على الهاتف';
+
+  @override
+  String get planDayType => 'نوع اليوم';
+
+  @override
+  String get planNoVisitsDayType =>
+      'لا زيارات في هذا اليوم ولا يُحتسب في التغطية.';
+
+  @override
+  String get planNoVisitsYet => 'لا زيارات بعد.';
+
+  @override
+  String get planAddVisit => 'إضافة طبيب أو صيدلية';
+
+  @override
+  String planAllowed(String window) {
+    return 'مسموح $window';
+  }
+
+  @override
+  String get planOutsideHours => 'خارج المواعيد المسموحة';
+
+  @override
+  String planRemoved(String name) {
+    return 'تمت إزالة $name';
+  }
+
+  @override
+  String get planUndo => 'تراجع';
+
+  @override
+  String get planAllAdded => 'كل أطبائك في هذا اليوم بالفعل.';
+
+  @override
+  String get planNoAccounts =>
+      'لم تصل قائمة أطبائك بعد. زامن عند توفر الاتصال.';
+
+  @override
+  String get planChangeTime => 'تغيير الوقت';
+
+  @override
+  String get planRemove => 'إزالة';
+
+  @override
+  String get planReviewTitle => 'مراجعة وإرسال';
+
+  @override
+  String get planReviewOffHours => 'زيارات خارج المواعيد المسموحة';
+
+  @override
+  String get planReviewOffHoursHelp => 'اكتب سببًا لكل زيارة؛ يراه مديرك.';
+
+  @override
+  String get planReasonLabel => 'السبب';
+
+  @override
+  String get planReviewEmpty => 'أضف زيارة واحدة على الأقل قبل الإرسال.';
+
+  @override
+  String get planSent => 'أُرسلت إلى مديرك';
+
+  @override
+  String planOption(int n) {
+    return 'اقتراح $n';
+  }
+
+  @override
+  String get planKm => 'كم';
+
+  @override
+  String get planHours => 'ساعة';
+
+  @override
+  String get planSelected => 'مختار';
+
+  @override
+  String get planUseOption => 'استخدم هذا الاقتراح';
+
+  @override
+  String get planOptionsHint =>
+      'مسار جيد وليس مثاليًا. يمكنك تعديل أي زيارة بعد الاختيار.';
+
+  @override
+  String get planOptionsOffline =>
+      'الاقتراحات تحتاج اتصالًا. حاول مرة أخرى عند الاتصال أو ابنِ الخطة بنفسك.';
+
+  @override
+  String get planRetry => 'حاول مرة أخرى';
+
+  @override
+  String get planDemoApprove => 'تجريبي: المدير يعتمد';
+
+  @override
+  String get planDemoReject => 'تجريبي: المدير يعيدها';
+
+  @override
+  String get planDemoRejectReason =>
+      'انقل زيارة مسائية واحدة إلى الصباح من فضلك.';
 }

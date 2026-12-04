@@ -17,6 +17,7 @@ import 'core/sync/sync_engine.dart';
 import 'core/sync/sync_queue.dart';
 import 'features/auth/bloc/auth_cubit.dart';
 import 'features/auth/data/auth_api.dart';
+import 'features/plan/data/plan_repository.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +52,12 @@ void main() {
       authCubit: authCubit,
       syncCubit: syncCubit,
       brandingCubit: brandingCubit,
+      planRepository: PlanRepository(
+        db: db,
+        sync: syncCubit,
+        api: apiClient,
+        token: authCubit.accessToken,
+      ),
       showMockBanner: config.useMockApi,
     ),
   );
