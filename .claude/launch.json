@@ -1,0 +1,20 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "field-app-web",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": [
+        "run",
+        "-d",
+        "web-server",
+        "--web-port",
+        "8090",
+        "--web-hostname",
+        "localhost",
+        "--dart-define-from-file=flavors/demo/dart_defines.json"
+      ],
+      "port": 8090
+    }
+  ]
+}
