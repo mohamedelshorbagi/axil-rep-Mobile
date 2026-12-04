@@ -230,6 +230,8 @@ class VisitCubit extends Cubit<VisitState> {
   Future<void> close() async {
     _ticker?.cancel();
     if (state.recording) await _recorder.cancel();
+    // Each visit screen gets its own recorder; release it with the screen.
+    await _recorder.dispose();
     await _products.cancel();
     return super.close();
   }
