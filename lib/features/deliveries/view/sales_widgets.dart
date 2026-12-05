@@ -123,6 +123,7 @@ Future<void> openPharmacyVisit(
   Pharmacy pharmacy,
 ) {
   final existing = context.read<SalesDayCubit>().state.visitFor(pharmacy.id);
+  final products = context.read<SalesDayCubit>().state.products;
   final radius = context.read<BrandingCubit>().state.config.deliveryRadiusM;
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -130,11 +131,12 @@ Future<void> openPharmacyVisit(
         create: (_) => PharmacyVisitCubit(
           repo: services.repository,
           location: services.location,
+          camera: services.camera,
           pharmacy: pharmacy,
           radiusM: radius,
           visit: existing != null && !existing.done ? existing : null,
         ),
-        child: const PharmacyVisitScreen(),
+        child: PharmacyVisitScreen(products: products),
       ),
     ),
   );

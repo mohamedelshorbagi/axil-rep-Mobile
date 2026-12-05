@@ -30,7 +30,7 @@ class LongSinceVisit extends VisitSuggestion {
 class SalesDayState {
   const SalesDayState({
     required this.day,
-    this.pharmacies = const {},
+    this.serverPharmacies = const {},
     this.products = const {},
     this.serverDeliveries = const [],
     this.serverVisits = const [],
@@ -47,7 +47,12 @@ class SalesDayState {
   static const visitGapDays = 7;
 
   final DateTime day;
-  final Map<String, Pharmacy> pharmacies;
+  final Map<String, Pharmacy> serverPharmacies;
+
+  /// The pharmacies with the shelf counts of today's visits applied to
+  /// their stock (AXILR-131).
+  Map<String, Pharmacy> get pharmacies =>
+      withVisitCounts(serverPharmacies, visits);
   final Map<String, Product> products;
   final List<Delivery> serverDeliveries;
   final List<PharmacyVisit> serverVisits;
@@ -111,7 +116,7 @@ class SalesDayState {
   }
 
   SalesDayState copyWith({
-    Map<String, Pharmacy>? pharmacies,
+    Map<String, Pharmacy>? serverPharmacies,
     Map<String, Product>? products,
     List<Delivery>? serverDeliveries,
     List<PharmacyVisit>? serverVisits,
@@ -120,7 +125,7 @@ class SalesDayState {
     SyncStatus? sync,
   }) => SalesDayState(
     day: day,
-    pharmacies: pharmacies ?? this.pharmacies,
+    serverPharmacies: serverPharmacies ?? this.serverPharmacies,
     products: products ?? this.products,
     serverDeliveries: serverDeliveries ?? this.serverDeliveries,
     serverVisits: serverVisits ?? this.serverVisits,
@@ -148,7 +153,7 @@ class SalesDayCubit extends Cubit<SalesDayState> {
     final day = isoDate(state.day);
     _subs = [
       _repo.watchPharmacies().listen(
-        (p) => emit(state.copyWith(pharmacies: p)),
+        (p) => emit(state.copyWith(serverPharmacies: p)),
       ),
       _repo.watchProducts().listen((p) => emit(state.copyWith(products: p))),
       _repo

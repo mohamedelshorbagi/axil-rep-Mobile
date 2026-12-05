@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../shared/widgets/qty_stepper.dart';
 import '../bloc/order_cubit.dart';
 import '../data/delivery_models.dart';
 import 'sales_widgets.dart';
@@ -51,10 +52,13 @@ class OrderScreen extends StatelessWidget {
                               l10n.orderDiscount(_pct(p.discountPct)),
                           ].join(' · '),
                         ),
-                        trailing: _Stepper(
+                        trailing: QtyStepper(
+                          keyPrefix: 'order',
                           id: p.id,
                           qty: state.cart[p.id] ?? 0,
                           enabled: !state.sent,
+                          onStep: (by) => cubit.add(p.id, by),
+                          onSet: (q) => cubit.setQty(p.id, q),
                         ),
                       ),
                   ],
@@ -133,87 +137,5 @@ class OrderScreen extends StatelessWidget {
       navigator.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.orderSent)));
     }
-  }
-}
-
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.id, required this.qty, required this.enabled});
-
-  final String id;
-  final int qty;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<OrderCubit>();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          key: Key('order.less.$id'),
-          tooltip: l10n.orderLess,
-          onPressed: enabled && qty > 0 ? () => cubit.add(id, -1) : null,
-          icon: const Icon(Icons.remove_circle_outline),
-        ),
-        // Tap the number to type a large quantity.
-        InkWell(
-          onTap: enabled ? () => _typeQty(context, cubit) : null,
-          child: SizedBox(
-            width: 44,
-            height: 40,
-            child: Center(
-              child: Text(
-                '$qty',
-                key: Key('order.qty.$id'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-          ),
-        ),
-        IconButton(
-          key: Key('order.more.$id'),
-          tooltip: l10n.orderMore,
-          onPressed: enabled ? () => cubit.add(id, 1) : null,
-          icon: const Icon(Icons.add_circle_outline),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _typeQty(BuildContext context, OrderCubit cubit) async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: qty == 0 ? '' : '$qty');
-    final value = await showDialog<int>(
-      context: context,
-      builder: (context) {
-        void done() =>
-            Navigator.of(context)
-                .pop(int.tryParse(controller.text.trim()) ?? 0);
-        return AlertDialog(
-          title: Text(l10n.returnQty),
-          content: TextField(
-            key: const Key('order.qtyField'),
-            controller: controller,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            onSubmitted: (_) => done(),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              key: const Key('order.qtyOk'),
-              onPressed: done,
-              child: Text(l10n.orderSetQty),
-            ),
-          ],
-        );
-      },
-    );
-    // Not disposed here: the dialog may still be animating out with it.
-    if (value != null) cubit.setQty(id, value);
   }
 }

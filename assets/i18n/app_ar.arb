@@ -307,5 +307,13 @@
   "returnStatusApproved": "معتمد",
   "returnStatusRejected": "مرفوض",
   "returnReplacement": "البديل في التوصيل القادم",
-  "returnsEmpty": "لا توجد مرتجعات بعد. أنشئ مرتجعًا من هنا أو من صفحة الصيدلية."
+  "returnsEmpty": "لا توجد مرتجعات بعد. أنشئ مرتجعًا من هنا أو من صفحة الصيدلية.",
+  "visitShelfTitle": "المنتجات على الرف",
+  "visitShelfHelp": "عُدّ العبوات على الرف. اترك – للمنتج الذي لم تعدّه.",
+  "visitNotCounted": "لم يُعدّ",
+  "visitNotOnShelf": "غير موجود على الرف",
+  "visitOnShelf": "متوفر على الرف",
+  "visitLastCount": "آخر عدّ {qty} · {date}",
+  "visitShelfPhoto": "صورة الرف (اختياري)",
+  "visitNoProducts": "لا توجد منتجات للعدّ بعد."
 }

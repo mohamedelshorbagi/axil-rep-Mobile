@@ -228,6 +228,7 @@ void main() {
     expect(find.byKey(const Key('pharmacyVisit.checkedIn')), findsOne);
     await tapKey(tester, 'pharmacyVisit.check.displayed');
     await tapKey(tester, 'pharmacyVisit.check.offerExplained');
+    await tapKey(tester, 'pharmacyVisit.note');
     await tester.enterText(
       find.byKey(const Key('pharmacyVisit.note')),
       'Asked for more Airvent before winter',
@@ -255,6 +256,110 @@ void main() {
     await settle(tester);
     expect(pending(), isEmpty);
     expect(find.byKey(const Key('pharmacy.visited')), findsOne);
+    await closeApp(tester);
+  });
+
+  Finder qtyOf(String id) => find.byKey(Key('pharmacyVisit.qty.$id'));
+  String shown(WidgetTester tester, String id) =>
+      tester.widget<Text>(qtyOf(id)).data!;
+
+  testWidgets('shelf counts and a shelf photo are saved offline, update the '
+      'stock at once and sync', (tester) async {
+    await openApp(tester);
+    await tapKey(tester, 'shell.tab.pharmacies');
+    await tapKey(tester, 'pharmacies.item.ph-shifa');
+    world.offline = true;
+    await tapKey(tester, 'pharmacy.visit');
+    await tapKey(tester, 'pharmacyVisit.checkIn');
+
+    // Stocked products first, each "not counted" until the rep counts it.
+    expect(find.byKey(const Key('pharmacyVisit.shelf.cardiora')), findsOne);
+    expect(shown(tester, 'airvent'), '–');
+    expect(find.textContaining('Last count 3'), findsOne);
+
+    // + from "not counted" is 1, − is 0 (not on the shelf).
+    await tapKey(tester, 'pharmacyVisit.more.airvent');
+    await tapKey(tester, 'pharmacyVisit.more.airvent');
+    expect(shown(tester, 'airvent'), '2');
+    await tapKey(tester, 'pharmacyVisit.less.gastrimed');
+    expect(shown(tester, 'gastrimed'), '0');
+    expect(find.textContaining('Not on the shelf'), findsOne);
+
+    // A large count is typed.
+    await tapKey(tester, 'pharmacyVisit.qty.cardiora');
+    await tester.enterText(
+      find.byKey(const Key('pharmacyVisit.qtyField')),
+      '20',
+    );
+    await tapKey(tester, 'pharmacyVisit.qtyOk');
+    expect(shown(tester, 'cardiora'), '20');
+
+    await tapKey(tester, 'pharmacyVisit.photo');
+    expect(camera.opened, 1);
+    expect(find.byKey(const Key('pharmacyVisit.photoPreview')), findsOne);
+    await tapKey(tester, 'pharmacyVisit.save');
+
+    final report = pending().last.$2;
+    expect(
+      report['availability'],
+      unorderedEquals([
+        {'productId': 'airvent', 'qty': 2},
+        {'productId': 'gastrimed', 'qty': 0},
+        {'productId': 'cardiora', 'qty': 20},
+      ]),
+    );
+    expect(report['photo'], base64Encode([9, 8, 7, 6]));
+    expect(report['mime'], 'image/jpeg');
+
+    // Offline, the pharmacy page already shows the new counts.
+    Finder stockQty(String id, String qty) => find.descendant(
+      of: find.byKey(Key('pharmacy.stock.$id')),
+      matching: find.text(qty),
+    );
+    expect(stockQty('airvent', '2'), findsOne);
+    expect(stockQty('cardiora', '20'), findsOne);
+    expect(stockQty('gastrimed', '0'), findsOne);
+
+    world.offline = false;
+    world.sync.syncNow().ignore();
+    await settle(tester);
+    expect(pending(), isEmpty);
+    expect(stockQty('airvent', '2'), findsOne);
+    expect(stockQty('gastrimed', '0'), findsOne);
+    await closeApp(tester);
+  });
+
+  testWidgets('a refused camera leaves the visit savable without a photo', (
+    tester,
+  ) async {
+    camera.next = const PhotoDenied();
+    await openApp(tester);
+    await tapKey(tester, 'shell.tab.pharmacies');
+    await tapKey(tester, 'pharmacies.item.ph-shifa');
+    world.offline = true;
+    await tapKey(tester, 'pharmacy.visit');
+    await tapKey(tester, 'pharmacyVisit.checkIn');
+    await tapKey(tester, 'pharmacyVisit.photo');
+    expect(find.byKey(const Key('pharmacyVisit.cameraDenied')), findsOne);
+    expect(find.byKey(const Key('pharmacyVisit.photoPreview')), findsNothing);
+    await tapKey(tester, 'pharmacyVisit.save');
+    final report = pending().last.$2;
+    expect(report.containsKey('photo'), isFalse);
+    expect(report['availability'], isEmpty);
+    await closeApp(tester);
+  });
+
+  testWidgets('the shelf count in Arabic is right-to-left', (tester) async {
+    await openApp(tester, locale: const Locale('ar'));
+    await tapKey(tester, 'shell.tab.pharmacies');
+    await tapKey(tester, 'pharmacies.item.ph-shifa');
+    await tapKey(tester, 'pharmacy.visit');
+    await tapKey(tester, 'pharmacyVisit.checkIn');
+    final tile = find.byKey(const Key('pharmacyVisit.shelf.airvent'));
+    expect(directionOf(tester, tile), TextDirection.rtl);
+    expect(find.text('المنتجات على الرف'), findsOne);
+    await tapKey(tester, 'pharmacyVisit.less.airvent');
+    expect(find.textContaining('غير موجود على الرف'), findsOne);
     await closeApp(tester);
   });
 

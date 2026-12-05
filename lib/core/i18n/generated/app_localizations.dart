@@ -1945,6 +1945,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No returns yet. Raise one from here or from a pharmacy.'**
   String get returnsEmpty;
+
+  /// No description provided for @visitShelfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Products on the shelf'**
+  String get visitShelfTitle;
+
+  /// No description provided for @visitShelfHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the packs on the shelf. Leave – for a product you did not count.'**
+  String get visitShelfHelp;
+
+  /// No description provided for @visitNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted'**
+  String get visitNotCounted;
+
+  /// No description provided for @visitNotOnShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the shelf'**
+  String get visitNotOnShelf;
+
+  /// No description provided for @visitOnShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'On the shelf'**
+  String get visitOnShelf;
+
+  /// No description provided for @visitLastCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Last count {qty} · {date}'**
+  String visitLastCount(int qty, String date);
+
+  /// No description provided for @visitShelfPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelf photo (optional)'**
+  String get visitShelfPhoto;
+
+  /// No description provided for @visitNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products to count yet.'**
+  String get visitNoProducts;
 }
 
 class _AppLocalizationsDelegate

@@ -1115,4 +1115,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get returnsEmpty =>
       'لا توجد مرتجعات بعد. أنشئ مرتجعًا من هنا أو من صفحة الصيدلية.';
+
+  @override
+  String get visitShelfTitle => 'المنتجات على الرف';
+
+  @override
+  String get visitShelfHelp =>
+      'عُدّ العبوات على الرف. اترك – للمنتج الذي لم تعدّه.';
+
+  @override
+  String get visitNotCounted => 'لم يُعدّ';
+
+  @override
+  String get visitNotOnShelf => 'غير موجود على الرف';
+
+  @override
+  String get visitOnShelf => 'متوفر على الرف';
+
+  @override
+  String visitLastCount(int qty, String date) {
+    return 'آخر عدّ $qty · $date';
+  }
+
+  @override
+  String get visitShelfPhoto => 'صورة الرف (اختياري)';
+
+  @override
+  String get visitNoProducts => 'لا توجد منتجات للعدّ بعد.';
 }

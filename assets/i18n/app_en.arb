@@ -351,5 +351,14 @@
   "returnStatusApproved": "Approved",
   "returnStatusRejected": "Rejected",
   "returnReplacement": "Replacement on the next delivery",
-  "returnsEmpty": "No returns yet. Raise one from here or from a pharmacy."
+  "returnsEmpty": "No returns yet. Raise one from here or from a pharmacy.",
+  "visitShelfTitle": "Products on the shelf",
+  "visitShelfHelp": "Count the packs on the shelf. Leave – for a product you did not count.",
+  "visitNotCounted": "Not counted",
+  "visitNotOnShelf": "Not on the shelf",
+  "visitOnShelf": "On the shelf",
+  "visitLastCount": "Last count {qty} · {date}",
+  "@visitLastCount": {"placeholders": {"qty": {"type": "int"}, "date": {"type": "String"}}},
+  "visitShelfPhoto": "Shelf photo (optional)",
+  "visitNoProducts": "No products to count yet."
 }
