@@ -25,7 +25,16 @@ AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an 
 AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app runs in a browser against the mock backend (`flutter run -d web-server --web-port 8090 --web-hostname localhost --dart-define-from-file=flavors/demo/dart_defines.json`). Drift runs in the browser from `web/sqlite3.wasm` (sqlite3 3.9.2) and `web/drift_worker.js` (drift 2.35.4), downloaded from the packages' official GitHub releases and pinned in STACK.md. The debug banner is hidden in mock mode so the "Demo data" ribbon and the sync icon stay visible. Not a shipping target; store apps stay Android and iOS. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build web --dart-define-from-file=flavors/demo/dart_defines.json` built; signed in with a demo account in the browser and the medical tabs showed.
 
 ## In progress
-None.
+- AXILR-131 G3 Pharmacy visit availability, quantity and photo capture: in progress on `feature/AXILR-131-visit-availability`. Built against the mock backend because its dependency [BE] AXILR-130 is in Backlog, so the availability contract in INTEGRATION.md is a proposal. No new packages, no schema change.
+  - The pharmacy visit form now lists the products: the ones the pharmacy stocks come first, each showing its last count and date. For each product the rep sets the packs on the shelf with − / + or types the number. "–" means not counted and 0 means not on the shelf. The rep can also take an optional shelf photo; a refused camera is explained and the visit still saves.
+  - The counts and photo go with `pharmacy_visit.report` (`availability`, `photo`, `mime`), so they work offline and are never sent twice. A finished visit's counts update the pharmacy's stock and stale-stock suggestions at once, also offline.
+  - The order screen's stepper moved to a shared `QtyStepper` widget used by both screens.
+  - Checks 2026-12-05:
+    - `flutter analyze`: no issues.
+    - `dart format`: no changes.
+    - `flutter test`: 166/166 passed. New tests cover shelf counts and photo saved offline and synced, the stock updated at once, a refused camera, Arabic/RTL, and parsing and merging of the counts.
+    - `flutter build apk --debug --flavor demo`: built.
+    - Not run: the integration tests (no device or emulator).
 
 ## Merged but not Done
 - AXILR-133 G4 Sales rep order-on-behalf and return screens: merged 2026-12-05, PR #24, merge commit abf32f1; Plane status Blocked until verified against the real [BE] AXILR-132 (same rule as AXILR-107). Built against the mock backend: its dependency [BE] AXILR-132 is Backlog, so the order and return contract in INTEGRATION.md is a proposal. No new packages, no schema change.
@@ -109,6 +118,10 @@ None.
   - The estimate uses only the product discount; the 2% cash discount, special discount and points are applied by the BE. The rep cannot ask for a special discount (the pharmacy asks for it, per the business rules).
   - An order cannot be edited or cancelled from the field app, and a return cannot be withdrawn.
   - The return photo travels as base64 in the sync queue, like the delivery photo.
+- Pharmacy visit availability (AXILR-131):
+  - The shelf photo and counts are held only while the visit form is open; leaving before Save drops them, like the checks and note.
+  - The shelf photo travels as base64 in the sync queue, like the delivery photo. Only one photo per visit.
+  - Every product is listed; the BRD may want only the products the pharmacy carries or a company list.
 - Weekly plan (AXILR-109): the manager edits plans on the web (FE); unplanned visits (MR-12) came with AXILR-82; copy week, the three-week view and the manager-change notice came with AXILR-138. The mock backend keeps its data only while the app runs: after a restart, sign out and in again to pull the demo doctors.
 
 ## Pending tasks
@@ -117,6 +130,7 @@ None.
 | AXILR-99 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Blocked (merged, waits for AXILR-48) |
 | AXILR-107 | Sales rep delivery flow: today, deliveries, check-in, proof, pharmacy visit form | S4.3 | Blocked (merged, waits for [BE] AXILR-69 and [DB] AXILR-106) |
 | AXILR-133 | G4 Sales rep order-on-behalf and return screens | S4.3 | Blocked (merged, waits for [BE] AXILR-132) |
+| AXILR-131 | G3 Pharmacy visit availability, quantity and photo capture | S4.3 | In progress (built against the mock, waits for [BE] AXILR-130) |
 | AXILR-109 | Weekly plan builder with route options, offline draft and approval status | S6.2 | Blocked (merged, waits for the BE weekly plan endpoints) |
 | AXILR-138 | G6 Plan options, three-week view, copy week and plan-changed notice | S6.2 | Blocked (merged, waits for the BE G6 endpoints) |
 | AXILR-82 | Medical rep: today's visits, check-in, visit report, voice note, offline queue | S7.1 | Blocked (merged, waits for the BE visit service) |

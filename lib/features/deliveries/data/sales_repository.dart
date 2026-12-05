@@ -75,17 +75,30 @@ class SalesRepository {
         'checkIn': visit.checkIn.toJson(),
       });
 
-  Future<void> savePharmacyVisit(PharmacyVisit visit, DateTime at) =>
-      _sync.enqueue(SalesOps.visitReport, {
-        'id': visit.id,
-        'pharmacyId': visit.pharmacyId,
-        'day': visit.day,
-        'finishedAt': at.toUtc().toIso8601String(),
-        'checks': {
-          for (final c in VisitCheck.values) c.name: visit.checks.contains(c),
-        },
-        'note': visit.note.trim(),
-      });
+  /// The visit form: checks, note, the packs counted on the shelf and an
+  /// optional shelf photo (AXILR-131), which travels in the queue.
+  Future<void> savePharmacyVisit(
+    PharmacyVisit visit,
+    DateTime at, {
+    Photo? shelfPhoto,
+  }) => _sync.enqueue(SalesOps.visitReport, {
+    'id': visit.id,
+    'pharmacyId': visit.pharmacyId,
+    'day': visit.day,
+    'finishedAt': at.toUtc().toIso8601String(),
+    'checks': {
+      for (final c in VisitCheck.values) c.name: visit.checks.contains(c),
+    },
+    'note': visit.note.trim(),
+    'availability': [
+      for (final MapEntry(key: p, value: q) in visit.availability.entries)
+        {'productId': p, 'qty': q},
+    ],
+    if (shelfPhoto != null) ...{
+      'photo': base64Encode(shelfPhoto.bytes),
+      'mime': shelfPhoto.mime,
+    },
+  });
 
   /// Orders the rep placed for pharmacies (AXILR-133).
   Stream<List<FieldOrder>> watchOrders() => _records(

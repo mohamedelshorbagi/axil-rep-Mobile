@@ -238,11 +238,7 @@ extension on MockBackend {
           'deleted': false,
           'data': p,
         },
-        'pharmacy_visit.report' => _updated(
-          'pharmacy_visit',
-          p['id'],
-          (d) => {...d, ...p},
-        ),
+        'pharmacy_visit.report' => _pharmacyVisitReport(p),
         'order.create' => _orderOnBehalf(p),
         // The photo is stored by the BE; the record only says there is one.
         'return.create' => {
@@ -295,5 +291,46 @@ extension on MockBackend {
         'total': (net * 100).roundToDouble() / 100,
       },
     };
+  }
+
+  /// Saves the visit form (AXILR-131). The shelf photo is stored by the BE;
+  /// the record only says there is one. The counted packs become the
+  /// pharmacy's stock lines for today and the visit its last visit.
+  Map<String, Object?>? _pharmacyVisitReport(Map<String, Object?> p) {
+    final today = _isoDay(_clock());
+    final counts = <String, int>{
+      if (p['availability'] case final List<Object?> l)
+        for (final c in l)
+          if (c case {'productId': final String id, 'qty': final int q}
+              when q >= 0)
+            id: q,
+    };
+    final pharmacy = _updated('pharmacy', p['pharmacyId'], (d) {
+      final old = d['stock'];
+      return {
+        ...d,
+        'lastVisit': today,
+        'stock': [
+          if (old is List<Object?>)
+            for (final s in old)
+              if (s is Map<String, Object?> &&
+                  !counts.containsKey(s['productId']))
+                s,
+          for (final MapEntry(key: id, value: q) in counts.entries)
+            {'productId': id, 'qty': q, 'updated': today},
+        ],
+      };
+    });
+    if (pharmacy != null) _changes.add(pharmacy);
+    return _updated(
+      'pharmacy_visit',
+      p['id'],
+      (d) => {
+        ...d,
+        for (final e in p.entries)
+          if (e.key != 'photo' && e.key != 'mime') e.key: e.value,
+        'hasPhoto': p['photo'] is String || d['hasPhoto'] == true,
+      },
+    );
   }
 }

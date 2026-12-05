@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:axil_rep_mobile/core/config/company_config.dart';
+import 'package:axil_rep_mobile/core/location/check_in.dart';
 import 'package:axil_rep_mobile/core/sync/sync_cubit.dart';
 import 'package:axil_rep_mobile/core/sync/sync_database.dart';
 import 'package:axil_rep_mobile/features/deliveries/bloc/sales_day_cubit.dart';
@@ -117,6 +118,68 @@ void main() {
     expect(v.note, 'ok');
   });
 
+  test('a visit report reads the shelf counts and the photo flag', () {
+    final v = PharmacyVisit.fromJson({
+      'id': 'v1',
+      'pharmacyId': 'ph-1',
+      'day': '2026-12-06',
+      'checkIn': {'at': '2026-12-06T09:00:00Z'},
+      'finishedAt': '2026-12-06T09:20:00Z',
+      'availability': [
+        {'productId': 'a', 'qty': 4},
+        {'productId': 'b', 'qty': 0},
+        {'productId': 'c', 'qty': -2},
+        {'productId': 'd', 'qty': '5'},
+      ],
+      'hasPhoto': true,
+    })!;
+    expect(v.availability, {'a': 4, 'b': 0});
+    expect(v.hasPhoto, isTrue);
+    final queued = PharmacyVisit.fromJson({
+      'id': 'v2',
+      'pharmacyId': 'ph-1',
+      'day': '2026-12-06',
+      'checkIn': {'at': '2026-12-06T09:00:00Z'},
+      'photo': 'AAEC',
+    })!;
+    expect(queued.availability, isEmpty);
+    expect(queued.hasPhoto, isTrue);
+  });
+
+  test('shelf counts of a finished visit update the pharmacy stock', () {
+    final pharmacy = Pharmacy(
+      id: 'ph-1',
+      name: const LocalText({'en': 'El-Shifa'}),
+      stock: [
+        StockLine(productId: 'a', qty: 9, updated: DateTime(2026, 12, 1)),
+        StockLine(productId: 'b', qty: 7, updated: DateTime(2026, 12, 9)),
+        StockLine(productId: 'c', qty: 5, updated: DateTime(2026, 12, 1)),
+      ],
+    );
+    PharmacyVisit visit(String id, {DateTime? finishedAt}) => PharmacyVisit(
+      id: id,
+      pharmacyId: 'ph-1',
+      day: '2026-12-06',
+      checkIn: CheckIn(at: DateTime(2026, 12, 6, 9)),
+      finishedAt: finishedAt,
+      availability: const {'a': 2, 'b': 1, 'd': 0},
+    );
+    final result = withVisitCounts(
+      {'ph-1': pharmacy},
+      [visit('open'), visit('done', finishedAt: DateTime(2026, 12, 6, 9, 20))],
+    );
+    final stock = {for (final s in result['ph-1']!.stock) s.productId: s};
+    expect(stock['a']!.qty, 2);
+    expect(stock['a']!.updated, DateTime(2026, 12, 6));
+    expect(stock['b']!.qty, 7, reason: 'a newer count is kept');
+    expect(stock['c']!.qty, 5, reason: 'not counted, unchanged');
+    expect(stock['d']!.qty, 0, reason: 'a new product is added');
+    expect(
+      withVisitCounts({'ph-1': pharmacy}, [visit('open')])['ph-1'],
+      same(pharmacy),
+    );
+  });
+
   test('suggestions: stale stock or a long gap, most overdue first, '
       'not when visited today', () {
     Pharmacy pharmacy(String id, {String? stock, String? visit}) =>
@@ -130,7 +193,7 @@ void main() {
         })!;
     final state = SalesDayState(
       day: DateTime.utc(2026, 12, 10),
-      pharmacies: {
+      serverPharmacies: {
         'fresh': pharmacy('fresh', stock: '2026-12-09', visit: '2026-12-08'),
         'stale': pharmacy('stale', stock: '2026-12-07'),
         'gap': pharmacy('gap', stock: '2026-12-10', visit: '2026-11-25'),

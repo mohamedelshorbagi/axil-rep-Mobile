@@ -1109,4 +1109,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get returnsEmpty =>
       'No returns yet. Raise one from here or from a pharmacy.';
+
+  @override
+  String get visitShelfTitle => 'Products on the shelf';
+
+  @override
+  String get visitShelfHelp =>
+      'Count the packs on the shelf. Leave – for a product you did not count.';
+
+  @override
+  String get visitNotCounted => 'Not counted';
+
+  @override
+  String get visitNotOnShelf => 'Not on the shelf';
+
+  @override
+  String get visitOnShelf => 'On the shelf';
+
+  @override
+  String visitLastCount(int qty, String date) {
+    return 'Last count $qty · $date';
+  }
+
+  @override
+  String get visitShelfPhoto => 'Shelf photo (optional)';
+
+  @override
+  String get visitNoProducts => 'No products to count yet.';
 }

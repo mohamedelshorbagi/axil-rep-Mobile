@@ -88,6 +88,20 @@ class Pharmacy {
   /// The last sales rep visit the BE knows of.
   final DateTime? lastVisit;
 
+  Pharmacy withStock(List<StockLine> stock) => Pharmacy(
+    id: id,
+    name: name,
+    area: area,
+    address: address,
+    lat: lat,
+    lng: lng,
+    contact: contact,
+    phone: phone,
+    bestTime: bestTime,
+    stock: stock,
+    lastVisit: lastVisit,
+  );
+
   /// When the stock was last updated; null without stock lines.
   DateTime? get stockUpdated => stock.isEmpty
       ? null
@@ -238,6 +252,8 @@ class PharmacyVisit {
     this.checks = const {},
     this.note = '',
     this.finishedAt,
+    this.availability = const {},
+    this.hasPhoto = false,
   });
 
   /// Client-generated ID.
@@ -249,12 +265,21 @@ class PharmacyVisit {
   final String note;
   final DateTime? finishedAt;
 
+  /// Packs counted on the shelf per product (AXILR-131); a product left
+  /// out was not counted, 0 means it is not on the shelf.
+  final Map<String, int> availability;
+
+  /// A shelf photo was taken.
+  final bool hasPhoto;
+
   bool get done => finishedAt != null;
 
   PharmacyVisit copyWith({
     Set<VisitCheck>? checks,
     String? note,
     DateTime? finishedAt,
+    Map<String, int>? availability,
+    bool? hasPhoto,
   }) => PharmacyVisit(
     id: id,
     pharmacyId: pharmacyId,
@@ -263,6 +288,8 @@ class PharmacyVisit {
     checks: checks ?? this.checks,
     note: note ?? this.note,
     finishedAt: finishedAt ?? this.finishedAt,
+    availability: availability ?? this.availability,
+    hasPhoto: hasPhoto ?? this.hasPhoto,
   );
 
   static PharmacyVisit? fromJson(Object? json) {
@@ -276,6 +303,7 @@ class PharmacyVisit {
       return null;
     }
     final checks = json['checks'];
+    final counts = json['availability'];
     return PharmacyVisit(
       id: id,
       pharmacyId: pharmacy,
@@ -288,6 +316,14 @@ class PharmacyVisit {
       },
       note: json['note'] is String ? json['note']! as String : '',
       finishedAt: _date(json['finishedAt']),
+      availability: {
+        if (counts is List<Object?>)
+          for (final c in counts)
+            if (c case {'productId': final String p, 'qty': final int q}
+                when q >= 0)
+              p: q,
+      },
+      hasPhoto: json['hasPhoto'] == true || json['photo'] is String,
     );
   }
 }
@@ -361,4 +397,28 @@ List<PharmacyVisit> withPendingVisits(
     }
   }
   return byId.values.toList();
+}
+
+/// Pharmacies with the shelf counts of saved visits applied to their stock
+/// (AXILR-131), so the stock shows what the rep just counted, offline too.
+/// A count replaces a stock line only when it is newer.
+Map<String, Pharmacy> withVisitCounts(
+  Map<String, Pharmacy> pharmacies,
+  List<PharmacyVisit> visits,
+) {
+  final result = {...pharmacies};
+  for (final v in visits) {
+    final p = result[v.pharmacyId];
+    final at = v.finishedAt?.toLocal();
+    if (p == null || at == null || v.availability.isEmpty) continue;
+    final day = DateTime(at.year, at.month, at.day);
+    final lines = {for (final s in p.stock) s.productId: s};
+    for (final MapEntry(key: id, value: qty) in v.availability.entries) {
+      final old = lines[id];
+      if (old != null && old.updated.isAfter(day)) continue;
+      lines[id] = StockLine(productId: id, qty: qty, updated: day);
+    }
+    result[p.id] = p.withStock(lines.values.toList());
+  }
+  return result;
 }

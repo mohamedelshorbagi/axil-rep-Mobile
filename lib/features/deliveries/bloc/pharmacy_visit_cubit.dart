@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/camera/photo_capture.dart';
 import '../../../core/location/check_in.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/sync/client_id.dart';
@@ -17,6 +18,9 @@ class PharmacyVisitState {
     this.locating = false,
     this.problem,
     this.far,
+    this.counts = const {},
+    this.shelfPhoto,
+    this.cameraDenied = false,
   });
 
   final Pharmacy pharmacy;
@@ -30,6 +34,11 @@ class PharmacyVisitState {
   final LocationResult? problem;
   final FarCheckIn? far;
 
+  /// Packs counted on the shelf per product; absent = not counted.
+  final Map<String, int> counts;
+  final Photo? shelfPhoto;
+  final bool cameraDenied;
+
   bool get checkedIn => visit != null;
 
   PharmacyVisitState copyWith({
@@ -39,6 +48,9 @@ class PharmacyVisitState {
     bool? locating,
     LocationResult? Function()? problem,
     FarCheckIn? Function()? far,
+    Map<String, int>? counts,
+    Photo? shelfPhoto,
+    bool? cameraDenied,
   }) => PharmacyVisitState(
     pharmacy: pharmacy,
     radiusM: radiusM,
@@ -48,15 +60,20 @@ class PharmacyVisitState {
     locating: locating ?? this.locating,
     problem: problem == null ? this.problem : problem(),
     far: far == null ? this.far : far(),
+    counts: counts ?? this.counts,
+    shelfPhoto: shelfPhoto ?? this.shelfPhoto,
+    cameraDenied: cameraDenied ?? this.cameraDenied,
   );
 }
 
 /// A sales rep visit to a pharmacy (SR-03): check-in within the zone, then
-/// three checks and a note. Both steps are queued, so it works offline.
+/// three checks, the packs on the shelf, a shelf photo and a note
+/// (AXILR-131). Both steps are queued, so it works offline.
 class PharmacyVisitCubit extends Cubit<PharmacyVisitState> {
   PharmacyVisitCubit({
     required this._repo,
     required this._location,
+    this._camera,
     required Pharmacy pharmacy,
     required int radiusM,
     PharmacyVisit? visit,
@@ -69,12 +86,17 @@ class PharmacyVisitCubit extends Cubit<PharmacyVisitState> {
            visit: visit,
            checks: visit?.checks ?? const {},
            note: visit?.note ?? '',
+           counts: visit?.availability ?? const {},
          ),
        );
 
   final SalesRepository _repo;
   final LocationService _location;
   final DateTime Function() _clock;
+  final PhotoCapture? _camera;
+
+  /// The most packs counted for one product; a typo guard.
+  static const maxCount = 9999;
 
   Future<void> checkIn() async {
     if (state.locating || state.checkedIn) return;
@@ -140,13 +162,51 @@ class PharmacyVisitCubit extends Cubit<PharmacyVisitState> {
 
   void setNote(String note) => emit(state.copyWith(note: note));
 
+  /// Sets the shelf count of [productId]; null clears it (not counted).
+  void setCount(String productId, int? qty) {
+    final counts = {...state.counts};
+    if (qty == null) {
+      counts.remove(productId);
+    } else {
+      counts[productId] = qty.clamp(0, maxCount);
+    }
+    emit(state.copyWith(counts: counts));
+  }
+
+  /// Steps the count; from "not counted", minus means 0 (not on the
+  /// shelf) and plus means 1.
+  void step(String productId, int by) {
+    final now = state.counts[productId];
+    setCount(productId, now == null ? (by > 0 ? 1 : 0) : now + by);
+  }
+
+  Future<void> takeShelfPhoto() async {
+    final camera = _camera;
+    if (camera == null) return;
+    final result = await camera.take();
+    if (isClosed) return;
+    switch (result) {
+      case PhotoTaken(:final photo):
+        emit(state.copyWith(shelfPhoto: photo, cameraDenied: false));
+      case PhotoDenied():
+        emit(state.copyWith(cameraDenied: true));
+      case PhotoCancelled():
+        break;
+    }
+  }
+
   /// Queues the form; false before check-in or when already saved.
   Future<bool> save() async {
     final visit = state.visit;
     if (visit == null || visit.done) return false;
     await _repo.savePharmacyVisit(
-      visit.copyWith(checks: state.checks, note: state.note),
+      visit.copyWith(
+        checks: state.checks,
+        note: state.note,
+        availability: state.counts,
+      ),
       _clock(),
+      shelfPhoto: state.shelfPhoto,
     );
     return true;
   }

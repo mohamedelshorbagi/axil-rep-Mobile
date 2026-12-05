@@ -183,3 +183,10 @@ The sales rep can order for a pharmacy and raise an expired-stock return for it,
   - `order`, id = the client ID: the payload above plus `"number"` (order number), `"status"` (an order state name) and `"total"` (EGP, the BE's figure).
   - `return`, id = the client ID: the payload above without the photo, plus `"number"` (e.g. `R-204`), `"status": "pending" | "approved" | "rejected"`, `"reason": { "en", "ar" }` when rejected and `"hasPhoto"`. An approved return is replaced on the next delivery.
 - **Mock backend:** products have invented prices and discounts; `order.create` is priced (product discount, then 2% for cash), numbered from 10490 and set to `requested`; `return.create` is numbered and set to `pending` (the photo is dropped). The first pull brings two earlier returns, one approved and one rejected with a reason.
+## Pharmacy visit availability contract (PROPOSED by AXILR-131, to be confirmed by [BE] AXILR-130)
+The sales rep's pharmacy visit form also records how many packs of each product are on the shelf and an optional shelf photo. It extends the sales rep delivery contract above; nothing else changes.
+
+- **`pharmacy_visit.report`** gains `"availability": [ { "productId", "qty" } ]`: one line per product the rep counted, `qty` 0 to 9999, where 0 means not on the shelf. A product left out was not counted (the list may be empty). It may also carry `"photo"` (base64 JPEG) and `"mime"`. If the BE prefers a separate upload endpoint for photos, this changes; the rest stays.
+- **Pulled `pharmacy_visit`** records carry `availability` as sent, and `"hasPhoto": true` instead of the photo.
+- **Pulled `pharmacy`** records: the BE sets each counted product's stock line to `{ "productId", "qty", "updated": the visit day }` and `"lastVisit"` to the visit day. Until that arrives, the app applies the counts of a finished visit to the pharmacy's stock itself, unless the pulled line is newer.
+- **Mock backend:** does the same; the photo is dropped and `hasPhoto` set.
