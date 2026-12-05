@@ -6,7 +6,7 @@
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
 
 ## Repository state
-Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist), a development-only web preview (AXILR-161, merged), and company branding with per-role theme and EN/AR language switch (AXILR-99, merged, Blocked until the real BE config API exists), and the weekly plan builder against the mock backend (AXILR-109, merged, Blocked until the real BE plan endpoints exist), and the medical rep day with Today, GPS check-in, visit report and voice notes against the mock backend (AXILR-82, merged, Blocked until the real BE visit service exists), and the plan extras: three-week view, copy week and the manager change notice (AXILR-138, merged, Blocked until the real BE G6 endpoints exist), and the visit extras: product rating, joint visit, doctor requests, reminders and Follow-ups (AXILR-136, merged, Blocked until the real [BE] AXILR-135 and [DB] AXILR-134 exist), and the sales rep day: Today, deliveries with check-in and proof photo, pharmacies and the pharmacy visit form (AXILR-107, merged, Blocked until the real [BE] AXILR-69 and [DB] AXILR-106 exist). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
+Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist), a development-only web preview (AXILR-161, merged), and company branding with per-role theme and EN/AR language switch (AXILR-99, merged, Blocked until the real BE config API exists), and the weekly plan builder against the mock backend (AXILR-109, merged, Blocked until the real BE plan endpoints exist), and the medical rep day with Today, GPS check-in, visit report and voice notes against the mock backend (AXILR-82, merged, Blocked until the real BE visit service exists), and the plan extras: three-week view, copy week and the manager change notice (AXILR-138, merged, Blocked until the real BE G6 endpoints exist), and the visit extras: product rating, joint visit, doctor requests, reminders and Follow-ups (AXILR-136, merged, Blocked until the real [BE] AXILR-135 and [DB] AXILR-134 exist), and the sales rep day: Today, deliveries with check-in and proof photo, pharmacies and the pharmacy visit form (AXILR-107, merged, Blocked until the real [BE] AXILR-69 and [DB] AXILR-106 exist), and the sales rep's orders on behalf of pharmacies, expired-stock returns and the Returns tab (AXILR-133, merged, Blocked until the real [BE] AXILR-132 exists). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
 
 ## Completed tasks
 | Plane ID | Task | Merged |
@@ -25,14 +25,15 @@ AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an 
 AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app runs in a browser against the mock backend (`flutter run -d web-server --web-port 8090 --web-hostname localhost --dart-define-from-file=flavors/demo/dart_defines.json`). Drift runs in the browser from `web/sqlite3.wasm` (sqlite3 3.9.2) and `web/drift_worker.js` (drift 2.35.4), downloaded from the packages' official GitHub releases and pinned in STACK.md. The debug banner is hidden in mock mode so the "Demo data" ribbon and the sync icon stay visible. Not a shipping target; store apps stay Android and iOS. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build web --dart-define-from-file=flavors/demo/dart_defines.json` built; signed in with a demo account in the browser and the medical tabs showed.
 
 ## In progress
-- AXILR-133 G4 Sales rep order-on-behalf and return screens (branch `feature/AXILR-133-order-returns`). Built against the mock backend: its dependency [BE] AXILR-132 is Backlog, so the order and return contract in INTEGRATION.md is a proposal. No new packages, no schema change.
+None.
+
+## Merged but not Done
+- AXILR-133 G4 Sales rep order-on-behalf and return screens: merged 2026-12-05, PR #24, merge commit abf32f1; Plane status Blocked until verified against the real [BE] AXILR-132 (same rule as AXILR-107). Built against the mock backend: its dependency [BE] AXILR-132 is Backlog, so the order and return contract in INTEGRATION.md is a proposal. No new packages, no schema change.
   - Order on behalf (SR-04): from a pharmacy's page, the rep sets packs per product (steppers, or tap the number to type it), picks cash on delivery or credit, sees an estimated total before the cash discount, and sends it to tele sales. The app sends no price: the BE prices every order.
   - Expired-stock return (SR-05): from a pharmacy's page or the Returns tab (pick the pharmacy first). It asks for the product, packs (1 to 9999), expiry month, batch number and an optional photo of the packs, and says what is missing. A refused camera is explained.
   - Returns tab (SR-08): every return with its number, pharmacy, expiry and batch, and status (waiting to send, waiting for approval, approved with "replacement on the next delivery", rejected with the reason). The pharmacy page also lists that pharmacy's orders (number, packs, payment, the BE's total, status) and returns.
   - Both are queued (`order.create`, `return.create`) with client IDs and `onBehalf: true`, so they work offline and are never sent twice; the screens overlay the queue on the pulled `order` and `return` records. Products gain `price` and `discountPct` for the estimate.
-  - Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 161/161 passed (9 new: 4 widget tests for an order offline then synced and priced, the Returns tab with a checked return offline then synced and a refused camera, a return with its photo from the pharmacy page, Arabic/RTL; 5 unit tests for product prices, the estimate, parsing, the queue overlay and the return checks). Not run: integration test `integration_test/order_return_test.dart` (no device or emulator); the web preview check.
-
-## Merged but not Done
+  - Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 161/161 passed (9 new: 4 widget tests for an order offline then synced and priced, the Returns tab with a checked return offline then synced and a refused camera, a return with its photo from the pharmacy page, Arabic/RTL; 5 unit tests for product prices, the estimate, parsing, the queue overlay and the return checks). Not run: integration test `integration_test/order_return_test.dart` (no device or emulator); the web preview check. The demo debug APK built.
 - AXILR-107 Sales rep delivery flow: today, deliveries, check-in, proof, pharmacy visit form: merged 2026-12-04, PR #22, merge commit 48e27de; Plane status Blocked until verified against the real [BE] AXILR-69 and [DB] AXILR-106 (same rule as AXILR-82). Built against the mock backend: its dependencies [BE] AXILR-69 and [DB] AXILR-106 are Backlog, so the delivery contract in INTEGRATION.md is a proposal. New package approved by the owner on 2026-12-04 and pinned in STACK.md: image_picker 1.2.4 (opens the phone's own camera for the proof-of-delivery photo; iOS camera permission text added). For the sales role:
   - Today (SR-01) shows delivery progress, today's deliveries and up to three suggested pharmacies to visit (stock not updated for 2 days or more, or no visit for 7 days or more; most overdue first; not ones visited today).
   - Deliveries (SR-02..SR-05) lists the day's orders with status, products, total and payment method. Start moves a preparing order to on the way. Check-in and deliver uses the shared check-in panel with the 50 m zone (company config `rules.deliveryCheckInRadiusM`): farther needs a reason and is flagged, refused or no location is explained. A proof photo is required before Confirm delivery; a refused camera is explained. There is no cash collected step (decision 2026-12-03).
@@ -57,6 +58,7 @@ None.
 - AXILR-138 (merged) waits for the real [BE] AXILR-137 G6 endpoints to be verified.
 - AXILR-136 (merged) waits for the real [BE] AXILR-135 and [DB] AXILR-134 to be verified.
 - AXILR-107 (merged) waits for the real [BE] AXILR-69 delivery service and [DB] AXILR-106 to be verified.
+- AXILR-133 (merged) waits for the real [BE] AXILR-132 order-on-behalf and return endpoints to be verified.
 - Every open Mobile task waits on BE/DB work still in Backlog (checked 2026-12-03): AXILR-99 on the [BE] company config API (AXILR-48, with [DB] AXILR-101); AXILR-97 on the [BE] sync endpoints (AXILR-96, with [DB] AXILR-123); the feature tasks on their BE endpoints and on AXILR-97.
 
 ## Merged PRs
@@ -81,6 +83,8 @@ None.
 | [#20](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/20) | AXILR-136 | feature/AXILR-136-visit-extras | 3aadd1c |
 | [#21](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/21) | AXILR-136 | docs/AXILR-136-progress | 53800a5 |
 | [#22](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/22) | AXILR-107 | feature/AXILR-107-deliveries | 48e27de |
+| [#23](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/23) | AXILR-107 | docs/AXILR-107-progress | ac2fa0e |
+| [#24](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/24) | AXILR-133 | feature/AXILR-133-order-returns | abf32f1 |
 
 ## Known issues
 - Stack decisions D1-D7 approved on 2026-12-02; exact versions pinned by AXILR-160 (companion packages listed in STACK.md still need the owner's confirmation). Location package: geolocator 14.1.2, approved 2026-12-04 (AXILR-82).
@@ -99,7 +103,7 @@ None.
   - The proof photo is held in memory until Confirm delivery; leaving the screen before that loses it. It then travels as base64 in the sync queue (the BE may want an upload endpoint instead).
   - The pharmacy visit's checks and note are saved only when the rep taps Save; the check-in is queued at once.
   - The 50 m zone is also used for the sales rep's pharmacy visit (ASSUMED; the BRD may set another).
-  - Not in this task: ordering on behalf of a pharmacy and returns (AXILR-133; the Returns tab is still a placeholder), availability and shelf photo (AXILR-131), the sales target (AXILR-115).
+  - Not in this task: ordering on behalf of a pharmacy and returns (came with AXILR-133), availability and shelf photo (AXILR-131), the sales target (AXILR-115).
 - Orders on behalf and returns (AXILR-133):
   - The order and return forms are kept only while their screen is open; leaving it drops what was entered.
   - The estimate uses only the product discount; the 2% cash discount, special discount and points are applied by the BE. The rep cannot ask for a special discount (the pharmacy asks for it, per the business rules).
@@ -112,7 +116,7 @@ None.
 |---|---|---|---|
 | AXILR-99 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Blocked (merged, waits for AXILR-48) |
 | AXILR-107 | Sales rep delivery flow: today, deliveries, check-in, proof, pharmacy visit form | S4.3 | Blocked (merged, waits for [BE] AXILR-69 and [DB] AXILR-106) |
-| AXILR-133 | G4 Sales rep order-on-behalf and return screens | S4.3 | In Progress |
+| AXILR-133 | G4 Sales rep order-on-behalf and return screens | S4.3 | Blocked (merged, waits for [BE] AXILR-132) |
 | AXILR-109 | Weekly plan builder with route options, offline draft and approval status | S6.2 | Blocked (merged, waits for the BE weekly plan endpoints) |
 | AXILR-138 | G6 Plan options, three-week view, copy week and plan-changed notice | S6.2 | Blocked (merged, waits for the BE G6 endpoints) |
 | AXILR-82 | Medical rep: today's visits, check-in, visit report, voice note, offline queue | S7.1 | Blocked (merged, waits for the BE visit service) |
