@@ -8,8 +8,8 @@ import '../data/delivery_models.dart';
 import '../sales_services.dart';
 import 'sales_widgets.dart';
 
-/// A pharmacy (SR-02): contact, stock, and the visit. Ordering on behalf
-/// and returns come with AXILR-133.
+/// A pharmacy (SR-02): contact, orders on behalf and returns (AXILR-133),
+/// stock, and the visit.
 class PharmacyScreen extends StatelessWidget {
   const PharmacyScreen({
     super.key,
@@ -32,6 +32,14 @@ class PharmacyScreen extends StatelessWidget {
         final visit = state.visitFor(p.id);
         final date = DateFormat.MMMd(locale.toLanguageTag());
         final best = p.bestTime.of(locale);
+        final orders = [
+          for (final o in state.orders)
+            if (o.pharmacyId == p.id) o,
+        ];
+        final returns = [
+          for (final r in state.returns)
+            if (r.pharmacyId == p.id) r,
+        ];
         return Scaffold(
           appBar: AppBar(title: Text(p.name.of(locale))),
           body: ListView(
@@ -72,6 +80,28 @@ class PharmacyScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('pharmacy.order'),
+                      onPressed: () => openOrder(context, services, p),
+                      icon: const Icon(Icons.add_shopping_cart),
+                      label: Text(l10n.orderOnBehalf),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('pharmacy.return'),
+                      onPressed: () => openReturn(context, services, p),
+                      icon: const Icon(Icons.assignment_return_outlined),
+                      label: Text(l10n.returnNew),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               Text(l10n.pharmacyStock, style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
@@ -99,6 +129,39 @@ class PharmacyScreen extends StatelessWidget {
                                   : null,
                             ),
                           ),
+                        ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 16),
+              Text(l10n.pharmacyOrders, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              if (orders.isEmpty)
+                Text(l10n.pharmacyNoOrders, key: const Key('pharmacy.noOrders'))
+              else
+                Card(
+                  child: Column(
+                    children: [for (final o in orders) OrderTile(order: o)],
+                  ),
+                ),
+              const SizedBox(height: 16),
+              Text(l10n.pharmacyReturns, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              if (returns.isEmpty)
+                Text(
+                  l10n.pharmacyNoReturns,
+                  key: const Key('pharmacy.noReturns'),
+                )
+              else
+                Card(
+                  child: Column(
+                    children: [
+                      for (final r in returns)
+                        ReturnTile(
+                          item: r,
+                          productName:
+                              state.products[r.productId]?.name(locale) ??
+                              r.productId,
                         ),
                     ],
                   ),

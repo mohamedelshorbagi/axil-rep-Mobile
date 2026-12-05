@@ -947,4 +947,172 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pharmacyVisitSaved =>
       'تم حفظ زيارة الصيدلية. تتم المزامنة عند توفر الشبكة.';
+
+  @override
+  String get orderOnBehalf => 'طلب نيابة عن الصيدلية';
+
+  @override
+  String get orderNoProducts => 'لا توجد منتجات متاحة للطلب بعد.';
+
+  @override
+  String orderDiscount(String pct) {
+    return 'خصم $pct%';
+  }
+
+  @override
+  String get orderLess => 'أقل';
+
+  @override
+  String get orderMore => 'أكثر';
+
+  @override
+  String get orderSetQty => 'موافق';
+
+  @override
+  String get orderToTeleSales => 'يذهب للمبيعات الهاتفية مثل أي طلب صيدلية.';
+
+  @override
+  String get orderEstimate => 'الإجمالي التقديري قبل الخصم النقدي';
+
+  @override
+  String get orderEstimateNote => 'تحدد الشركة السعر النهائي.';
+
+  @override
+  String get orderSend => 'إرسال الطلب';
+
+  @override
+  String get orderSent =>
+      'أُرسل الطلب للمبيعات الهاتفية. تتم المزامنة عند توفر الشبكة.';
+
+  @override
+  String orderNumber(String number) {
+    return 'طلب #$number';
+  }
+
+  @override
+  String get orderNotSent => 'في انتظار الإرسال';
+
+  @override
+  String orderPacks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عبوة',
+      few: '$count عبوات',
+      two: 'عبوتان',
+      one: 'عبوة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderStatusPreorder => 'طلب مسبق';
+
+  @override
+  String get orderStatusRequested => 'تم الطلب';
+
+  @override
+  String get orderStatusAwaiting => 'بانتظار قرار الخصم';
+
+  @override
+  String get orderStatusAccepted => 'مقبول';
+
+  @override
+  String get orderStatusPreparing => 'قيد التجهيز';
+
+  @override
+  String get orderStatusOnTheWay => 'في الطريق';
+
+  @override
+  String get orderStatusDelivered => 'تم التسليم';
+
+  @override
+  String get orderStatusCancelled => 'ملغي';
+
+  @override
+  String get orderStatusRejected => 'مرفوض';
+
+  @override
+  String get pharmacyOrders => 'طلبات نيابة عن الصيدلية';
+
+  @override
+  String get pharmacyReturns => 'المرتجعات';
+
+  @override
+  String get pharmacyNoOrders => 'لا توجد طلبات بعد.';
+
+  @override
+  String get pharmacyNoReturns => 'لا توجد مرتجعات بعد.';
+
+  @override
+  String get returnNew => 'مرتجع جديد';
+
+  @override
+  String get returnTitle => 'مرتجع منتهي الصلاحية';
+
+  @override
+  String get returnPickPharmacy => 'لأي صيدلية هذا المرتجع؟';
+
+  @override
+  String get returnProduct => 'المنتج';
+
+  @override
+  String get returnQty => 'الكمية (عبوات)';
+
+  @override
+  String get returnExpiry => 'شهر انتهاء الصلاحية';
+
+  @override
+  String get returnBatch => 'رقم التشغيلة';
+
+  @override
+  String get returnPhoto => 'صورة العبوات (اختياري)';
+
+  @override
+  String get returnPhotoAdded => 'تمت إضافة الصورة';
+
+  @override
+  String get returnSend => 'إرسال للاعتماد';
+
+  @override
+  String get returnSent =>
+      'أُرسل المرتجع للاعتماد. تتم المزامنة عند توفر الشبكة.';
+
+  @override
+  String get returnNeedProduct => 'اختر المنتج';
+
+  @override
+  String get returnNeedQty => 'أدخل من 1 إلى 9999 عبوة';
+
+  @override
+  String get returnNeedExpiry => 'اختر شهر انتهاء الصلاحية';
+
+  @override
+  String get returnNeedBatch => 'أدخل رقم التشغيلة';
+
+  @override
+  String returnLine(String product, int qty) {
+    return '$product × $qty';
+  }
+
+  @override
+  String returnDetails(String month, String batch) {
+    return 'الصلاحية $month · التشغيلة $batch';
+  }
+
+  @override
+  String get returnStatusPending => 'بانتظار الاعتماد';
+
+  @override
+  String get returnStatusApproved => 'معتمد';
+
+  @override
+  String get returnStatusRejected => 'مرفوض';
+
+  @override
+  String get returnReplacement => 'البديل في التوصيل القادم';
+
+  @override
+  String get returnsEmpty =>
+      'لا توجد مرتجعات بعد. أنشئ مرتجعًا من هنا أو من صفحة الصيدلية.';
 }

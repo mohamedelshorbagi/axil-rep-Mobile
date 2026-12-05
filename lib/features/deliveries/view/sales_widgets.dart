@@ -5,13 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/config/branding_cubit.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../bloc/delivery_cubit.dart';
+import '../bloc/order_cubit.dart';
 import '../bloc/pharmacy_visit_cubit.dart';
+import '../bloc/return_cubit.dart';
 import '../bloc/sales_day_cubit.dart';
 import '../data/delivery_models.dart';
+import '../data/order_models.dart';
 import '../sales_services.dart';
 import 'delivery_screen.dart';
+import 'order_screen.dart';
 import 'pharmacy_screen.dart';
 import 'pharmacy_visit_screen.dart';
+import 'return_screen.dart';
 
 /// `EGP 1,234.50` in the rep's language; the amount comes from the BE.
 String egp(BuildContext context, num amount) {
@@ -133,4 +138,193 @@ Future<void> openPharmacyVisit(
       ),
     ),
   );
+}
+
+/// Opens the order on behalf of [pharmacy] (SR-04).
+Future<void> openOrder(
+  BuildContext context,
+  SalesServices services,
+  Pharmacy pharmacy,
+) {
+  final products = context.read<SalesDayCubit>().state.products;
+  final locale = Localizations.localeOf(context);
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => BlocProvider(
+        create: (_) => OrderCubit(
+          repo: services.repository,
+          pharmacyId: pharmacy.id,
+          products: {
+            for (final p in products.values)
+              if (p.price != null) p.id: p,
+          },
+        ),
+        child: OrderScreen(pharmacyName: pharmacy.name.of(locale)),
+      ),
+    ),
+  );
+}
+
+/// Opens a new expired-stock return for [pharmacy] (SR-05).
+Future<void> openReturn(
+  BuildContext context,
+  SalesServices services,
+  Pharmacy pharmacy,
+) {
+  final products = context.read<SalesDayCubit>().state.products;
+  final locale = Localizations.localeOf(context);
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => BlocProvider(
+        create: (_) => ReturnCubit(
+          repo: services.repository,
+          camera: services.camera,
+          pharmacyId: pharmacy.id,
+        ),
+        child: ReturnScreen(
+          pharmacyName: pharmacy.name.of(locale),
+          products: products,
+        ),
+      ),
+    ),
+  );
+}
+
+String orderStatusLabel(AppLocalizations l10n, OrderStatus s) => switch (s) {
+  OrderStatus.preorder => l10n.orderStatusPreorder,
+  OrderStatus.requested => l10n.orderStatusRequested,
+  OrderStatus.awaiting => l10n.orderStatusAwaiting,
+  OrderStatus.accepted => l10n.orderStatusAccepted,
+  OrderStatus.preparing => l10n.orderStatusPreparing,
+  OrderStatus.onTheWay => l10n.orderStatusOnTheWay,
+  OrderStatus.delivered => l10n.orderStatusDelivered,
+  OrderStatus.cancelled => l10n.orderStatusCancelled,
+  OrderStatus.rejected => l10n.orderStatusRejected,
+};
+
+String returnStatusLabel(AppLocalizations l10n, ReturnStatus s) => switch (s) {
+  ReturnStatus.pending => l10n.returnStatusPending,
+  ReturnStatus.approved => l10n.returnStatusApproved,
+  ReturnStatus.rejected => l10n.returnStatusRejected,
+};
+
+/// A small coloured status label.
+class StatusPill extends StatelessWidget {
+  const StatusPill({super.key, required this.text, this.tone = 0});
+
+  final String text;
+
+  /// 0 neutral, 1 good, -1 bad.
+  final int tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final (bg, fg) = switch (tone) {
+      > 0 => (scheme.secondaryContainer, scheme.onSecondaryContainer),
+      < 0 => (scheme.errorContainer, scheme.onErrorContainer),
+      _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
+    };
+    return Chip(
+      label: Text(text),
+      labelStyle: TextStyle(color: fg),
+      backgroundColor: bg,
+      side: BorderSide.none,
+      visualDensity: VisualDensity.compact,
+    );
+  }
+}
+
+/// One order on behalf: number (or waiting to send), packs, status.
+class OrderTile extends StatelessWidget {
+  const OrderTile({super.key, required this.order});
+
+  final FieldOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final packs = order.lines.fold(0, (a, l) => a + l.qty);
+    final number = order.number;
+    return ListTile(
+      key: Key('order.item.${order.id}'),
+      leading: const Icon(Icons.shopping_bag_outlined),
+      title: Text(
+        number != null ? l10n.orderNumber(number) : l10n.orderNotSent,
+      ),
+      subtitle: Text(
+        [
+          l10n.orderPacks(packs),
+          order.pay == PayMethod.cash ? l10n.payCash : l10n.payCredit,
+          if (order.total != null) egp(context, order.total!),
+        ].join(' · '),
+      ),
+      trailing: order.pending
+          ? Icon(
+              Icons.cloud_upload_outlined,
+              key: Key('order.item.${order.id}.pending'),
+            )
+          : StatusPill(
+              key: Key('order.item.${order.id}.status'),
+              text: orderStatusLabel(l10n, order.status),
+              tone: switch (order.status) {
+                OrderStatus.cancelled || OrderStatus.rejected => -1,
+                OrderStatus.delivered => 1,
+                _ => 0,
+              },
+            ),
+    );
+  }
+}
+
+/// One return: product × packs, pharmacy or details, status and reason.
+class ReturnTile extends StatelessWidget {
+  const ReturnTile({
+    super.key,
+    required this.item,
+    required this.productName,
+    this.pharmacyName,
+  });
+
+  final ReturnRequest item;
+  final String productName;
+
+  /// Shown in the Returns tab, where returns of all pharmacies are mixed.
+  final String? pharmacyName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
+    final reason = item.reason.of(locale);
+    final title = l10n.returnLine(productName, item.qty);
+    return ListTile(
+      key: Key('return.item.${item.id}'),
+      leading: const Icon(Icons.assignment_return_outlined),
+      title: Text(item.number == null ? title : '${item.number} · $title'),
+      subtitle: Text(
+        [
+          ?pharmacyName,
+          l10n.returnDetails(monthLabel(context, item.expiry), item.batch),
+          if (item.status == ReturnStatus.approved) l10n.returnReplacement,
+          if (item.status == ReturnStatus.rejected && reason.isNotEmpty) reason,
+        ].join('\n'),
+      ),
+      isThreeLine: pharmacyName != null || item.status != ReturnStatus.pending,
+      trailing: item.pending
+          ? Icon(
+              Icons.cloud_upload_outlined,
+              key: Key('return.item.${item.id}.pending'),
+            )
+          : StatusPill(
+              key: Key('return.item.${item.id}.status'),
+              text: returnStatusLabel(l10n, item.status),
+              tone: switch (item.status) {
+                ReturnStatus.approved => 1,
+                ReturnStatus.rejected => -1,
+                ReturnStatus.pending => 0,
+              },
+            ),
+    );
+  }
 }

@@ -6,6 +6,7 @@ import '../../../core/sync/sync_cubit.dart';
 import '../../plan/data/plan_models.dart' show dateOnly, isoDate;
 import '../../visits/data/visit_models.dart' show Product;
 import '../data/delivery_models.dart';
+import '../data/order_models.dart';
 import '../data/sales_repository.dart';
 
 /// Why a pharmacy is suggested for a visit today.
@@ -33,6 +34,8 @@ class SalesDayState {
     this.products = const {},
     this.serverDeliveries = const [],
     this.serverVisits = const [],
+    this.serverOrders = const [],
+    this.serverReturns = const [],
     this.sync = const SyncStatus(),
     this.loaded = false,
   });
@@ -48,6 +51,8 @@ class SalesDayState {
   final Map<String, Product> products;
   final List<Delivery> serverDeliveries;
   final List<PharmacyVisit> serverVisits;
+  final List<FieldOrder> serverOrders;
+  final List<ReturnRequest> serverReturns;
   final SyncStatus sync;
   final bool loaded;
 
@@ -74,6 +79,13 @@ class SalesDayState {
     final mine = visits.where((v) => v.pharmacyId == pharmacyId);
     return mine.where((v) => !v.done).firstOrNull ?? mine.firstOrNull;
   }
+
+  /// Orders placed on behalf of pharmacies, queued ones included, newest
+  /// first.
+  List<FieldOrder> get orders => withPendingOrders(serverOrders, sync);
+
+  /// Expired-stock returns, queued ones included, newest first.
+  List<ReturnRequest> get returns => withPendingReturns(serverReturns, sync);
 
   int get deliveredCount =>
       deliveries.where((d) => d.status == DeliveryStatus.delivered).length;
@@ -103,6 +115,8 @@ class SalesDayState {
     Map<String, Product>? products,
     List<Delivery>? serverDeliveries,
     List<PharmacyVisit>? serverVisits,
+    List<FieldOrder>? serverOrders,
+    List<ReturnRequest>? serverReturns,
     SyncStatus? sync,
   }) => SalesDayState(
     day: day,
@@ -110,6 +124,8 @@ class SalesDayState {
     products: products ?? this.products,
     serverDeliveries: serverDeliveries ?? this.serverDeliveries,
     serverVisits: serverVisits ?? this.serverVisits,
+    serverOrders: serverOrders ?? this.serverOrders,
+    serverReturns: serverReturns ?? this.serverReturns,
     sync: sync ?? this.sync,
     loaded: true,
   );
@@ -141,6 +157,10 @@ class SalesDayCubit extends Cubit<SalesDayState> {
       _repo
           .watchVisits(day)
           .listen((v) => emit(state.copyWith(serverVisits: v))),
+      _repo.watchOrders().listen((o) => emit(state.copyWith(serverOrders: o))),
+      _repo.watchReturns().listen(
+        (r) => emit(state.copyWith(serverReturns: r)),
+      ),
       sync.stream.listen((s) => emit(state.copyWith(sync: s))),
     ];
   }

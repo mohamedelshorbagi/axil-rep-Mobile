@@ -78,25 +78,35 @@ const Map<String, Map<String, Object?>> _demoPlaces = {
   },
 };
 
-/// Invented products the rep presents.
+/// Invented products the reps present and order (list price in EGP per
+/// pack, product discount in percent; AXILR-133).
 const Map<String, Map<String, Object?>> _demoProducts = {
   'cardiora': {
     'name': {'en': 'Cardiora', 'ar': 'Cardiora'},
+    'price': 240,
+    'discountPct': 5,
   },
   'lipovan': {
     'name': {'en': 'Lipovan', 'ar': 'Lipovan'},
+    'price': 185,
   },
   'glucanet': {
     'name': {'en': 'Glucanet', 'ar': 'Glucanet'},
+    'price': 160,
+    'discountPct': 10,
   },
   'glucxr': {
     'name': {'en': 'Glucanet XR', 'ar': 'Glucanet XR'},
+    'price': 210,
   },
   'gastrimed': {
     'name': {'en': 'Gastrimed', 'ar': 'Gastrimed'},
+    'price': 95,
   },
   'airvent': {
     'name': {'en': 'Airvent', 'ar': 'Airvent'},
+    'price': 130,
+    'discountPct': 5,
   },
 };
 

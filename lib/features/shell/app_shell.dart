@@ -10,6 +10,7 @@ import '../plan/view/plan_screen.dart';
 import '../deliveries/sales_services.dart';
 import '../deliveries/view/deliveries_tab.dart';
 import '../deliveries/view/pharmacies_tab.dart';
+import '../deliveries/view/returns_tab.dart';
 import '../deliveries/view/sales_today_tab.dart';
 import '../visits/view/today_tab.dart';
 import '../visits/visit_services.dart';
@@ -90,6 +91,9 @@ class _AppShellState extends State<AppShell> {
           services: widget.sales!,
         ),
         ShellTab.deliveries when widget.sales != null => DeliveriesTab(
+          services: widget.sales!,
+        ),
+        ShellTab.returns when widget.sales != null => ReturnsTab(
           services: widget.sales!,
         ),
         ShellTab.plan when widget.planRepository != null => PlanTab(

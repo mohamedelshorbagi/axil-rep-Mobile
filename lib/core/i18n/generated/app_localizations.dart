@@ -1651,6 +1651,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pharmacy visit saved. It syncs when you have signal.'**
   String get pharmacyVisitSaved;
+
+  /// No description provided for @orderOnBehalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Order on behalf'**
+  String get orderOnBehalf;
+
+  /// No description provided for @orderNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products can be ordered yet.'**
+  String get orderNoProducts;
+
+  /// No description provided for @orderDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% off'**
+  String orderDiscount(String pct);
+
+  /// No description provided for @orderLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get orderLess;
+
+  /// No description provided for @orderMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get orderMore;
+
+  /// No description provided for @orderSetQty.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get orderSetQty;
+
+  /// No description provided for @orderToTeleSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to tele sales like any pharmacy order.'**
+  String get orderToTeleSales;
+
+  /// No description provided for @orderEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated total before cash discount'**
+  String get orderEstimate;
+
+  /// No description provided for @orderEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The company sets the final price.'**
+  String get orderEstimateNote;
+
+  /// No description provided for @orderSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send order'**
+  String get orderSend;
+
+  /// No description provided for @orderSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Order sent to tele sales. It syncs when you have signal.'**
+  String get orderSent;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{number}'**
+  String orderNumber(String number);
+
+  /// No description provided for @orderNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get orderNotSent;
+
+  /// No description provided for @orderPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 pack} other{{count} packs}}'**
+  String orderPacks(int count);
+
+  /// No description provided for @orderStatusPreorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-order'**
+  String get orderStatusPreorder;
+
+  /// No description provided for @orderStatusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get orderStatusRequested;
+
+  /// No description provided for @orderStatusAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting discount decision'**
+  String get orderStatusAwaiting;
+
+  /// No description provided for @orderStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get orderStatusAccepted;
+
+  /// No description provided for @orderStatusPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get orderStatusPreparing;
+
+  /// No description provided for @orderStatusOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get orderStatusOnTheWay;
+
+  /// No description provided for @orderStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get orderStatusDelivered;
+
+  /// No description provided for @orderStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orderStatusCancelled;
+
+  /// No description provided for @orderStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get orderStatusRejected;
+
+  /// No description provided for @pharmacyOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders on behalf'**
+  String get pharmacyOrders;
+
+  /// No description provided for @pharmacyReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get pharmacyReturns;
+
+  /// No description provided for @pharmacyNoOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet.'**
+  String get pharmacyNoOrders;
+
+  /// No description provided for @pharmacyNoReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns yet.'**
+  String get pharmacyNoReturns;
+
+  /// No description provided for @returnNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New return'**
+  String get returnNew;
+
+  /// No description provided for @returnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired-stock return'**
+  String get returnTitle;
+
+  /// No description provided for @returnPickPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Which pharmacy is the return for?'**
+  String get returnPickPharmacy;
+
+  /// No description provided for @returnProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get returnProduct;
+
+  /// No description provided for @returnQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity (packs)'**
+  String get returnQty;
+
+  /// No description provided for @returnExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry month'**
+  String get returnExpiry;
+
+  /// No description provided for @returnBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch number'**
+  String get returnBatch;
+
+  /// No description provided for @returnPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of the packs (optional)'**
+  String get returnPhoto;
+
+  /// No description provided for @returnPhotoAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo added'**
+  String get returnPhotoAdded;
+
+  /// No description provided for @returnSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for approval'**
+  String get returnSend;
+
+  /// No description provided for @returnSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Return sent for approval. It syncs when you have signal.'**
+  String get returnSent;
+
+  /// No description provided for @returnNeedProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the product'**
+  String get returnNeedProduct;
+
+  /// No description provided for @returnNeedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 9999 packs'**
+  String get returnNeedQty;
+
+  /// No description provided for @returnNeedExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the expiry month'**
+  String get returnNeedExpiry;
+
+  /// No description provided for @returnNeedBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the batch number'**
+  String get returnNeedBatch;
+
+  /// No description provided for @returnLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{product} × {qty}'**
+  String returnLine(String product, int qty);
+
+  /// No description provided for @returnDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry {month} · batch {batch}'**
+  String returnDetails(String month, String batch);
+
+  /// No description provided for @returnStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get returnStatusPending;
+
+  /// No description provided for @returnStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get returnStatusApproved;
+
+  /// No description provided for @returnStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get returnStatusRejected;
+
+  /// No description provided for @returnReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement on the next delivery'**
+  String get returnReplacement;
+
+  /// No description provided for @returnsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns yet. Raise one from here or from a pharmacy.'**
+  String get returnsEmpty;
 }
 
 class _AppLocalizationsDelegate

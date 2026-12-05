@@ -171,3 +171,15 @@ The sales rep's day works offline the same way as the medical rep's: reference d
   - `pharmacy_visit.checkin`: `{ "id", "pharmacyId", "day", "checkIn": { "at", "lat", "lng", "accuracyM", "distanceM", "mocked", "farReason" } }`.
   - `pharmacy_visit.report`: `{ "id", "pharmacyId", "day", "finishedAt", "checks": { "displayed", "stockChecked", "offerExplained" }, "note" }`.
 - **Mock backend:** the first pull brings four invented pharmacies around the demo spot (El-Shifa inside the 50 m zone, Al-Nour about 150 m away) and three deliveries for today (on the way, preparing, delivered). Sales operations update those records; the photo is dropped and only `hasPhoto: true` is kept.
+
+## Order on behalf and return contract (PROPOSED by AXILR-133, to be confirmed by [BE] AXILR-132)
+The sales rep can order for a pharmacy and raise an expired-stock return for it, offline, through the sync queue. The BE records that the rep acted on behalf of the pharmacy (the rep comes from the token) in its audit log.
+
+- **`product`** (from the visit contract) gains `"price"` (list price per pack in EGP) and `"discountPct"` (the product discount, 0 to 100). A product without a price is not offered for ordering. The app shows only an estimate (list price less the product discount, labelled "before cash discount"); it never sends a price or a total.
+- **Queued operations** (keyed by a client ID the app generates; replaying one is harmless):
+  - `order.create`: `{ "id", "pharmacyId", "onBehalf": true, "createdAt" (UTC ISO 8601), "lines": [ { "productId", "qty" } ], "pay": "cash" | "credit" }`. The BE prices it (product discount, 2% cash discount, special discount, points), reserves stock and sends it to tele sales like any pharmacy order (state `requested`, or `preorder` when out of stock).
+  - `return.create`: `{ "id", "pharmacyId", "onBehalf": true, "createdAt", "productId", "qty" (1..9999), "expiry": "YYYY-MM", "batch", "photo" (optional, base64 JPEG), "mime" }`. It goes to the manager for approval. If the BE prefers a separate upload endpoint for photos, this operation changes; the rest stays.
+- **Pulled records:**
+  - `order`, id = the client ID: the payload above plus `"number"` (order number), `"status"` (an order state name) and `"total"` (EGP, the BE's figure).
+  - `return`, id = the client ID: the payload above without the photo, plus `"number"` (e.g. `R-204`), `"status": "pending" | "approved" | "rejected"`, `"reason": { "en", "ar" }` when rejected and `"hasPhoto"`. An approved return is replaced on the next delivery.
+- **Mock backend:** products have invented prices and discounts; `order.create` is priced (product discount, then 2% for cash), numbered from 10490 and set to `requested`; `return.create` is numbered and set to `pending` (the photo is dropped). The first pull brings two earlier returns, one approved and one rejected with a reason.
