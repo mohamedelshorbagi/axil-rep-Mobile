@@ -2,6 +2,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/theme/field_palette.dart';
 import '../data/plan_models.dart';
 
 /// "6–10 Dec" in the current language.
@@ -143,15 +144,11 @@ class VisitMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final p = context.palette;
     return CircleAvatar(
       radius: 16,
-      backgroundColor: offHours
-          ? scheme.errorContainer
-          : scheme.secondaryContainer,
-      foregroundColor: offHours
-          ? scheme.onErrorContainer
-          : scheme.onSecondaryContainer,
+      backgroundColor: offHours ? p.redBg : p.soft,
+      foregroundColor: offHours ? p.red : p.txt,
       child: Text('$n'),
     );
   }

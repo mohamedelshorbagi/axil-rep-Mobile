@@ -6,6 +6,10 @@ import '../../core/auth/session.dart';
 import '../../core/config/branding_cubit.dart';
 import '../../core/i18n/generated/app_localizations.dart';
 import '../../core/sync/sync_cubit.dart';
+import '../../core/theme/field_palette.dart';
+import '../../shared/widgets/field_card.dart';
+import '../../shared/widgets/initials_avatar.dart';
+import '../../shared/widgets/menu_row.dart';
 import '../auth/bloc/auth_cubit.dart';
 import '../sync/view/sync_centre_screen.dart';
 import 'shell_tab.dart';
@@ -61,39 +65,71 @@ class MoreTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final p = context.palette;
     final roles = session.profile.fieldRoles;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        ListTile(
-          leading: const Icon(Icons.person_outline),
-          title: Text(session.profile.name),
-          subtitle: Text(roleLabel(l10n, session.activeRole)),
-        ),
-        BlocBuilder<SyncCubit, SyncStatus>(
-          builder: (context, status) => ListTile(
-            key: const Key('more.syncCentre'),
-            leading: const Icon(Icons.sync),
-            title: Text(l10n.syncCentre),
-            subtitle: Text(
-              status.needsReviewCount > 0
-                  ? l10n.syncNeedsReview(status.needsReviewCount)
-                  : status.pendingCount > 0
-                  ? l10n.syncPendingCount(status.pendingCount)
-                  : l10n.syncAllDone,
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SyncCentreScreen(demoTools: demoTools),
+        FieldCard(
+          child: Row(
+            children: [
+              InitialsAvatar(session.profile.name, size: 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      session.profile.name,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: p.ink,
+                      ),
+                    ),
+                    Text(
+                      roleLabel(l10n, session.activeRole),
+                      style: TextStyle(fontSize: 12, color: p.ink6),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        BlocBuilder<SyncCubit, SyncStatus>(
+          builder: (context, status) => MenuList(
+            children: [
+              MenuRow(
+                key: const Key('more.syncCentre'),
+                icon: Icons.sync,
+                title: l10n.syncCentre,
+                subtitle: status.needsReviewCount > 0
+                    ? l10n.syncNeedsReview(status.needsReviewCount)
+                    : status.pendingCount > 0
+                    ? l10n.syncPendingCount(status.pendingCount)
+                    : l10n.syncAllDone,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SyncCentreScreen(demoTools: demoTools),
+                  ),
+                ),
+              ),
+              MenuRow(
+                key: const Key('more.signOut'),
+                icon: Icons.logout,
+                mutedIcon: true,
+                title: l10n.signOut,
+                trailing: const SizedBox.shrink(),
+                onTap: () => _confirmSignOut(context),
+              ),
+            ],
           ),
         ),
         if (roles.length > 1) ...[
-          const SizedBox(height: 16),
-          Text(l10n.workingAs, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
+          SectionHeader(l10n.workingAs),
           SegmentedButton<FieldRole>(
             key: const Key('more.roleSwitch'),
             segments: [
@@ -106,13 +142,6 @@ class MoreTab extends StatelessWidget {
           ),
         ],
         const _LanguagePicker(),
-        const SizedBox(height: 24),
-        OutlinedButton.icon(
-          key: const Key('more.signOut'),
-          onPressed: () => _confirmSignOut(context),
-          icon: const Icon(Icons.logout),
-          label: Text(l10n.signOut),
-        ),
       ],
     );
   }
@@ -140,8 +169,8 @@ class _LanguagePicker extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.language, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
+          SectionHeader(l10n.language),
+
           SegmentedButton<String>(
             key: const Key('more.language'),
             showSelectedIcon: false,

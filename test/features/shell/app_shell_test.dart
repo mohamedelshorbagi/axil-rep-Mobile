@@ -1,4 +1,5 @@
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
+import 'package:axil_rep_mobile/shared/widgets/field_tab_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,13 +25,10 @@ void main() {
     return cubit;
   }
 
-  List<String> tabNames(WidgetTester tester) => tester
-      .widgetList<NavigationDestination>(find.byType(NavigationDestination))
-      .map(
-        (d) =>
-            (d.key! as ValueKey<String>).value.replaceFirst('shell.tab.', ''),
-      )
-      .toList();
+  List<String> tabNames(WidgetTester tester) => [
+    for (final t in tester.widget<FieldTabBar>(find.byType(FieldTabBar)).tabs)
+      (t.key as ValueKey<String>).value.replaceFirst('shell.tab.', ''),
+  ];
 
   testWidgets('medical rep gets the medical tabs', (tester) async {
     await signedIn(tester, ['medical_rep']);

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../shared/widgets/check_in_panel.dart';
+import '../../../shared/widgets/info_banner.dart';
 import '../../plan/data/plan_models.dart';
 import '../bloc/visit_cubit.dart';
 import '../data/visit_models.dart';
@@ -354,10 +355,10 @@ class _ReportState extends State<_Report> {
         if (state.micDenied)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              l10n.visitMicDenied,
-              key: const Key('visit.micDenied'),
-              style: TextStyle(color: theme.colorScheme.error),
+            child: InfoBanner(
+              text: l10n.visitMicDenied,
+              textKey: const Key('visit.micDenied'),
+              tone: BannerTone.error,
             ),
           ),
         for (final (i, n) in visit.voiceNotes.indexed)

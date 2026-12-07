@@ -932,6 +932,30 @@ abstract class AppLocalizations {
   /// **'Today\'s stops'**
   String get todayStops;
 
+  /// No description provided for @greetMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String greetMorning(String name);
+
+  /// No description provided for @greetAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String greetAfternoon(String name);
+
+  /// No description provided for @greetEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String greetEvening(String name);
+
+  /// No description provided for @todayStopsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
+  String todayStopsCount(int count);
+
   /// No description provided for @visitStart.
   ///
   /// In en, this message translates to:

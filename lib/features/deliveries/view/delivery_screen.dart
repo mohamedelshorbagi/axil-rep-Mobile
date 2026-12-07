@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../shared/widgets/check_in_panel.dart';
+import '../../../shared/widgets/info_banner.dart';
 import '../../visits/data/visit_models.dart' show Product;
 import '../bloc/delivery_cubit.dart';
 import '../data/delivery_models.dart';
@@ -207,18 +208,18 @@ class _Proof extends StatelessWidget {
         ),
         if (state.photoDenied) ...[
           const SizedBox(height: 8),
-          Text(
-            l10n.deliveryCameraDenied,
-            key: const Key('delivery.cameraDenied'),
-            style: TextStyle(color: theme.colorScheme.error),
+          InfoBanner(
+            text: l10n.deliveryCameraDenied,
+            textKey: const Key('delivery.cameraDenied'),
+            tone: BannerTone.error,
           ),
         ],
         if (state.photoMissing) ...[
           const SizedBox(height: 8),
-          Text(
-            l10n.deliveryPhotoMissing,
-            key: const Key('delivery.photoMissing'),
-            style: TextStyle(color: theme.colorScheme.error),
+          InfoBanner(
+            text: l10n.deliveryPhotoMissing,
+            textKey: const Key('delivery.photoMissing'),
+            tone: BannerTone.error,
           ),
         ],
       ],

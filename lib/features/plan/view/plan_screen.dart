@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/theme/field_palette.dart';
 import '../../../core/networking/api_client.dart';
 import '../../../core/sync/sync_cubit.dart';
 import '../bloc/plan_cubit.dart';
@@ -222,52 +223,47 @@ class _StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final p = context.palette;
     final (IconData icon, String text, Color bg, Color fg) = switch (state) {
       PlanState(status: PlanStatus.draft, sentBefore: true) => (
         Icons.edit_note,
         l10n.planStatusDraftResubmit,
-        scheme.surfaceContainerHighest,
-        scheme.onSurface,
+        p.neutralBg,
+        p.ink7,
       ),
       PlanState(status: PlanStatus.draft) => (
         Icons.edit_note,
         l10n.planStatusDraft,
-        scheme.surfaceContainerHighest,
-        scheme.onSurface,
+        p.neutralBg,
+        p.ink7,
       ),
       PlanState(status: PlanStatus.submitted, waitingToSend: true) => (
         Icons.cloud_upload_outlined,
         l10n.planStatusWaitingToSend,
-        scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
+        p.amberBg,
+        p.amberInk,
       ),
       PlanState(status: PlanStatus.submitted) => (
         Icons.schedule,
         l10n.planStatusSubmitted,
-        scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
+        p.amberBg,
+        p.amberInk,
       ),
       PlanState(status: PlanStatus.approved) => (
         Icons.check_circle_outline,
         l10n.planStatusApproved,
-        scheme.primaryContainer,
-        scheme.onPrimaryContainer,
+        p.greenBg,
+        p.green,
       ),
-      _ => (
-        Icons.undo,
-        l10n.planStatusRejected,
-        scheme.errorContainer,
-        scheme.onErrorContainer,
-      ),
+      _ => (Icons.undo, l10n.planStatusRejected, p.redBg, p.red),
     };
     final reason = state.reason;
     return Container(
       key: Key('plan.status.${state.status.name}'),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,7 +358,6 @@ class _ManagerEditCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
-    final scheme = Theme.of(context).colorScheme;
     String change(PlanChange c) {
       String t(int? m) => m == null ? '' : formatMinutes(m);
       return switch (c.kind) {
@@ -376,24 +371,21 @@ class _ManagerEditCard extends StatelessWidget {
       key: const Key('plan.managerEdit'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: scheme.tertiaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        color: context.palette.blueBg,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.manage_accounts_outlined,
-                color: scheme.onTertiaryContainer,
-              ),
+              Icon(Icons.manage_accounts_outlined, color: context.palette.blue),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   l10n.planManagerEdited,
                   style: TextStyle(
-                    color: scheme.onTertiaryContainer,
+                    color: context.palette.blue,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -406,7 +398,7 @@ class _ManagerEditCard extends StatelessWidget {
               child: Text(
                 note,
                 key: const Key('plan.managerEdit.note'),
-                style: TextStyle(color: scheme.onTertiaryContainer),
+                style: TextStyle(color: context.palette.blue),
               ),
             ),
           for (final (i, c) in edit.changes.indexed)
@@ -417,7 +409,7 @@ class _ManagerEditCard extends StatelessWidget {
                 '${dayLabel(context, c.date)} · '
                 '${accounts[c.accountId]?.name(locale) ?? c.accountId} · '
                 '${change(c)}',
-                style: TextStyle(color: scheme.onTertiaryContainer),
+                style: TextStyle(color: context.palette.blue),
               ),
             ),
           Align(

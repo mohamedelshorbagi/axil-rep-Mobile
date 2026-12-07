@@ -5,6 +5,7 @@ import '../../core/auth/field_role.dart';
 import '../../core/auth/session.dart';
 import '../../core/config/branding_cubit.dart';
 import '../../core/i18n/generated/app_localizations.dart';
+import '../../shared/widgets/field_tab_bar.dart';
 import '../plan/data/plan_repository.dart';
 import '../plan/view/plan_screen.dart';
 import '../deliveries/sales_services.dart';
@@ -79,6 +80,7 @@ class _AppShellState extends State<AppShell> {
             when widget.visits != null &&
                 widget.session.activeRole == FieldRole.medical =>
           TodayTab(
+            userName: widget.session.profile.name,
             repository: widget.visits!.repository,
             location: widget.visits!.location,
             recorder: widget.visits!.recorder,
@@ -86,7 +88,10 @@ class _AppShellState extends State<AppShell> {
         ShellTab.today
             when widget.sales != null &&
                 widget.session.activeRole == FieldRole.sales =>
-          SalesTodayTab(services: widget.sales!),
+          SalesTodayTab(
+            services: widget.sales!,
+            userName: widget.session.profile.name,
+          ),
         ShellTab.pharmacies when widget.sales != null => PharmaciesTab(
           services: widget.sales!,
         ),
@@ -102,15 +107,15 @@ class _AppShellState extends State<AppShell> {
         ),
         _ => _UpcomingTab(tab: tab),
       },
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: FieldTabBar(
         key: const Key('shell.tabs'),
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
+        selected: _index,
+        onSelected: (i) => setState(() => _index = i),
+        tabs: [
           for (final t in tabs)
-            NavigationDestination(
+            FieldTab(
               key: Key('shell.tab.${t.name}'),
-              icon: Icon(t.icon),
+              icon: t.icon,
               label: t.label(l10n),
             ),
         ],

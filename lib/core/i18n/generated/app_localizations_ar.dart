@@ -517,6 +517,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayStops => 'محطات اليوم';
 
   @override
+  String greetMorning(String name) {
+    return 'صباح الخير يا $name';
+  }
+
+  @override
+  String greetAfternoon(String name) {
+    return 'مساء الخير يا $name';
+  }
+
+  @override
+  String greetEvening(String name) {
+    return 'مساء الخير يا $name';
+  }
+
+  @override
+  String todayStopsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محطة',
+      many: '$count محطة',
+      few: '$count محطات',
+      two: 'محطتان',
+      one: 'محطة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get visitStart => 'ابدأ الزيارة';
 
   @override
