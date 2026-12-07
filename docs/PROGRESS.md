@@ -44,6 +44,21 @@ AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE de
     - `flutter build apk --debug --flavor demo`: built.
     - Web preview checked in Arabic: list, profile, the change sheet.
     - Not run: integration tests (no device or emulator).
+- AXILR-171 [Mobile] Medical rep doctor request screen and past visit details from the doctor profile (branch feature/AXILR-171-doctor-request-past-visit). Follow-up to AXILR-168 at the owner's request. Built against the mock backend; the contract additions in INTEGRATION.md are proposals. No new packages, no schema change.
+  - Past visit details (MR-17): tapping one of the last visits on the profile opens it. It shows:
+    - the check-in line (time, distance, minutes in the clinic);
+    - Products presented, each with the doctor's stars and the time per slide as bars;
+    - Samples given (quantity per product, signed by the doctor);
+    - Feedback with the rep's note and what the doctor asked for;
+    - the voice note's length.
+    Every part is optional, so an older record still opens. A visit finished on the phone shows its check-in, products with stars, note, request and voice note length; its samples come with AXILR-169 and its slide times with the deck player (AXILR-112).
+  - Doctor request (MR-10): the profile's Request button, next to Start visit, opens it with three types:
+    - Normal: what the doctor asked for, kept as an open request shown at the next visit (`doctor.request`);
+    - My manager: a joint visit with a day and time, sent to the manager (`doctor.jointVisit`);
+    - Marketing: type, products, estimated cost, date and purpose, for the manager to approve (`marketing.request`).
+    All three are queued, so they work offline. The profile shows a waiting joint visit or marketing request as a banner, and a Normal request as an open request even before it is sent.
+  - New kit widgets: `SlideTimeBars` and `StarRating` (`lib/shared/widgets/slide_time_bars.dart`).
+  - Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 201/201 passed (10 new: 6 widget tests in `doctor_request_flow_test.dart` incl. Arabic/RTL, 3 unit tests, 1 kit test); web preview (mock backend) checked: past visit details and the Marketing form with its errors. Not run: integration tests (no device or emulator).
 
 ## Merged but not Done
 - AXILR-131 G3 Pharmacy visit availability, quantity and photo capture: merged 2026-12-05, PR #26, merge commit 47ed6a5; Plane status Blocked until verified against the real [BE] AXILR-130 (same rule as AXILR-133). Built against the mock backend because its dependency [BE] AXILR-130 is in Backlog, so the availability contract in INTEGRATION.md is a proposal. No new packages, no schema change.
@@ -149,6 +164,11 @@ None.
 - My doctors (AXILR-168):
   - Not in this task: the prototype's Marketing section and the Request button on the profile (marketing requests, MR-19, have no ticket); tapping a linked pharmacy or a past visit (AXILR-170); samples in a visit (AXILR-169). Calling the doctor needs an approved package (url_launcher), so the phone is shown only.
   - Who approves a suggestion is shown as "your manager"; the prototype names the district manager.
+- Doctor request and past visit details (AXILR-171):
+  - The voice note on a past visit shows its length only: playing it needs the audio from the BE and an approved audio player package.
+  - Recording what a marketing activity actually cost (MR-19) and the profile's Marketing list are not in the app; there is no ticket for marketing requests yet.
+  - The Marketing form lists every product; the prototype narrows the list to the doctor's specialty, which needs a product-to-specialty link the BE does not send yet.
+  - The manager is shown as "your manager", as in AXILR-168.
 - Design kit (AXILR-167):
   - The prototype fonts (Plus Jakarta Sans, IBM Plex Sans Arabic) are not bundled: adding them needs an approved font asset or package. The platform font is used.
   - The product default palette (mint) applies only when the company config sets no colour; the owner should confirm it is acceptable as the neutral default.
@@ -167,6 +187,7 @@ None.
 | AXILR-82 | Medical rep: today's visits, check-in, visit report, voice note, offline queue | S7.1 | Blocked (merged, waits for the BE visit service) |
 | AXILR-136 | G5/G7 Visit extras: doctor requests, reminders, joint visit, product rating | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and [DB] AXILR-134) |
 | AXILR-168 | [Mobile] My doctors list and doctor profile (MR-05/06) | S7.1 | In Progress |
+| AXILR-171 | [Mobile] Doctor request (MR-10) and past visit details (MR-17) | S7.1 | In Progress |
 | AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | Backlog |
 | AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | Backlog |
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | Backlog |

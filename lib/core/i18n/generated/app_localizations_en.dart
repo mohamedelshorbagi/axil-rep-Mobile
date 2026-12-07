@@ -1344,4 +1344,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doctorPhoneOptional => 'Phone (optional)';
+
+  @override
+  String pastVisitCheckedIn(String time) {
+    return 'Checked in $time';
+  }
+
+  @override
+  String pastVisitMetres(int n) {
+    return '$n m';
+  }
+
+  @override
+  String pastVisitMinutes(int n) {
+    return '$n min in the clinic';
+  }
+
+  @override
+  String get pastVisitNoProducts => 'No products recorded.';
+
+  @override
+  String get pastVisitTimePerSlide => 'Time per slide';
+
+  @override
+  String get pastVisitSamplesGiven => 'Samples given';
+
+  @override
+  String pastVisitSampleLine(int qty, String name) {
+    return '$qty × $name';
+  }
+
+  @override
+  String get pastVisitSigned => 'Signed by the doctor';
+
+  @override
+  String get pastVisitNoSamples => 'No samples given.';
+
+  @override
+  String get pastVisitFeedback => 'Feedback';
+
+  @override
+  String pastVisitRequest(String request) {
+    return 'Request: $request';
+  }
+
+  @override
+  String get pastVisitVoiceNote => 'Voice note';
+
+  @override
+  String get requestButton => 'Request';
+
+  @override
+  String get requestTitle => 'Doctor request';
+
+  @override
+  String get requestNormal => 'Normal';
+
+  @override
+  String get requestNormalHint => 'Reminder';
+
+  @override
+  String get requestManager => 'My manager';
+
+  @override
+  String get requestManagerHint => 'Joint visit';
+
+  @override
+  String get requestMarketing => 'Marketing';
+
+  @override
+  String get requestMarketingHint => 'Needs approval';
+
+  @override
+  String get requestWhat => 'What did the doctor ask for?';
+
+  @override
+  String get requestWhatHint => 'Patient leaflets in Arabic';
+
+  @override
+  String get requestDay => 'Day';
+
+  @override
+  String get requestTime => 'Time';
+
+  @override
+  String get requestMarketingType => 'Type';
+
+  @override
+  String get requestProducts => 'Products it supports';
+
+  @override
+  String get requestPickProduct => 'Pick at least one product.';
+
+  @override
+  String get requestEstimate => 'Estimated cost (EGP)';
+
+  @override
+  String get requestPurpose => 'What is it for?';
+
+  @override
+  String get requestPurposeHint =>
+      'Awareness day at the clinic, about 60 patients';
+
+  @override
+  String get requestActualLater =>
+      'After the activity you record what was actually spent, with the receipt.';
+
+  @override
+  String get requestSave => 'Save request';
+
+  @override
+  String get requestSendManager => 'Send to my manager';
+
+  @override
+  String get requestSavedNormal => 'Saved. It shows at your next visit.';
+
+  @override
+  String get requestSentJoint =>
+      'Sent to your manager to schedule a joint visit.';
+
+  @override
+  String get requestSentMarketing => 'Sent to your manager for approval.';
+
+  @override
+  String get marketingConf => 'Conference sponsorship';
+
+  @override
+  String get marketingLecture => 'Lecture or CME event';
+
+  @override
+  String get marketingGift => 'Medical gift or equipment';
+
+  @override
+  String get marketingClinic => 'Clinic support';
+
+  @override
+  String get marketingOther => 'Other';
+
+  @override
+  String doctorJointPending(String when) {
+    return 'Joint visit asked for $when. Waiting for your manager.';
+  }
+
+  @override
+  String doctorMarketingPending(String type) {
+    return 'Marketing request: $type. Waiting for your manager.';
+  }
 }

@@ -208,3 +208,15 @@ My doctors (MR-05) and the doctor profile (MR-06) read only pulled records, so t
 - **Pulled `doctor_change` and `doctor_suggestion`** records echo the payload with `"status": "pending" | "approved" | "rejected"`. The app shows the pending ones (and the ones still queued) as waiting for the manager. An approved change arrives as an updated `account` record.
 - **Start visit** from the profile opens the doctor's visit planned for today if there is one; otherwise it opens an unplanned visit (visit contract above).
 - **Mock backend:** adds the facts to the demo doctors, a second linked pharmacy (`ph-nile`) and five past visits, and returns each suggestion as `pending`.
+
+### Doctor request and past visit details (PROPOSED by AXILR-171, same status as above)
+- **Pulled `visit_history`** records gain optional details for the past visit screen (MR-17). A record without them still opens.
+  - `"time": "HH:mm"` (check-in), `"distanceM"` and `"minutes"` (time in the clinic): numbers.
+  - `"presented": [{ "product", "stars": 1-5, "slideSeconds": [n, ...] }]`, in the order presented.
+  - `"samplesGiven": [{ "product", "qty", "signed": bool }]`. When present it replaces `"samples"` as the count.
+  - `"note"`, `"request"` (what the doctor asked for) and `"voiceSeconds"`.
+- **`doctor.request`**: `{ "id" (client ID), "accountId", "type": "other", "note" }`, a request made outside a visit. It becomes an open `doctor_request` record, the same as one sent with a visit report (AXILR-136).
+- **`doctor.jointVisit`**: `{ "id", "accountId", "note", "date": "YYYY-MM-DD", "time": "HH:mm" }`, a joint visit asked of the manager.
+- **`marketing.request`**: `{ "id", "accountId", "type": "conf" | "lecture" | "gift" | "clinic" | "other", "products": [productId], "estimate": EGP (integer), "date": "YYYY-MM-DD", "purpose" }`, a marketing activity for the manager to approve.
+- **Pulled `joint_visit_request` and `marketing_request`** records echo the payload with `"status": "pending" | "approved" | "rejected"` (and later `"done"` for marketing). The profile shows the pending ones, and the ones still queued, as waiting for the manager.
+- **Mock backend:** details on four of the five past visits (hist-5 stays an older record); `doctor.request` becomes an open `doctor_request`; the other two come back `pending`.

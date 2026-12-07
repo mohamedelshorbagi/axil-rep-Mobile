@@ -10,6 +10,7 @@ import 'package:axil_rep_mobile/shared/widgets/hero_card.dart';
 import 'package:axil_rep_mobile/shared/widgets/info_banner.dart';
 import 'package:axil_rep_mobile/shared/widgets/initials_avatar.dart';
 import 'package:axil_rep_mobile/shared/widgets/menu_row.dart';
+import 'package:axil_rep_mobile/shared/widgets/slide_time_bars.dart';
 import 'package:axil_rep_mobile/shared/widgets/stat_tiles.dart';
 import 'package:axil_rep_mobile/shared/widgets/status_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -309,6 +310,47 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('b'))).style!.color,
         FieldPalette.build().ink4,
       );
+    });
+  });
+
+  group('slide time bars', () {
+    testWidgets('one bar per slide, tallest for the longest, m:ss in LTR', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const Column(
+          children: [
+            SlideTimeBars(seconds: [30, 75, 15]),
+            StarRating(stars: 4),
+          ],
+        ),
+        locale: const Locale('ar'),
+      );
+      expect(find.text('1:15'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('0:30')).textDirection,
+        TextDirection.ltr,
+      );
+      double barOf(int i) => tester
+          .getSize(
+            find
+                .descendant(
+                  of: find.byKey(Key('slideBar.$i')),
+                  matching: find.byType(Container),
+                )
+                .first,
+          )
+          .height;
+      expect(barOf(1), 40);
+      expect(barOf(0), closeTo(16, 0.1));
+      // Slide 1 sits on the start side, which is the right in Arabic.
+      expect(
+        tester.getCenter(find.byKey(const Key('slideBar.0'))).dx,
+        greaterThan(tester.getCenter(find.byKey(const Key('slideBar.2'))).dx),
+      );
+      expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
+      expect(find.byIcon(Icons.star_border_rounded), findsOneWidget);
     });
   });
 }

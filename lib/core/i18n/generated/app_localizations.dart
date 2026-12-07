@@ -2329,6 +2329,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone (optional)'**
   String get doctorPhoneOptional;
+
+  /// No description provided for @pastVisitCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in {time}'**
+  String pastVisitCheckedIn(String time);
+
+  /// No description provided for @pastVisitMetres.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} m'**
+  String pastVisitMetres(int n);
+
+  /// No description provided for @pastVisitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min in the clinic'**
+  String pastVisitMinutes(int n);
+
+  /// No description provided for @pastVisitNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products recorded.'**
+  String get pastVisitNoProducts;
+
+  /// No description provided for @pastVisitTimePerSlide.
+  ///
+  /// In en, this message translates to:
+  /// **'Time per slide'**
+  String get pastVisitTimePerSlide;
+
+  /// No description provided for @pastVisitSamplesGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples given'**
+  String get pastVisitSamplesGiven;
+
+  /// No description provided for @pastVisitSampleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} × {name}'**
+  String pastVisitSampleLine(int qty, String name);
+
+  /// No description provided for @pastVisitSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by the doctor'**
+  String get pastVisitSigned;
+
+  /// No description provided for @pastVisitNoSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'No samples given.'**
+  String get pastVisitNoSamples;
+
+  /// No description provided for @pastVisitFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get pastVisitFeedback;
+
+  /// No description provided for @pastVisitRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request: {request}'**
+  String pastVisitRequest(String request);
+
+  /// No description provided for @pastVisitVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get pastVisitVoiceNote;
+
+  /// No description provided for @requestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get requestButton;
+
+  /// No description provided for @requestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor request'**
+  String get requestTitle;
+
+  /// No description provided for @requestNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get requestNormal;
+
+  /// No description provided for @requestNormalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get requestNormalHint;
+
+  /// No description provided for @requestManager.
+  ///
+  /// In en, this message translates to:
+  /// **'My manager'**
+  String get requestManager;
+
+  /// No description provided for @requestManagerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint visit'**
+  String get requestManagerHint;
+
+  /// No description provided for @requestMarketing.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing'**
+  String get requestMarketing;
+
+  /// No description provided for @requestMarketingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs approval'**
+  String get requestMarketingHint;
+
+  /// No description provided for @requestWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What did the doctor ask for?'**
+  String get requestWhat;
+
+  /// No description provided for @requestWhatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient leaflets in Arabic'**
+  String get requestWhatHint;
+
+  /// No description provided for @requestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get requestDay;
+
+  /// No description provided for @requestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get requestTime;
+
+  /// No description provided for @requestMarketingType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get requestMarketingType;
+
+  /// No description provided for @requestProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products it supports'**
+  String get requestProducts;
+
+  /// No description provided for @requestPickProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one product.'**
+  String get requestPickProduct;
+
+  /// No description provided for @requestEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated cost (EGP)'**
+  String get requestEstimate;
+
+  /// No description provided for @requestPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get requestPurpose;
+
+  /// No description provided for @requestPurposeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Awareness day at the clinic, about 60 patients'**
+  String get requestPurposeHint;
+
+  /// No description provided for @requestActualLater.
+  ///
+  /// In en, this message translates to:
+  /// **'After the activity you record what was actually spent, with the receipt.'**
+  String get requestActualLater;
+
+  /// No description provided for @requestSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save request'**
+  String get requestSave;
+
+  /// No description provided for @requestSendManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to my manager'**
+  String get requestSendManager;
+
+  /// No description provided for @requestSavedNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It shows at your next visit.'**
+  String get requestSavedNormal;
+
+  /// No description provided for @requestSentJoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your manager to schedule a joint visit.'**
+  String get requestSentJoint;
+
+  /// No description provided for @requestSentMarketing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your manager for approval.'**
+  String get requestSentMarketing;
+
+  /// No description provided for @marketingConf.
+  ///
+  /// In en, this message translates to:
+  /// **'Conference sponsorship'**
+  String get marketingConf;
+
+  /// No description provided for @marketingLecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture or CME event'**
+  String get marketingLecture;
+
+  /// No description provided for @marketingGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical gift or equipment'**
+  String get marketingGift;
+
+  /// No description provided for @marketingClinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic support'**
+  String get marketingClinic;
+
+  /// No description provided for @marketingOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get marketingOther;
+
+  /// No description provided for @doctorJointPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Joint visit asked for {when}. Waiting for your manager.'**
+  String doctorJointPending(String when);
+
+  /// No description provided for @doctorMarketingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing request: {type}. Waiting for your manager.'**
+  String doctorMarketingPending(String type);
 }
 
 class _AppLocalizationsDelegate

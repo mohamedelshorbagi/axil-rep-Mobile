@@ -18,6 +18,15 @@ String patientLoadLabel(AppLocalizations l10n, PatientLoad p) => switch (p) {
   PatientLoad.d => l10n.doctorPatientsD,
 };
 
+String marketingTypeLabel(AppLocalizations l10n, MarketingType t) =>
+    switch (t) {
+      MarketingType.conf => l10n.marketingConf,
+      MarketingType.lecture => l10n.marketingLecture,
+      MarketingType.gift => l10n.marketingGift,
+      MarketingType.clinic => l10n.marketingClinic,
+      MarketingType.other => l10n.marketingOther,
+    };
+
 String yesNo(AppLocalizations l10n, bool v) =>
     v ? l10n.doctorYes : l10n.doctorNo;
 

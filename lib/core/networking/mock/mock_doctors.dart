@@ -102,6 +102,86 @@ final Map<String, Map<String, Object?>> _demoDoctorFacts = {
   ),
 };
 
+/// What the office knows about a past visit (MR-17). hist-5 has none, like
+/// an older record.
+const Map<String, Map<String, Object?>> _historyDetails = {
+  'hist-1': {
+    'time': '11:04',
+    'distanceM': 38,
+    'minutes': 14,
+    'presented': [
+      {
+        'product': 'cardiora',
+        'stars': 5,
+        'slideSeconds': [42, 35, 28, 51, 19, 33],
+      },
+      {
+        'product': 'lipovan',
+        'stars': 4,
+        'slideSeconds': [24, 30, 17, 22],
+      },
+    ],
+    'samplesGiven': [
+      {'product': 'cardiora', 'qty': 2, 'signed': true},
+    ],
+    'note': "Asked for the 2026 study summary for his patients' files.",
+    'request': 'Cardiora 2026 study summary',
+    'voiceSeconds': 52,
+  },
+  'hist-2': {
+    'time': '10:52',
+    'distanceM': 22,
+    'minutes': 9,
+    'presented': [
+      {
+        'product': 'cardiora',
+        'stars': 3,
+        'slideSeconds': [20, 14, 12, 18, 9, 11],
+      },
+    ],
+    'samplesGiven': [
+      {'product': 'cardiora', 'qty': 3, 'signed': true},
+    ],
+    'note': 'Busy clinic; brief visit. Prefers evening slots.',
+  },
+  'hist-3': {
+    'time': '10:12',
+    'distanceM': 41,
+    'minutes': 17,
+    'presented': [
+      {
+        'product': 'lipovan',
+        'stars': 4,
+        'slideSeconds': [31, 26, 40, 22],
+      },
+    ],
+    'samplesGiven': [
+      {'product': 'lipovan', 'qty': 1, 'signed': true},
+    ],
+    'note': 'Switching two patients to Lipovan.',
+  },
+  'hist-4': {
+    'time': '12:40',
+    'distanceM': 15,
+    'minutes': 11,
+    'presented': [
+      {
+        'product': 'glucxr',
+        'stars': 3,
+        'slideSeconds': [18, 22, 25],
+      },
+      {
+        'product': 'glucanet',
+        'stars': 2,
+        'slideSeconds': [15, 12, 20],
+      },
+    ],
+    'samplesGiven': [
+      {'product': 'glucxr', 'qty': 2, 'signed': true},
+    ],
+  },
+};
+
 extension on MockBackend {
   /// Past visits the office already has, so each profile shows a history.
   void _seedDoctors() {
@@ -132,6 +212,7 @@ extension on MockBackend {
           'products': products,
           'samples': samples,
           'feedback': feedback,
+          ...?_historyDetails[id],
         },
       });
     }
@@ -151,6 +232,25 @@ extension on MockBackend {
     },
     'doctor.suggest' => {
       'entity': 'doctor_suggestion',
+      'id': payload['id'],
+      'deleted': false,
+      'data': {...payload, 'status': 'pending'},
+    },
+    // A request made outside a visit is open until the office handles it.
+    'doctor.request' => {
+      'entity': 'doctor_request',
+      'id': payload['id'],
+      'deleted': false,
+      'data': {...payload, 'status': 'open'},
+    },
+    'doctor.jointVisit' => {
+      'entity': 'joint_visit_request',
+      'id': payload['id'],
+      'deleted': false,
+      'data': {...payload, 'status': 'pending'},
+    },
+    'marketing.request' => {
+      'entity': 'marketing_request',
       'id': payload['id'],
       'deleted': false,
       'data': {...payload, 'status': 'pending'},

@@ -20,6 +20,7 @@ class DoctorsState {
     this.changes = const [],
     this.newDoctors = const [],
     this.requests = const [],
+    this.asks = const [],
     this.products = const [],
     this.schedule = const [],
     this.sync = const SyncStatus(),
@@ -39,6 +40,9 @@ class DoctorsState {
   final List<PendingSuggestion> changes;
   final List<PendingSuggestion> newDoctors;
   final List<RequestStatus> requests;
+
+  /// Pulled joint visit and marketing asks (pending only).
+  final List<DoctorAsk> asks;
   final List<Product> products;
   final List<ScheduledVisit> schedule;
   final SyncStatus sync;
@@ -93,10 +97,25 @@ class DoctorsState {
       if (v.accountId == id) v,
   ];
 
-  List<RequestStatus> openRequestsOf(String id) => [
-    for (final r in requests)
-      if (r.accountId == id && r.status == RequestState.open) r,
+  /// Open requests, including ones made here and not sent yet.
+  List<RequestStatus> openRequestsOf(String id) {
+    final pulled = {for (final r in requests) r.request.id};
+    return [
+      for (final r in requests)
+        if (r.accountId == id && r.status == RequestState.open) r,
+      for (final r in queuedRequests(sync))
+        if (r.accountId == id && !pulled.contains(r.request.id)) r,
+    ];
+  }
+
+  /// Joint visits and marketing activities waiting for the manager.
+  List<DoctorAsk> asksOf(String id) => [
+    for (final a in withQueuedAsks(asks, sync))
+      if (a.accountId == id) a,
   ];
+
+  PastVisit? pastVisit(String doctorId, String visitId) =>
+      historyOf(doctorId).where((v) => v.id == visitId).firstOrNull;
 
   bool changePending(String id) =>
       withQueuedSuggestions(changes, sync).any((s) => s.accountId == id);
@@ -117,6 +136,7 @@ class DoctorsState {
     List<PendingSuggestion>? changes,
     List<PendingSuggestion>? newDoctors,
     List<RequestStatus>? requests,
+    List<DoctorAsk>? asks,
     List<Product>? products,
     List<ScheduledVisit>? schedule,
     SyncStatus? sync,
@@ -131,6 +151,7 @@ class DoctorsState {
     changes: changes ?? this.changes,
     newDoctors: newDoctors ?? this.newDoctors,
     requests: requests ?? this.requests,
+    asks: asks ?? this.asks,
     products: products ?? this.products,
     schedule: schedule ?? this.schedule,
     sync: sync ?? this.sync,
@@ -160,6 +181,8 @@ class DoctorsCubit extends Cubit<DoctorsState> {
         (c) => emit(state.copyWith(newDoctors: c)),
       ),
       _repo.watchRequests().listen((r) => emit(state.copyWith(requests: r))),
+      _repo.watchJointVisits().listen((j) => _setAsks(j, joint: true)),
+      _repo.watchMarketing().listen((m) => _setAsks(m, joint: false)),
       _repo.watchProducts().listen((p) => emit(state.copyWith(products: p))),
       _repo
           .watchSchedule(isoDate(state.day))
@@ -171,6 +194,16 @@ class DoctorsCubit extends Cubit<DoctorsState> {
 
   final DoctorRepository _repo;
   late final List<StreamSubscription<Object?>> _subs;
+
+  void _setAsks(List<DoctorAsk> latest, {required bool joint}) => emit(
+    state.copyWith(
+      asks: [
+        for (final a in state.asks)
+          if (a.joint != joint) a,
+        ...latest,
+      ],
+    ),
+  );
 
   void search(String q) => emit(state.copyWith(query: q));
   void filterClass(String? c) => emit(state.copyWith(visitClass: () => c));
@@ -211,6 +244,37 @@ class DoctorsCubit extends Cubit<DoctorsState> {
     specialty: specialty,
     place: place,
     phone: phone,
+  );
+
+  Future<void> addRequest(String accountId, String note) =>
+      _repo.addRequest(accountId: accountId, note: note);
+
+  Future<void> askJointVisit({
+    required String accountId,
+    required String note,
+    required DateTime date,
+    required String time,
+  }) => _repo.askJointVisit(
+    accountId: accountId,
+    note: note,
+    date: date,
+    time: time,
+  );
+
+  Future<void> askMarketing({
+    required String accountId,
+    required MarketingType type,
+    required List<String> productIds,
+    required int estimateEgp,
+    required DateTime date,
+    required String purpose,
+  }) => _repo.askMarketing(
+    accountId: accountId,
+    type: type,
+    productIds: productIds,
+    estimateEgp: estimateEgp,
+    date: date,
+    purpose: purpose,
   );
 
   @override

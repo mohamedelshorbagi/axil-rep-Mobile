@@ -1357,4 +1357,147 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get doctorPhoneOptional => 'الهاتف (اختياري)';
+
+  @override
+  String pastVisitCheckedIn(String time) {
+    return 'الوصول $time';
+  }
+
+  @override
+  String pastVisitMetres(int n) {
+    return '$n م';
+  }
+
+  @override
+  String pastVisitMinutes(int n) {
+    return '$n دقيقة في العيادة';
+  }
+
+  @override
+  String get pastVisitNoProducts => 'لم تُسجل منتجات.';
+
+  @override
+  String get pastVisitTimePerSlide => 'الوقت لكل شريحة';
+
+  @override
+  String get pastVisitSamplesGiven => 'العينات المسلّمة';
+
+  @override
+  String pastVisitSampleLine(int qty, String name) {
+    return '$qty × $name';
+  }
+
+  @override
+  String get pastVisitSigned => 'موقّعة من الطبيب';
+
+  @override
+  String get pastVisitNoSamples => 'لم تُسلّم عينات.';
+
+  @override
+  String get pastVisitFeedback => 'الرأي';
+
+  @override
+  String pastVisitRequest(String request) {
+    return 'طلب: $request';
+  }
+
+  @override
+  String get pastVisitVoiceNote => 'ملاحظة صوتية';
+
+  @override
+  String get requestButton => 'طلب';
+
+  @override
+  String get requestTitle => 'طلب الطبيب';
+
+  @override
+  String get requestNormal => 'عادي';
+
+  @override
+  String get requestNormalHint => 'تذكير';
+
+  @override
+  String get requestManager => 'المدير';
+
+  @override
+  String get requestManagerHint => 'زيارة مشتركة';
+
+  @override
+  String get requestMarketing => 'تسويقي';
+
+  @override
+  String get requestMarketingHint => 'يحتاج اعتماد';
+
+  @override
+  String get requestWhat => 'ماذا طلب الطبيب؟';
+
+  @override
+  String get requestWhatHint => 'نشرات للمرضى بالعربية';
+
+  @override
+  String get requestDay => 'اليوم';
+
+  @override
+  String get requestTime => 'الوقت';
+
+  @override
+  String get requestMarketingType => 'النوع';
+
+  @override
+  String get requestProducts => 'المنتجات المدعومة';
+
+  @override
+  String get requestPickProduct => 'اختر منتجًا واحدًا على الأقل.';
+
+  @override
+  String get requestEstimate => 'التكلفة التقديرية (ج.م)';
+
+  @override
+  String get requestPurpose => 'ما الغرض؟';
+
+  @override
+  String get requestPurposeHint => 'يوم توعية في العيادة لحوالي 60 مريضًا';
+
+  @override
+  String get requestActualLater => 'بعد النشاط تسجل المبلغ الفعلي مع الإيصال.';
+
+  @override
+  String get requestSave => 'حفظ الطلب';
+
+  @override
+  String get requestSendManager => 'إرسال للمدير';
+
+  @override
+  String get requestSavedNormal => 'تم الحفظ ويظهر في الزيارة القادمة.';
+
+  @override
+  String get requestSentJoint => 'أُرسل إلى مديرك لجدولة زيارة مشتركة.';
+
+  @override
+  String get requestSentMarketing => 'أُرسل إلى مديرك للاعتماد.';
+
+  @override
+  String get marketingConf => 'رعاية مؤتمر';
+
+  @override
+  String get marketingLecture => 'محاضرة أو تعليم طبي';
+
+  @override
+  String get marketingGift => 'هدية أو جهاز طبي';
+
+  @override
+  String get marketingClinic => 'دعم العيادة';
+
+  @override
+  String get marketingOther => 'أخرى';
+
+  @override
+  String doctorJointPending(String when) {
+    return 'طلبت زيارة مشتركة $when. بانتظار مديرك.';
+  }
+
+  @override
+  String doctorMarketingPending(String type) {
+    return 'طلب تسويقي: $type. بانتظار مديرك.';
+  }
 }
