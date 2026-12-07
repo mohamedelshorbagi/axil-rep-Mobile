@@ -14,6 +14,17 @@ abstract final class DoctorOps {
 
   /// The rep asks the manager to add a doctor.
   static const suggest = 'doctor.suggest';
+
+  /// A doctor's request made outside a visit (MR-10, Normal): it becomes
+  /// an open `doctor_request` shown at the next visit.
+  static const request = 'doctor.request';
+
+  /// The rep asks the manager for a joint visit (MR-10, My manager).
+  static const jointVisit = 'doctor.jointVisit';
+
+  /// A marketing activity for a doctor, approved by the manager (MR-10,
+  /// Marketing).
+  static const marketing = 'marketing.request';
 }
 
 /// Doctor title as the BE codes it (`title` in the `account` record).
@@ -137,8 +148,64 @@ List<String> _stringList(Object? value) => [
       if (v is String) v,
 ];
 
+/// A product presented in a past visit: the doctor's interest (1 to 5
+/// stars) and the seconds spent on each slide of its deck.
+@immutable
+class PresentedProduct {
+  const PresentedProduct({
+    required this.productId,
+    this.stars,
+    this.slideSeconds = const [],
+  });
+
+  final String productId;
+  final int? stars;
+  final List<int> slideSeconds;
+
+  static PresentedProduct? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final id = json['product'];
+    if (id is! String) return null;
+    return PresentedProduct(
+      productId: id,
+      stars: switch (json['stars']) {
+        final int n when n >= 1 && n <= 5 => n,
+        _ => null,
+      },
+      slideSeconds: [
+        if (json['slideSeconds'] case final List<Object?> l)
+          for (final v in l)
+            if (v case final int n when n >= 0) n,
+      ],
+    );
+  }
+}
+
+/// Samples handed out in a past visit, signed for by the doctor.
+@immutable
+class GivenSample {
+  const GivenSample({
+    required this.productId,
+    required this.qty,
+    this.signed = false,
+  });
+
+  final String productId;
+  final int qty;
+  final bool signed;
+
+  static GivenSample? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final id = json['product'], qty = json['qty'];
+    if (id is! String || qty is! int || qty < 1) return null;
+    return GivenSample(productId: id, qty: qty, signed: json['signed'] == true);
+  }
+}
+
 /// One visit in a doctor's history: from the office (pulled
 /// `visit_history`) or finished on this phone and maybe not sent yet.
+/// The details (MR-17) are optional: an older record shows the list row
+/// only.
 @immutable
 class PastVisit {
   const PastVisit({
@@ -146,20 +213,50 @@ class PastVisit {
     required this.accountId,
     required this.date,
     this.productIds = const [],
-    this.samples = 0,
+    this._samples = 0,
     this.feedback,
     this.waiting = false,
+    this.time,
+    this.distanceM,
+    this.minutes,
+    this.presented = const [],
+    this.samplesGiven = const [],
+    this.note = '',
+    this.request,
+    this.voiceSeconds,
   });
 
   final String id;
   final String accountId;
   final DateTime date;
   final List<String> productIds;
-  final int samples;
+  final int _samples;
   final DoctorFeedback? feedback;
 
   /// Finished here and still in the sync queue.
   final bool waiting;
+
+  /// Check-in time (`HH:mm`), distance to the clinic in metres and the
+  /// minutes spent in the clinic.
+  final String? time;
+  final int? distanceM;
+  final int? minutes;
+  final List<PresentedProduct> presented;
+  final List<GivenSample> samplesGiven;
+
+  /// The rep's note on the visit.
+  final String note;
+
+  /// What the doctor asked for in this visit.
+  final String? request;
+
+  /// Length of the voice note, when there is one.
+  final int? voiceSeconds;
+
+  /// Units of samples given: the itemised list when there is one.
+  int get samples => samplesGiven.isEmpty
+      ? _samples
+      : samplesGiven.fold(0, (sum, s) => sum + s.qty);
 
   static PastVisit? fromJson(Object? json) {
     if (json is! Map<String, Object?>) return null;
@@ -178,20 +275,72 @@ class PastVisit {
       feedback: DoctorFeedback.values
           .where((f) => f.name == json['feedback'])
           .firstOrNull,
+      time: switch (json['time']) {
+        final String t when parseMinutes(t) != null => t,
+        _ => null,
+      },
+      distanceM: _count(json['distanceM']),
+      minutes: _count(json['minutes']),
+      presented: [
+        if (json['presented'] case final List<Object?> l)
+          for (final p in l) ?PresentedProduct.fromJson(p),
+      ],
+      samplesGiven: [
+        if (json['samplesGiven'] case final List<Object?> l)
+          for (final s in l) ?GivenSample.fromJson(s),
+      ],
+      note: json['note'] is String ? (json['note']! as String).trim() : '',
+      request: switch (json['request']) {
+        final String r when r.trim().isNotEmpty => r.trim(),
+        _ => null,
+      },
+      voiceSeconds: _count(json['voiceSeconds']),
     );
   }
 
-  /// A visit finished on the phone. Samples come with AXILR-169.
-  factory PastVisit.fromRecord(VisitRecord r, {required bool waiting}) =>
-      PastVisit(
-        id: r.id,
-        accountId: r.accountId,
-        date: r.finishedAt!.toLocal(),
-        productIds: r.products.toList()..sort(),
-        feedback: r.feedback,
-        waiting: waiting,
-      );
+  /// A visit finished on the phone. Samples come with AXILR-169 and the
+  /// time per slide with the deck player (AXILR-112).
+  factory PastVisit.fromRecord(VisitRecord r, {required bool waiting}) {
+    final checkIn = r.checkIn, finished = r.finishedAt!;
+    final at = checkIn?.at.toLocal();
+    final voice = r.voiceNotes.fold(0, (sum, v) => sum + v.seconds);
+    final products = r.products.toList()..sort();
+    return PastVisit(
+      id: r.id,
+      accountId: r.accountId,
+      date: finished.toLocal(),
+      productIds: products,
+      feedback: r.feedback,
+      waiting: waiting,
+      time: at == null
+          ? null
+          : '${at.hour.toString().padLeft(2, '0')}:'
+                '${at.minute.toString().padLeft(2, '0')}',
+      distanceM: checkIn?.distanceM?.round(),
+      minutes: checkIn == null
+          ? null
+          : finished.difference(checkIn.at).inMinutes.clamp(0, 24 * 60),
+      presented: [
+        for (final p in products)
+          PresentedProduct(productId: p, stars: r.ratings[p]),
+      ],
+      note: r.notes.trim(),
+      request: switch ([
+        for (final q in r.requests)
+          if (q.note.trim().isNotEmpty) q.note.trim(),
+      ]) {
+        final List<String> notes when notes.isNotEmpty => notes.join(' · '),
+        _ => null,
+      },
+      voiceSeconds: voice > 0 ? voice : null,
+    );
+  }
 }
+
+int? _count(Object? v) => switch (v) {
+  final num n when n >= 0 => n.round(),
+  _ => null,
+};
 
 /// History of all doctors: the office's records plus visits finished on
 /// the phone (the phone's copy wins), newest first.
@@ -268,3 +417,87 @@ List<PendingSuggestion> withQueuedSuggestions(
   }
   return byId.values.toList();
 }
+
+/// Marketing activity types (MR-10, Marketing).
+enum MarketingType { conf, lecture, gift, clinic, other }
+
+/// Something asked of the manager for a doctor that waits for a decision:
+/// a joint visit or a marketing activity. Pulled as `pending`, or still
+/// in the queue.
+@immutable
+class DoctorAsk {
+  const DoctorAsk({
+    required this.id,
+    required this.accountId,
+    required this.joint,
+    this.date,
+    this.time,
+    this.marketingType,
+    this.waitingToSend = false,
+  });
+
+  final String id;
+  final String accountId;
+
+  /// A joint visit; otherwise a marketing activity.
+  final bool joint;
+  final DateTime? date;
+
+  /// Joint visit time, `HH:mm`.
+  final String? time;
+  final MarketingType? marketingType;
+  final bool waitingToSend;
+
+  static DoctorAsk? fromJson(
+    Object? json, {
+    required bool joint,
+    bool waitingToSend = false,
+  }) {
+    if (json is! Map<String, Object?>) return null;
+    if (json['status'] case final String s when s != 'pending') return null;
+    final id = json['id'], account = json['accountId'];
+    if (id is! String || account is! String) return null;
+    return DoctorAsk(
+      id: id,
+      accountId: account,
+      joint: joint,
+      date: DateTime.tryParse('${json['date']}'),
+      time: json['time'] is String ? json['time']! as String : null,
+      marketingType: MarketingType.values
+          .where((t) => t.name == json['type'])
+          .firstOrNull,
+      waitingToSend: waitingToSend,
+    );
+  }
+}
+
+/// Pulled pending asks plus the ones still queued, oldest first.
+List<DoctorAsk> withQueuedAsks(List<DoctorAsk> pulled, SyncStatus status) {
+  final byId = {for (final a in pulled) a.id: a};
+  for (final op in status.operations) {
+    final joint = op.kind == DoctorOps.jointVisit;
+    if (!joint && op.kind != DoctorOps.marketing) continue;
+    final a = DoctorAsk.fromJson(
+      jsonDecode(op.payload),
+      joint: joint,
+      waitingToSend: true,
+    );
+    if (a != null) byId.putIfAbsent(a.id, () => a);
+  }
+  return byId.values.toList();
+}
+
+/// Doctor requests made outside a visit that are still in the queue, shown
+/// as open until the office has them.
+List<RequestStatus> queuedRequests(SyncStatus status) => [
+  for (final op in status.operations)
+    if (op.kind == DoctorOps.request)
+      if (jsonDecode(op.payload) case final Map<String, Object?> json)
+        if (DoctorRequest.fromJson(json) case final request?)
+          if (json['accountId'] case final String account)
+            RequestStatus(
+              request: request,
+              accountId: account,
+              status: RequestState.sending,
+            ),
+];

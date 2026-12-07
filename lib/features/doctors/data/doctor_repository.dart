@@ -47,6 +47,20 @@ class DoctorRepository {
   Stream<List<PendingSuggestion>> watchNewDoctors() =>
       _suggestions('doctor_suggestion');
 
+  /// Joint visits asked of the manager (pulled `joint_visit_request`).
+  Stream<List<DoctorAsk>> watchJointVisits() => _asks('joint_visit_request');
+
+  /// Marketing activities waiting for approval (pulled
+  /// `marketing_request`).
+  Stream<List<DoctorAsk>> watchMarketing() => _asks('marketing_request');
+
+  Stream<List<DoctorAsk>> _asks(String entity) => _records(entity).map(
+    (rows) => [
+      for (final json in rows.values)
+        ?DoctorAsk.fromJson(json, joint: entity == 'joint_visit_request'),
+    ],
+  );
+
   Stream<List<PendingSuggestion>> _suggestions(String entity) =>
       _records(entity).map(
         (rows) => [
@@ -101,6 +115,51 @@ class DoctorRepository {
     'specialty': specialty.trim(),
     'place': place.trim(),
     if (phone.trim().isNotEmpty) 'phone': phone.trim(),
+  });
+
+  /// What the doctor asked for, outside a visit (MR-10, Normal): it is
+  /// shown at the next visit.
+  Future<void> addRequest({required String accountId, required String note}) =>
+      _sync.enqueue(DoctorOps.request, {
+        ...DoctorRequest(
+          id: newClientId(),
+          type: RequestType.other,
+          note: note.trim(),
+        ).toJson(),
+        'accountId': accountId,
+      });
+
+  /// Asks the manager for a joint visit on [date] at [time] (`HH:mm`).
+  Future<void> askJointVisit({
+    required String accountId,
+    required String note,
+    required DateTime date,
+    required String time,
+  }) => _sync.enqueue(DoctorOps.jointVisit, {
+    'id': newClientId(),
+    'accountId': accountId,
+    'note': note.trim(),
+    'date': isoDate(date),
+    'time': time,
+  });
+
+  /// Asks the manager to approve a marketing activity. The actual cost is
+  /// recorded after the activity (MR-19, not in this app yet).
+  Future<void> askMarketing({
+    required String accountId,
+    required MarketingType type,
+    required List<String> productIds,
+    required int estimateEgp,
+    required DateTime date,
+    required String purpose,
+  }) => _sync.enqueue(DoctorOps.marketing, {
+    'id': newClientId(),
+    'accountId': accountId,
+    'type': type.name,
+    'products': productIds,
+    'estimate': estimateEgp,
+    'date': isoDate(date),
+    'purpose': purpose.trim(),
   });
 
   Stream<Map<String, Map<String, Object?>>> _records(String entity) =>

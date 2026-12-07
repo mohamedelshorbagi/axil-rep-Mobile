@@ -16,11 +16,14 @@ import '../../visits/visit_services.dart';
 import '../bloc/doctors_cubit.dart';
 import '../data/doctor_models.dart';
 import 'doctor_labels.dart';
+import 'doctor_request_screen.dart';
 import 'doctor_sheets.dart';
+import 'past_visit_screen.dart';
 
 /// Doctor profile (MR-06): where and when to visit, the profile facts,
-/// linked pharmacies, last visits, open requests, Suggest a change and
-/// Start visit. Reads the pulled records, so it works offline.
+/// linked pharmacies, last visits (each opens its details, MR-17), open
+/// requests and what waits for the manager, Suggest a change, Request
+/// (MR-10) and Start visit. Reads the pulled records, so it works offline.
 class DoctorScreen extends StatelessWidget {
   const DoctorScreen({
     super.key,
@@ -82,6 +85,15 @@ class DoctorScreen extends StatelessWidget {
               ),
             ),
           ],
+          for (final ask in state.asksOf(doctorId)) ...[
+            const SizedBox(height: 10),
+            InfoBanner(
+              key: Key('doctor.ask.${ask.id}'),
+              tone: BannerTone.info,
+              icon: ask.joint ? Icons.groups_outlined : Icons.campaign_outlined,
+              text: _askText(context, ask),
+            ),
+          ],
           const SizedBox(height: 8),
           SectionHeader(l10n.doctorProfile),
           FactGrid(facts: _facts(l10n, locale, doctor)),
@@ -95,20 +107,58 @@ class DoctorScreen extends StatelessWidget {
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: FilledButton.icon(
-          key: const Key('doctor.start'),
-          icon: const Icon(Icons.play_arrow_rounded),
-          label: Text(l10n.visitStart),
-          onPressed: () => openVisitScreen(
-            context,
-            repository: services.repository,
-            location: services.location,
-            recorder: services.recorder,
-            visit: context.read<DoctorsCubit>().visitFor(doctorId),
-            account: a,
-          ),
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('doctor.request'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.assignment_outlined),
+                label: Text(l10n.requestButton),
+                onPressed: () => openDoctorRequest(context, doctorId),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 2,
+              child: FilledButton.icon(
+                key: const Key('doctor.start'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: Text(l10n.visitStart),
+                onPressed: () => openVisitScreen(
+                  context,
+                  repository: services.repository,
+                  location: services.location,
+                  recorder: services.recorder,
+                  visit: context.read<DoctorsCubit>().visitFor(doctorId),
+                  account: a,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  static String _askText(BuildContext context, DoctorAsk ask) {
+    final l10n = AppLocalizations.of(context);
+    final tag = Localizations.localeOf(context).toLanguageTag();
+    final day = ask.date == null ? '' : DateFormat.MMMEd(tag).format(ask.date!);
+    if (ask.joint) {
+      return l10n.doctorJointPending(
+        [day, if (ask.time != null) ltrIsolate(ask.time!)].join(' '),
+      );
+    }
+    return l10n.doctorMarketingPending(
+      ask.marketingType == null
+          ? l10n.requestMarketing
+          : marketingTypeLabel(l10n, ask.marketingType!),
     );
   }
 
@@ -288,6 +338,17 @@ class _LastVisits extends StatelessWidget {
         for (final v in visits)
           MenuRow(
             key: Key('doctor.visit.${v.id}'),
+            onTap: () {
+              final cubit = context.read<DoctorsCubit>();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => BlocProvider.value(
+                    value: cubit,
+                    child: PastVisitScreen(doctorId: doctorId, visitId: v.id),
+                  ),
+                ),
+              );
+            },
             leading: _DateBox(date: v.date),
             title: DateFormat.yMMMEd(tag).format(v.date),
             subtitle: [
@@ -302,7 +363,7 @@ class _LastVisits extends StatelessWidget {
                     tone: ChipTone.amber,
                     icon: Icons.cloud_upload_outlined,
                   )
-                : const SizedBox.shrink(),
+                : null,
           ),
       ],
     );
