@@ -6,7 +6,7 @@
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
 
 ## Repository state
-Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist), a development-only web preview (AXILR-161, merged), and company branding with per-role theme and EN/AR language switch (AXILR-99, merged, Blocked until the real BE config API exists), and the weekly plan builder against the mock backend (AXILR-109, merged, Blocked until the real BE plan endpoints exist), and the medical rep day with Today, GPS check-in, visit report and voice notes against the mock backend (AXILR-82, merged, Blocked until the real BE visit service exists), and the plan extras: three-week view, copy week and the manager change notice (AXILR-138, merged, Blocked until the real BE G6 endpoints exist), and the visit extras: product rating, joint visit, doctor requests, reminders and Follow-ups (AXILR-136, merged, Blocked until the real [BE] AXILR-135 and [DB] AXILR-134 exist), and the sales rep day: Today, deliveries with check-in and proof photo, pharmacies and the pharmacy visit form (AXILR-107, merged, Blocked until the real [BE] AXILR-69 and [DB] AXILR-106 exist), and the sales rep's orders on behalf of pharmacies, expired-stock returns and the Returns tab (AXILR-133, merged, Blocked until the real [BE] AXILR-132 exists). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
+Repository has `dev`, the workflow documentation and the Flutter scaffold (AXILR-160, merged), and sign-in with the role-based shell plus a mock backend mode (AXILR-44, merged), per-company build flavors (AXILR-154, merged), and the offline store with sync queue and sync centre against the mock backend (AXILR-97, merged, Blocked until the real BE sync endpoints exist), a development-only web preview (AXILR-161, merged), and company branding with per-role theme and EN/AR language switch (AXILR-99, merged, Blocked until the real BE config API exists), and the weekly plan builder against the mock backend (AXILR-109, merged, Blocked until the real BE plan endpoints exist), and the medical rep day with Today, GPS check-in, visit report and voice notes against the mock backend (AXILR-82, merged, Blocked until the real BE visit service exists), and the plan extras: three-week view, copy week and the manager change notice (AXILR-138, merged, Blocked until the real BE G6 endpoints exist), and the visit extras: product rating, joint visit, doctor requests, reminders and Follow-ups (AXILR-136, merged, Blocked until the real [BE] AXILR-135 and [DB] AXILR-134 exist), and the sales rep day: Today, deliveries with check-in and proof photo, pharmacies and the pharmacy visit form (AXILR-107, merged, Blocked until the real [BE] AXILR-69 and [DB] AXILR-106 exist), and the sales rep's orders on behalf of pharmacies, expired-stock returns and the Returns tab (AXILR-133, merged, Blocked until the real [BE] AXILR-132 exists), and shelf counts and a shelf photo on the sales rep's pharmacy visit (AXILR-131, merged, Blocked until the real [BE] AXILR-130 exists). No CI yet. GitHub blocks force-push and deletion on `dev` only; PR-only is a team rule.
 
 ## Completed tasks
 | Plane ID | Task | Merged |
@@ -25,7 +25,10 @@ AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an 
 AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app runs in a browser against the mock backend (`flutter run -d web-server --web-port 8090 --web-hostname localhost --dart-define-from-file=flavors/demo/dart_defines.json`). Drift runs in the browser from `web/sqlite3.wasm` (sqlite3 3.9.2) and `web/drift_worker.js` (drift 2.35.4), downloaded from the packages' official GitHub releases and pinned in STACK.md. The debug banner is hidden in mock mode so the "Demo data" ribbon and the sync icon stay visible. Not a shipping target; store apps stay Android and iOS. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build web --dart-define-from-file=flavors/demo/dart_defines.json` built; signed in with a demo account in the browser and the medical tabs showed.
 
 ## In progress
-- AXILR-131 G3 Pharmacy visit availability, quantity and photo capture: in progress on `feature/AXILR-131-visit-availability`. Built against the mock backend because its dependency [BE] AXILR-130 is in Backlog, so the availability contract in INTEGRATION.md is a proposal. No new packages, no schema change.
+None.
+
+## Merged but not Done
+- AXILR-131 G3 Pharmacy visit availability, quantity and photo capture: merged 2026-12-05, PR #26, merge commit 47ed6a5; Plane status Blocked until verified against the real [BE] AXILR-130 (same rule as AXILR-133). Built against the mock backend because its dependency [BE] AXILR-130 is in Backlog, so the availability contract in INTEGRATION.md is a proposal. No new packages, no schema change.
   - The pharmacy visit form now lists the products: the ones the pharmacy stocks come first, each showing its last count and date. For each product the rep sets the packs on the shelf with − / + or types the number. "–" means not counted and 0 means not on the shelf. The rep can also take an optional shelf photo; a refused camera is explained and the visit still saves.
   - The counts and photo go with `pharmacy_visit.report` (`availability`, `photo`, `mime`), so they work offline and are never sent twice. A finished visit's counts update the pharmacy's stock and stale-stock suggestions at once, also offline.
   - The order screen's stepper moved to a shared `QtyStepper` widget used by both screens.
@@ -35,8 +38,6 @@ AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app 
     - `flutter test`: 166/166 passed. New tests cover shelf counts and photo saved offline and synced, the stock updated at once, a refused camera, Arabic/RTL, and parsing and merging of the counts.
     - `flutter build apk --debug --flavor demo`: built.
     - Not run: the integration tests (no device or emulator).
-
-## Merged but not Done
 - AXILR-133 G4 Sales rep order-on-behalf and return screens: merged 2026-12-05, PR #24, merge commit abf32f1; Plane status Blocked until verified against the real [BE] AXILR-132 (same rule as AXILR-107). Built against the mock backend: its dependency [BE] AXILR-132 is Backlog, so the order and return contract in INTEGRATION.md is a proposal. No new packages, no schema change.
   - Order on behalf (SR-04): from a pharmacy's page, the rep sets packs per product (steppers, or tap the number to type it), picks cash on delivery or credit, sees an estimated total before the cash discount, and sends it to tele sales. The app sends no price: the BE prices every order.
   - Expired-stock return (SR-05): from a pharmacy's page or the Returns tab (pick the pharmacy first). It asks for the product, packs (1 to 9999), expiry month, batch number and an optional photo of the packs, and says what is missing. A refused camera is explained.
@@ -68,6 +69,7 @@ None.
 - AXILR-136 (merged) waits for the real [BE] AXILR-135 and [DB] AXILR-134 to be verified.
 - AXILR-107 (merged) waits for the real [BE] AXILR-69 delivery service and [DB] AXILR-106 to be verified.
 - AXILR-133 (merged) waits for the real [BE] AXILR-132 order-on-behalf and return endpoints to be verified.
+- AXILR-131 (merged) waits for the real [BE] AXILR-130 availability endpoint to be verified.
 - Every open Mobile task waits on BE/DB work still in Backlog (checked 2026-12-03): AXILR-99 on the [BE] company config API (AXILR-48, with [DB] AXILR-101); AXILR-97 on the [BE] sync endpoints (AXILR-96, with [DB] AXILR-123); the feature tasks on their BE endpoints and on AXILR-97.
 
 ## Merged PRs
@@ -94,6 +96,8 @@ None.
 | [#22](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/22) | AXILR-107 | feature/AXILR-107-deliveries | 48e27de |
 | [#23](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/23) | AXILR-107 | docs/AXILR-107-progress | ac2fa0e |
 | [#24](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/24) | AXILR-133 | feature/AXILR-133-order-returns | abf32f1 |
+| [#25](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/25) | AXILR-133 | docs/AXILR-133-progress | d8b2b0d |
+| [#26](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/26) | AXILR-131 | feature/AXILR-131-visit-availability | 47ed6a5 |
 
 ## Known issues
 - Stack decisions D1-D7 approved on 2026-12-02; exact versions pinned by AXILR-160 (companion packages listed in STACK.md still need the owner's confirmation). Location package: geolocator 14.1.2, approved 2026-12-04 (AXILR-82).
@@ -130,7 +134,7 @@ None.
 | AXILR-99 | i18n and theming framework: EN/AR, RTL, per-company branding | S1.3 | Blocked (merged, waits for AXILR-48) |
 | AXILR-107 | Sales rep delivery flow: today, deliveries, check-in, proof, pharmacy visit form | S4.3 | Blocked (merged, waits for [BE] AXILR-69 and [DB] AXILR-106) |
 | AXILR-133 | G4 Sales rep order-on-behalf and return screens | S4.3 | Blocked (merged, waits for [BE] AXILR-132) |
-| AXILR-131 | G3 Pharmacy visit availability, quantity and photo capture | S4.3 | In progress (built against the mock, waits for [BE] AXILR-130) |
+| AXILR-131 | G3 Pharmacy visit availability, quantity and photo capture | S4.3 | Blocked (merged, waits for [BE] AXILR-130) |
 | AXILR-109 | Weekly plan builder with route options, offline draft and approval status | S6.2 | Blocked (merged, waits for the BE weekly plan endpoints) |
 | AXILR-138 | G6 Plan options, three-week view, copy week and plan-changed notice | S6.2 | Blocked (merged, waits for the BE G6 endpoints) |
 | AXILR-82 | Medical rep: today's visits, check-in, visit report, voice note, offline queue | S7.1 | Blocked (merged, waits for the BE visit service) |
