@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../shared/widgets/info_banner.dart';
 import '../bloc/plan_cubit.dart';
 import 'plan_widgets.dart';
 
@@ -33,10 +34,10 @@ class PlanReviewScreen extends StatelessWidget {
               PlanStats(plan: plan, accounts: state.accounts),
               if (empty) ...[
                 const SizedBox(height: 12),
-                Text(
-                  l10n.planReviewEmpty,
-                  key: const Key('plan.review.empty'),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                InfoBanner(
+                  text: l10n.planReviewEmpty,
+                  textKey: const Key('plan.review.empty'),
+                  tone: BannerTone.error,
                 ),
               ],
               for (final (d, day) in plan.days.indexed)

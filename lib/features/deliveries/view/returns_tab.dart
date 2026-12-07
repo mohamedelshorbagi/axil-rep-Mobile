@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/sync/sync_cubit.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/menu_row.dart';
 import '../bloc/sales_day_cubit.dart';
 import '../data/delivery_models.dart';
 import '../sales_services.dart';
@@ -31,28 +33,34 @@ class ReturnsTab extends StatelessWidget {
           children: [
             Expanded(
               child: returns.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          l10n.returnsEmpty,
+                  ? ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        EmptyState(
                           key: const Key('returns.empty'),
-                          textAlign: TextAlign.center,
+                          icon: Icons.assignment_return_outlined,
+                          title: l10n.returnsEmpty,
                         ),
-                      ),
+                      ],
                     )
                   : ListView(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.all(16),
                       children: [
-                        for (final r in returns)
-                          ReturnTile(
-                            item: r,
-                            productName:
-                                state.products[r.productId]?.name(locale) ??
-                                r.productId,
-                            pharmacyName: state.pharmacies[r.pharmacyId]?.name
-                                .of(locale),
-                          ),
+                        MenuList(
+                          children: [
+                            for (final r in returns)
+                              ReturnTile(
+                                item: r,
+                                productName:
+                                    state.products[r.productId]?.name(locale) ??
+                                    r.productId,
+                                pharmacyName: state
+                                    .pharmacies[r.pharmacyId]
+                                    ?.name
+                                    .of(locale),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
             ),

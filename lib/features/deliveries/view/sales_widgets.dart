@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/branding_cubit.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../shared/widgets/status_chip.dart';
 import '../bloc/delivery_cubit.dart';
 import '../bloc/order_cubit.dart';
 import '../bloc/pharmacy_visit_cubit.dart';
@@ -48,30 +49,19 @@ class DeliveryStatusChip extends StatelessWidget {
   final DeliveryStatus status;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (bg, fg) = switch (status) {
-      DeliveryStatus.preparing => (
-        scheme.surfaceContainerHighest,
-        scheme.onSurfaceVariant,
-      ),
-      DeliveryStatus.onTheWay => (
-        scheme.tertiaryContainer,
-        scheme.onTertiaryContainer,
-      ),
-      DeliveryStatus.delivered => (
-        scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
-      ),
-    };
-    return Chip(
-      label: Text(deliveryStatusLabel(AppLocalizations.of(context), status)),
-      labelStyle: TextStyle(color: fg),
-      backgroundColor: bg,
-      side: BorderSide.none,
-      visualDensity: VisualDensity.compact,
-    );
-  }
+  Widget build(BuildContext context) => StatusChip(
+    text: deliveryStatusLabel(AppLocalizations.of(context), status),
+    tone: switch (status) {
+      DeliveryStatus.preparing => ChipTone.amber,
+      DeliveryStatus.onTheWay => ChipTone.violet,
+      DeliveryStatus.delivered => ChipTone.green,
+    },
+    icon: switch (status) {
+      DeliveryStatus.preparing => Icons.inventory_2_outlined,
+      DeliveryStatus.onTheWay => Icons.local_shipping_outlined,
+      DeliveryStatus.delivered => Icons.check_circle_outline,
+    },
+  );
 }
 
 /// Opens one delivery: check-in, then the proof photo.
@@ -212,29 +202,17 @@ String returnStatusLabel(AppLocalizations l10n, ReturnStatus s) => switch (s) {
 
 /// A small coloured status label.
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.text, this.tone = 0});
+  const StatusPill({
+    super.key,
+    required this.text,
+    this.tone = ChipTone.neutral,
+  });
 
   final String text;
-
-  /// 0 neutral, 1 good, -1 bad.
-  final int tone;
+  final ChipTone tone;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (bg, fg) = switch (tone) {
-      > 0 => (scheme.secondaryContainer, scheme.onSecondaryContainer),
-      < 0 => (scheme.errorContainer, scheme.onErrorContainer),
-      _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
-    };
-    return Chip(
-      label: Text(text),
-      labelStyle: TextStyle(color: fg),
-      backgroundColor: bg,
-      side: BorderSide.none,
-      visualDensity: VisualDensity.compact,
-    );
-  }
+  Widget build(BuildContext context) => StatusChip(text: text, tone: tone);
 }
 
 /// One order on behalf: number (or waiting to send), packs, status.
@@ -269,11 +247,7 @@ class OrderTile extends StatelessWidget {
           : StatusPill(
               key: Key('order.item.${order.id}.status'),
               text: orderStatusLabel(l10n, order.status),
-              tone: switch (order.status) {
-                OrderStatus.cancelled || OrderStatus.rejected => -1,
-                OrderStatus.delivered => 1,
-                _ => 0,
-              },
+              tone: orderTone(order.status),
             ),
     );
   }
@@ -322,11 +296,21 @@ class ReturnTile extends StatelessWidget {
               key: Key('return.item.${item.id}.status'),
               text: returnStatusLabel(l10n, item.status),
               tone: switch (item.status) {
-                ReturnStatus.approved => 1,
-                ReturnStatus.rejected => -1,
-                ReturnStatus.pending => 0,
+                ReturnStatus.approved => ChipTone.green,
+                ReturnStatus.rejected => ChipTone.red,
+                ReturnStatus.pending => ChipTone.amber,
               },
             ),
     );
   }
 }
+
+/// Order status colours as in the prototype.
+ChipTone orderTone(OrderStatus s) => switch (s) {
+  OrderStatus.preorder || OrderStatus.requested => ChipTone.neutral,
+  OrderStatus.awaiting || OrderStatus.preparing => ChipTone.amber,
+  OrderStatus.accepted => ChipTone.blue,
+  OrderStatus.onTheWay => ChipTone.violet,
+  OrderStatus.delivered => ChipTone.green,
+  OrderStatus.cancelled || OrderStatus.rejected => ChipTone.red,
+};

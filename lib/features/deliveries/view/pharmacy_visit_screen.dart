@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../shared/widgets/check_in_panel.dart';
 import '../../../shared/widgets/qty_stepper.dart';
+import '../../../shared/widgets/info_banner.dart';
 import '../../visits/data/visit_models.dart' show Product;
 import '../bloc/pharmacy_visit_cubit.dart';
 import '../data/delivery_models.dart';
@@ -255,10 +256,10 @@ class _ShelfPhoto extends StatelessWidget {
         ),
         if (state.cameraDenied) ...[
           const SizedBox(height: 8),
-          Text(
-            l10n.deliveryCameraDenied,
-            key: const Key('pharmacyVisit.cameraDenied'),
-            style: TextStyle(color: theme.colorScheme.error),
+          InfoBanner(
+            text: l10n.deliveryCameraDenied,
+            textKey: const Key('pharmacyVisit.cameraDenied'),
+            tone: BannerTone.error,
           ),
         ],
       ],

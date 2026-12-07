@@ -1,6 +1,6 @@
 # Progress — axil-rep-Mobile
 
-- Last updated: 2026-12-05
+- Last updated: 2026-12-08
 - Repository: axil-rep-Mobile (https://github.com/mohamedelshorbagi/axil-rep-Mobile)
 - Source of truth for tasks: Plane project `axil-rep` (identifier `AXILR`)
 - Status terms (identical in all five repos): Backlog, Ready for Development, In Progress, In Review, Changes Requested, Ready to Merge, Done, Blocked. A task is Completed only when its PR is merged into `dev`.
@@ -25,7 +25,7 @@ AXILR-154: Every `flavors/<name>/` folder with a `flavor.properties` becomes an 
 AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app runs in a browser against the mock backend (`flutter run -d web-server --web-port 8090 --web-hostname localhost --dart-define-from-file=flavors/demo/dart_defines.json`). Drift runs in the browser from `web/sqlite3.wasm` (sqlite3 3.9.2) and `web/drift_worker.js` (drift 2.35.4), downloaded from the packages' official GitHub releases and pinned in STACK.md. The debug banner is hidden in mock mode so the "Demo data" ribbon and the sync icon stay visible. Not a shipping target; store apps stay Android and iOS. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build web --dart-define-from-file=flavors/demo/dart_defines.json` built; signed in with a demo account in the browser and the medical tabs showed.
 
 ## In progress
-None.
+- AXILR-167 Field app design kit and prototype look on existing screens (branch feature/AXILR-167-design-kit). Palette as a theme extension (`lib/core/theme/field_palette.dart`, product default = the prototype's mint set when the company sets no colour, otherwise derived from the company colour per role), theme rebuilt on it (cards 24, buttons 16, fields 14), and the shared kit in `lib/shared/widgets`: FieldCard, SectionHeader, HeroCard/HeroSurface/ProgressRing, StatusChip, InfoBanner, MenuRow/MenuList/IconBox, InitialsAvatar, StatTiles, RoundIconButton, EmptyState, FieldTabBar, GreetingHeader. Restyled: floating tab bar, both Today tabs (greeting, progress hero, next visit, stops), More, sign-in hero, Pharmacies, Returns, plan status banners, permission and missing-photo warnings as banners, order/delivery/return status chips in the prototype colours. Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 178/178 passed (12 new kit tests, EN and AR/RTL); `flutter build apk --debug --flavor demo` built app-demo-debug.apk; web preview checked in EN and AR for both roles. Not run: integration tests (no device or emulator).
 
 ## Merged but not Done
 - AXILR-131 G3 Pharmacy visit availability, quantity and photo capture: merged 2026-12-05, PR #26, merge commit 47ed6a5; Plane status Blocked until verified against the real [BE] AXILR-130 (same rule as AXILR-133). Built against the mock backend because its dependency [BE] AXILR-130 is in Backlog, so the availability contract in INTEGRATION.md is a proposal. No new packages, no schema change.
@@ -126,6 +126,10 @@ None.
   - The shelf photo and counts are held only while the visit form is open; leaving before Save drops them, like the checks and note.
   - The shelf photo travels as base64 in the sync queue, like the delivery photo. Only one photo per visit.
   - Every product is listed; the BRD may want only the products the pharmacy carries or a company list.
+- Design kit (AXILR-167):
+  - The prototype fonts (Plus Jakarta Sans, IBM Plex Sans Arabic) are not bundled: adding them needs an approved font asset or package. The platform font is used.
+  - The product default palette (mint) applies only when the company config sets no colour; the owner should confirm it is acceptable as the neutral default.
+  - Dark mode colours exist in the palette but the app still runs light only.
 - Weekly plan (AXILR-109): the manager edits plans on the web (FE); unplanned visits (MR-12) came with AXILR-82; copy week, the three-week view and the manager-change notice came with AXILR-138. The mock backend keeps its data only while the app runs: after a restart, sign out and in again to pull the demo doctors.
 
 ## Pending tasks
@@ -139,6 +143,10 @@ None.
 | AXILR-138 | G6 Plan options, three-week view, copy week and plan-changed notice | S6.2 | Blocked (merged, waits for the BE G6 endpoints) |
 | AXILR-82 | Medical rep: today's visits, check-in, visit report, voice note, offline queue | S7.1 | Blocked (merged, waits for the BE visit service) |
 | AXILR-136 | G5/G7 Visit extras: doctor requests, reminders, joint visit, product rating | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and [DB] AXILR-134) |
+| AXILR-167 | [Mobile] Field app design kit and prototype look on existing screens | — | In Progress |
+| AXILR-168 | [Mobile] My doctors list and doctor profile (MR-05/06) | S7.1 | Backlog |
+| AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | Backlog |
+| AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | Backlog |
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | Backlog |
 | AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | Backlog |
 | AXILR-121 | Push registration, notification inbox and badges | S10.1 | Backlog |

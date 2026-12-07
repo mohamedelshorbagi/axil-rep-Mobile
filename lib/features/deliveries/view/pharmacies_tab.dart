@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/sync/sync_cubit.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/menu_row.dart';
+import '../../../core/theme/field_palette.dart';
 import '../bloc/sales_day_cubit.dart';
 import '../sales_services.dart';
 import 'sales_widgets.dart';
@@ -57,39 +60,44 @@ class _PharmaciesTabState extends State<PharmaciesTab> {
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.pharmaciesSearch,
-                border: const OutlineInputBorder(),
-                filled: true,
               ),
             ),
             const SizedBox(height: 12),
             if (state.pharmacies.isEmpty)
-              Text(l10n.pharmaciesEmpty, key: const Key('pharmacies.empty'))
+              EmptyState(
+                key: const Key('pharmacies.empty'),
+                icon: Icons.storefront_outlined,
+                title: l10n.pharmaciesEmpty,
+              )
             else if (list.isEmpty)
-              Text(l10n.pharmaciesNoMatch, key: const Key('pharmacies.noMatch'))
+              EmptyState(
+                key: const Key('pharmacies.noMatch'),
+                icon: Icons.search_off,
+                title: l10n.pharmaciesNoMatch,
+              )
             else
-              Card(
-                child: Column(
-                  children: [
-                    for (final p in list)
-                      ListTile(
-                        key: Key('pharmacies.item.${p.id}'),
-                        leading: const Icon(Icons.storefront_outlined),
-                        title: Text(p.name.of(locale)),
-                        subtitle: Text(
-                          [
-                            p.area.of(locale),
-                            if (p.stockUpdated case final u?)
-                              l10n.pharmacyStockUpdated(date.format(u)),
-                          ].where((s) => s.isNotEmpty).join(' · '),
-                        ),
-                        trailing: state.visitFor(p.id)?.done ?? false
-                            ? const Icon(Icons.check_circle_outline)
-                            : const Icon(Icons.chevron_right),
-                        onTap: () =>
-                            openPharmacy(context, widget.services, p.id),
-                      ),
-                  ],
-                ),
+              MenuList(
+                children: [
+                  for (final p in list)
+                    MenuRow(
+                      key: Key('pharmacies.item.${p.id}'),
+                      icon: Icons.storefront_outlined,
+                      title: p.name.of(locale),
+                      subtitle: [
+                        p.area.of(locale),
+                        if (p.stockUpdated case final u?)
+                          l10n.pharmacyStockUpdated(date.format(u)),
+                      ].where((s) => s.isNotEmpty).join(' · '),
+                      trailing: state.visitFor(p.id)?.done ?? false
+                          ? Icon(
+                              Icons.check_circle,
+                              size: 20,
+                              color: context.palette.green,
+                            )
+                          : null,
+                      onTap: () => openPharmacy(context, widget.services, p.id),
+                    ),
+                ],
               ),
           ],
         );

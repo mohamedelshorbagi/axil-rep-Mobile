@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/branding_cubit.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/theme/field_palette.dart';
+import '../../../shared/widgets/hero_card.dart';
+import '../../../shared/widgets/info_banner.dart';
 import '../bloc/auth_cubit.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -54,10 +57,17 @@ class _SignInScreenState extends State<SignInScreen> {
                       const _CompanyHeader(),
                       Text(
                         l10n.signInTitle,
-                        style: Theme.of(context).textTheme.headlineMedium,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: context.palette.ink,
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(l10n.signInSubtitle),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.signInSubtitle,
+                        style: TextStyle(color: context.palette.ink6),
+                      ),
                       const SizedBox(height: 24),
                       TextFormField(
                         key: const Key('signIn.identifier'),
@@ -90,12 +100,10 @@ class _SignInScreenState extends State<SignInScreen> {
                       ),
                       if (failure != null) ...[
                         const SizedBox(height: 16),
-                        Text(
-                          _message(l10n, failure),
-                          key: const Key('signIn.error'),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
+                        InfoBanner(
+                          text: _message(l10n, failure),
+                          textKey: const Key('signIn.error'),
+                          tone: BannerTone.error,
                         ),
                       ],
                       const SizedBox(height: 24),
@@ -143,39 +151,55 @@ class _CompanyHeader extends StatelessWidget {
     final name = config.nameFor(Localizations.localeOf(context));
     final logo = config.logoUrl;
     if (name == null && logo == null) return const SizedBox.shrink();
-    final colours = Theme.of(context).colorScheme;
+    final p = context.palette;
+    // The prototype's sign-in hero: company mark on the dark brand surface.
     return Padding(
-      padding: const EdgeInsets.only(bottom: 32),
-      child: Column(
-        children: [
-          if (logo != null)
-            Image.network(
-              logo.toString(),
+      padding: const EdgeInsets.only(bottom: 28),
+      child: HeroSurface(
+        borderRadius: BorderRadius.circular(28),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+        child: Column(
+          children: [
+            Container(
+              width: 72,
               height: 72,
-              // Offline or broken logo: the name alone is enough.
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            )
-          else
-            CircleAvatar(
-              radius: 36,
-              backgroundColor: colours.primary,
-              foregroundColor: colours.onPrimary,
-              child: Text(
-                name!.characters.first,
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(color: colours.onPrimary),
+              alignment: Alignment.center,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: p.pri,
+                borderRadius: BorderRadius.circular(22),
               ),
+              child: logo != null
+                  ? Image.network(
+                      logo.toString(),
+                      fit: BoxFit.contain,
+                      // Offline or broken logo: the name alone is enough.
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    )
+                  : Text(
+                      name!.characters.first,
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                        color: p.on,
+                      ),
+                    ),
             ),
-          if (name != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              name,
-              key: const Key('signIn.companyName'),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            if (name != null) ...[
+              const SizedBox(height: 14),
+              Text(
+                name,
+                key: const Key('signIn.companyName'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

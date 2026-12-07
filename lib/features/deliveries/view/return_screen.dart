@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../shared/widgets/info_banner.dart';
 import '../../visits/data/visit_models.dart' show Product;
 import '../bloc/return_cubit.dart';
 
@@ -158,10 +159,10 @@ class _ReturnScreenState extends State<ReturnScreen> {
               ),
               if (state.cameraDenied) ...[
                 const SizedBox(height: 8),
-                Text(
-                  l10n.deliveryCameraDenied,
-                  key: const Key('return.cameraDenied'),
-                  style: TextStyle(color: theme.colorScheme.error),
+                InfoBanner(
+                  text: l10n.deliveryCameraDenied,
+                  textKey: const Key('return.cameraDenied'),
+                  tone: BannerTone.error,
                 ),
               ],
             ],

@@ -1,6 +1,8 @@
 import 'package:axil_rep_mobile/core/config/branding_cubit.dart';
 import 'package:axil_rep_mobile/core/config/settings_store.dart';
 import 'package:axil_rep_mobile/features/auth/bloc/auth_cubit.dart';
+import 'package:axil_rep_mobile/core/theme/field_palette.dart';
+import 'package:axil_rep_mobile/shared/widgets/field_tab_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,11 +40,11 @@ void main() {
     return cubit;
   }
 
+  // The brand colour drives the palette's primary action colour (AXILR-167).
   Color primaryOf(WidgetTester tester) =>
-      Theme.of(tester.element(find.byType(NavigationBar))).colorScheme.primary;
+      tester.element(find.byType(FieldTabBar)).palette.pri;
 
-  Color seeded(int rgb) =>
-      ColorScheme.fromSeed(seedColor: Color(0xFF000000 | rgb)).primary;
+  Color seeded(int rgb) => Color(0xFF000000 | rgb);
 
   testWidgets('sign-in shows the company name from the config', (tester) async {
     await pumpFieldApp(tester, await signedOut(), branding: await branding());

@@ -514,6 +514,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayStops => 'Today\'s stops';
 
   @override
+  String greetMorning(String name) {
+    return 'Good morning, $name';
+  }
+
+  @override
+  String greetAfternoon(String name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String greetEvening(String name) {
+    return 'Good evening, $name';
+  }
+
+  @override
+  String todayStopsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get visitStart => 'Start visit';
 
   @override
