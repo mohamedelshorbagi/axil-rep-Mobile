@@ -190,3 +190,21 @@ The sales rep's pharmacy visit form also records how many packs of each product 
 - **Pulled `pharmacy_visit`** records carry `availability` as sent, and `"hasPhoto": true` instead of the photo.
 - **Pulled `pharmacy`** records: the BE sets each counted product's stock line to `{ "productId", "qty", "updated": the visit day }` and `"lastVisit"` to the visit day. Until that arrives, the app applies the counts of a finished visit to the pharmacy's stock itself, unless the pulled line is newer.
 - **Mock backend:** does the same; the photo is dropped and `hasPhoto` set.
+
+## My doctors contract (PROPOSED by AXILR-168, to be confirmed by a [BE] doctor service task; none exists yet)
+My doctors (MR-05) and the doctor profile (MR-06) read only pulled records, so they work offline. Suggestions to the manager go through the sync queue.
+
+- **Pulled `account`** records of type `doctor` gain optional profile facts. An older record without them still lists the doctor.
+  - `"title"`: one of `prof`, `aprof`, `lect`, `cons`, `spec`, `res`, `gp`.
+  - `"universityStaff"` and `"prescriber"`: booleans.
+  - `"patientsPerDay"`: `a` (under 10), `b` (10–20), `c` (20–40) or `d` (over 40).
+  - `"patientClasses"`: a list of `A`, `B`, `C`.
+  - `"area"` and `"governorate"`: `{ "en", "ar" }`.
+  - `"phone"`: a string.
+  - `"pharmacies"`: the `account` ids of the linked pharmacies (type `pharmacy`).
+- **Pulled `visit_history`** records: `{ "id", "accountId", "date": "YYYY-MM-DD", "products": [productId], "samples": n, "feedback": "positive" | "neutral" | "concerned" }`, the doctor's past visits. The profile shows the latest five, merged with the visits finished on the phone (the phone's copy wins; one still queued shows "Waiting to send").
+- **`doctor.change`**: `{ "id" (client ID), "accountId", "changes": { only the fields that changed, named as in the account record } }`. The manager approves it before the profile changes.
+- **`doctor.suggest`**: `{ "id", "name", "specialty", "place", "phone"? }`, a doctor who is not in the rep's list.
+- **Pulled `doctor_change` and `doctor_suggestion`** records echo the payload with `"status": "pending" | "approved" | "rejected"`. The app shows the pending ones (and the ones still queued) as waiting for the manager. An approved change arrives as an updated `account` record.
+- **Start visit** from the profile opens the doctor's visit planned for today if there is one; otherwise it opens an unplanned visit (visit contract above).
+- **Mock backend:** adds the facts to the demo doctors, a second linked pharmacy (`ph-nile`) and five past visits, and returns each suggestion as `pending`.

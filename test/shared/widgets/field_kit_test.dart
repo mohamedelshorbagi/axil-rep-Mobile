@@ -1,7 +1,9 @@
 import 'package:axil_rep_mobile/core/i18n/generated/app_localizations.dart';
 import 'package:axil_rep_mobile/core/theme/app_theme.dart';
 import 'package:axil_rep_mobile/core/theme/field_palette.dart';
+import 'package:axil_rep_mobile/shared/widgets/chip_filter_bar.dart';
 import 'package:axil_rep_mobile/shared/widgets/empty_state.dart';
+import 'package:axil_rep_mobile/shared/widgets/fact_grid.dart';
 import 'package:axil_rep_mobile/shared/widgets/field_tab_bar.dart';
 import 'package:axil_rep_mobile/shared/widgets/greeting_header.dart';
 import 'package:axil_rep_mobile/shared/widgets/hero_card.dart';
@@ -255,6 +257,58 @@ void main() {
         TextDirection.rtl,
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('ChipFilterBar and FactGrid', () {
+    testWidgets('a pill picks one value; null is all', (tester) async {
+      String? picked = 'x';
+      await pumpKit(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => ChipFilterBar<String>(
+            keyPrefix: 'f',
+            selected: picked,
+            onSelected: (v) => setState(() => picked = v),
+            options: const [(null, 'All'), ('A', 'Class A'), ('B', 'Class B')],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('f.A')));
+      await tester.pump();
+      expect(picked, 'A');
+      final p = FieldPalette.build();
+      expect(
+        tester.widget<Material>(find.byKey(const Key('f.A'))).color,
+        p.hero1,
+      );
+      await tester.tap(find.byKey(const Key('f.all')));
+      await tester.pump();
+      expect(picked, isNull);
+    });
+
+    testWidgets('facts in two columns, an empty one muted, in Arabic', (
+      tester,
+    ) async {
+      await pumpKit(
+        tester,
+        const FactGrid(
+          facts: [
+            (label: 'اللقب', value: 'استشاري', muted: false, key: Key('a')),
+            (label: 'الهاتف', value: 'غير مضاف', muted: true, key: Key('b')),
+          ],
+        ),
+        locale: const Locale('ar'),
+      );
+      final a = tester.getRect(find.byKey(const Key('a')));
+      final b = tester.getRect(find.byKey(const Key('b')));
+      // Side by side, the first on the right in RTL.
+      expect(a.top, b.top);
+      expect(a.left, greaterThan(b.left));
+      expect(
+        tester.widget<Text>(find.byKey(const Key('b'))).style!.color,
+        FieldPalette.build().ink4,
+      );
     });
   });
 }

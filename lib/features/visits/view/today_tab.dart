@@ -3,7 +3,6 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/audio/voice_recorder.dart';
-import '../../../core/config/branding_cubit.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/location/location_service.dart';
 import '../../plan/data/plan_models.dart';
@@ -19,11 +18,10 @@ import '../../../shared/widgets/menu_row.dart';
 import '../../../shared/widgets/status_chip.dart';
 import '../bloc/follow_ups_cubit.dart';
 import '../bloc/today_cubit.dart';
-import '../bloc/visit_cubit.dart';
 import '../data/visit_models.dart';
 import '../data/visit_repository.dart';
 import 'follow_ups_screen.dart';
-import 'visit_screen.dart';
+import 'open_visit.dart';
 
 /// Today tab of the medical rep (F-02): the day's visits and what is done.
 class TodayTab extends StatelessWidget {
@@ -69,24 +67,14 @@ class TodayTab extends StatelessWidget {
     BuildContext context,
     VisitRecord visit,
     PlanAccount? account,
-  ) {
-    final radius = context.read<BrandingCubit>().state.config.visitRadiusM;
-    return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider(
-          create: (_) => VisitCubit(
-            repo: repository,
-            location: location,
-            recorder: recorder(),
-            visit: visit,
-            account: account,
-            radiusM: radius,
-          ),
-          child: const VisitScreen(),
-        ),
-      ),
-    );
-  }
+  ) => openVisitScreen(
+    context,
+    repository: repository,
+    location: location,
+    recorder: recorder,
+    visit: visit,
+    account: account,
+  );
 }
 
 typedef _OpenVisit = Future<void> Function(

@@ -76,6 +76,14 @@ const Map<String, Map<String, Object?>> _demoPlaces = {
       'ar': 'ش عباس العقاد، مدينة نصر',
     },
   },
+  'ph-nile': {
+    'lat': 30.0912,
+    'lng': 31.3221,
+    'address': {
+      'en': 'El Merghany St, Heliopolis',
+      'ar': 'ش الميرغني، مصر الجديدة',
+    },
+  },
 };
 
 /// Invented products the reps present and order (list price in EGP per

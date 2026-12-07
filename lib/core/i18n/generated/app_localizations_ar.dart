@@ -1171,4 +1171,190 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visitNoProducts => 'لا توجد منتجات للعدّ بعد.';
+
+  @override
+  String doctorsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طبيبًا',
+      few: '$count أطباء',
+      two: 'طبيبان',
+      one: 'طبيب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doctorsSearch => 'ابحث بالاسم أو العيادة';
+
+  @override
+  String get doctorsAll => 'الكل';
+
+  @override
+  String doctorsClass(String cls) {
+    return 'الفئة $cls';
+  }
+
+  @override
+  String get doctorsAllSpecialties => 'كل التخصصات';
+
+  @override
+  String get doctorsEmpty => 'لا يوجد أطباء بعد. يصلون مع المزامنة القادمة.';
+
+  @override
+  String get doctorsNoMatch => 'لا يوجد طبيب مطابق.';
+
+  @override
+  String doctorSpecClass(String specialty, String cls) {
+    return '$specialty · الفئة $cls';
+  }
+
+  @override
+  String get doctorVisitsAllowed => 'الزيارة مسموحة';
+
+  @override
+  String get doctorProfile => 'الملف';
+
+  @override
+  String get doctorFactTitle => 'اللقب';
+
+  @override
+  String get doctorFactStaff => 'عضو هيئة تدريس';
+
+  @override
+  String get doctorFactPatients => 'المرضى';
+
+  @override
+  String get doctorFactPatientClass => 'فئة المرضى';
+
+  @override
+  String get doctorFactPrescriber => 'يكتب الوصفات';
+
+  @override
+  String get doctorFactVisitClass => 'فئة الزيارة';
+
+  @override
+  String get doctorFactArea => 'المنطقة';
+
+  @override
+  String get doctorFactGovernorate => 'المحافظة';
+
+  @override
+  String get doctorFactPhone => 'الهاتف';
+
+  @override
+  String get doctorNotAdded => 'غير مضاف';
+
+  @override
+  String get doctorYes => 'نعم';
+
+  @override
+  String get doctorNo => 'لا';
+
+  @override
+  String get doctorTitleProf => 'أستاذ';
+
+  @override
+  String get doctorTitleAprof => 'أستاذ مساعد';
+
+  @override
+  String get doctorTitleLect => 'مدرس';
+
+  @override
+  String get doctorTitleCons => 'استشاري';
+
+  @override
+  String get doctorTitleSpec => 'أخصائي';
+
+  @override
+  String get doctorTitleRes => 'مقيم';
+
+  @override
+  String get doctorTitleGp => 'ممارس عام';
+
+  @override
+  String get doctorPatientsA => 'أقل من 10 يوميًا';
+
+  @override
+  String get doctorPatientsB => '10–20 يوميًا';
+
+  @override
+  String get doctorPatientsC => '20–40 يوميًا';
+
+  @override
+  String get doctorPatientsD => 'أكثر من 40 يوميًا';
+
+  @override
+  String get doctorLinkedPharmacies => 'الصيدليات المرتبطة';
+
+  @override
+  String get doctorNoPharmacies => 'لا توجد صيدليات مرتبطة بعد.';
+
+  @override
+  String get doctorLastVisits => 'آخر الزيارات';
+
+  @override
+  String get doctorNoVisits => 'لا توجد زيارات بعد.';
+
+  @override
+  String doctorVisitSamples(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عينة',
+      few: '$count عينات',
+      two: 'عينتان',
+      one: 'عينة واحدة',
+      zero: 'بدون عينات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doctorVisitWaiting => 'بانتظار الإرسال';
+
+  @override
+  String doctorOpenRequest(String note) {
+    return 'طلب مفتوح: $note';
+  }
+
+  @override
+  String get doctorSuggestChange => 'اقتراح تعديل';
+
+  @override
+  String get doctorChangeHelp => 'يعتمده مديرك قبل التغيير.';
+
+  @override
+  String get doctorSendToManager => 'إرسال إلى مديري';
+
+  @override
+  String get doctorChangePending =>
+      'اقترحت تعديلات على هذا الملف. بانتظار مديرك.';
+
+  @override
+  String get doctorChangeNothing => 'عدّل شيئًا أولًا.';
+
+  @override
+  String get doctorSuggestNew => 'اقتراح طبيب';
+
+  @override
+  String get doctorSuggestTitle => 'اقتراح طبيب جديد';
+
+  @override
+  String get doctorSuggestName => 'الاسم';
+
+  @override
+  String get doctorSuggestSpecialty => 'التخصص';
+
+  @override
+  String get doctorSuggestPlace => 'العيادة أو المنطقة';
+
+  @override
+  String doctorSuggestSent(String name) {
+    return 'تم اقتراح $name. بانتظار مديرك.';
+  }
+
+  @override
+  String get doctorPhoneOptional => 'الهاتف (اختياري)';
 }

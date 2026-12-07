@@ -2017,6 +2017,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No products to count yet.'**
   String get visitNoProducts;
+
+  /// No description provided for @doctorsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 doctor} other{{count} doctors}}'**
+  String doctorsCount(int count);
+
+  /// No description provided for @doctorsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or clinic'**
+  String get doctorsSearch;
+
+  /// No description provided for @doctorsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get doctorsAll;
+
+  /// No description provided for @doctorsClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class {cls}'**
+  String doctorsClass(String cls);
+
+  /// No description provided for @doctorsAllSpecialties.
+  ///
+  /// In en, this message translates to:
+  /// **'All specialties'**
+  String get doctorsAllSpecialties;
+
+  /// No description provided for @doctorsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No doctors yet. They arrive with your next sync.'**
+  String get doctorsEmpty;
+
+  /// No description provided for @doctorsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No doctor matches.'**
+  String get doctorsNoMatch;
+
+  /// No description provided for @doctorSpecClass.
+  ///
+  /// In en, this message translates to:
+  /// **'{specialty} · Class {cls}'**
+  String doctorSpecClass(String specialty, String cls);
+
+  /// No description provided for @doctorVisitsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits allowed'**
+  String get doctorVisitsAllowed;
+
+  /// No description provided for @doctorProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get doctorProfile;
+
+  /// No description provided for @doctorFactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get doctorFactTitle;
+
+  /// No description provided for @doctorFactStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'University staff'**
+  String get doctorFactStaff;
+
+  /// No description provided for @doctorFactPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'Patients'**
+  String get doctorFactPatients;
+
+  /// No description provided for @doctorFactPatientClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient class'**
+  String get doctorFactPatientClass;
+
+  /// No description provided for @doctorFactPrescriber.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescriber'**
+  String get doctorFactPrescriber;
+
+  /// No description provided for @doctorFactVisitClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit class'**
+  String get doctorFactVisitClass;
+
+  /// No description provided for @doctorFactArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get doctorFactArea;
+
+  /// No description provided for @doctorFactGovernorate.
+  ///
+  /// In en, this message translates to:
+  /// **'Governorate'**
+  String get doctorFactGovernorate;
+
+  /// No description provided for @doctorFactPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get doctorFactPhone;
+
+  /// No description provided for @doctorNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added'**
+  String get doctorNotAdded;
+
+  /// No description provided for @doctorYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get doctorYes;
+
+  /// No description provided for @doctorNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get doctorNo;
+
+  /// No description provided for @doctorTitleProf.
+  ///
+  /// In en, this message translates to:
+  /// **'Professor'**
+  String get doctorTitleProf;
+
+  /// No description provided for @doctorTitleAprof.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant professor'**
+  String get doctorTitleAprof;
+
+  /// No description provided for @doctorTitleLect.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecturer'**
+  String get doctorTitleLect;
+
+  /// No description provided for @doctorTitleCons.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultant'**
+  String get doctorTitleCons;
+
+  /// No description provided for @doctorTitleSpec.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialist'**
+  String get doctorTitleSpec;
+
+  /// No description provided for @doctorTitleRes.
+  ///
+  /// In en, this message translates to:
+  /// **'Resident'**
+  String get doctorTitleRes;
+
+  /// No description provided for @doctorTitleGp.
+  ///
+  /// In en, this message translates to:
+  /// **'General practitioner'**
+  String get doctorTitleGp;
+
+  /// No description provided for @doctorPatientsA.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 10 a day'**
+  String get doctorPatientsA;
+
+  /// No description provided for @doctorPatientsB.
+  ///
+  /// In en, this message translates to:
+  /// **'10–20 a day'**
+  String get doctorPatientsB;
+
+  /// No description provided for @doctorPatientsC.
+  ///
+  /// In en, this message translates to:
+  /// **'20–40 a day'**
+  String get doctorPatientsC;
+
+  /// No description provided for @doctorPatientsD.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 40 a day'**
+  String get doctorPatientsD;
+
+  /// No description provided for @doctorLinkedPharmacies.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked pharmacies'**
+  String get doctorLinkedPharmacies;
+
+  /// No description provided for @doctorNoPharmacies.
+  ///
+  /// In en, this message translates to:
+  /// **'No linked pharmacies yet.'**
+  String get doctorNoPharmacies;
+
+  /// No description provided for @doctorLastVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visits'**
+  String get doctorLastVisits;
+
+  /// No description provided for @doctorNoVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits yet.'**
+  String get doctorNoVisits;
+
+  /// No description provided for @doctorVisitSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no samples} =1{1 sample} other{{count} samples}}'**
+  String doctorVisitSamples(int count);
+
+  /// No description provided for @doctorVisitWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get doctorVisitWaiting;
+
+  /// No description provided for @doctorOpenRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Open request: {note}'**
+  String doctorOpenRequest(String note);
+
+  /// No description provided for @doctorSuggestChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a change'**
+  String get doctorSuggestChange;
+
+  /// No description provided for @doctorChangeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your manager approves it before it changes.'**
+  String get doctorChangeHelp;
+
+  /// No description provided for @doctorSendToManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to my manager'**
+  String get doctorSendToManager;
+
+  /// No description provided for @doctorChangePending.
+  ///
+  /// In en, this message translates to:
+  /// **'You suggested changes to this profile. Waiting for your manager.'**
+  String get doctorChangePending;
+
+  /// No description provided for @doctorChangeNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Change something first.'**
+  String get doctorChangeNothing;
+
+  /// No description provided for @doctorSuggestNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a doctor'**
+  String get doctorSuggestNew;
+
+  /// No description provided for @doctorSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a new doctor'**
+  String get doctorSuggestTitle;
+
+  /// No description provided for @doctorSuggestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get doctorSuggestName;
+
+  /// No description provided for @doctorSuggestSpecialty.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty'**
+  String get doctorSuggestSpecialty;
+
+  /// No description provided for @doctorSuggestPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic or area'**
+  String get doctorSuggestPlace;
+
+  /// No description provided for @doctorSuggestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested {name}. Waiting for your manager.'**
+  String doctorSuggestSent(String name);
+
+  /// No description provided for @doctorPhoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get doctorPhoneOptional;
 }
 
 class _AppLocalizationsDelegate

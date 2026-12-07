@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+part 'mock_doctors.dart';
 part 'mock_plans.dart';
 part 'mock_sales.dart';
 part 'mock_visits.dart';
@@ -54,6 +55,7 @@ class MockBackend {
       _seedVisits();
       _seedPlans();
       _seedSales();
+      _seedDoctors();
     }
   }
 
@@ -64,7 +66,7 @@ class MockBackend {
   /// first pull delivers them as `account` records.
   static Map<String, Map<String, Object?>> get demoAccounts => {
     for (final e in _demoAccounts.entries)
-      e.key: {...e.value, ...?_demoPlaces[e.key]},
+      e.key: {...e.value, ...?_demoPlaces[e.key], ...?_demoDoctorFacts[e.key]},
   };
 
   /// Shared password of every demo account. Not a real credential.
@@ -242,6 +244,7 @@ class MockBackend {
         _appliedOps[clientId] = payload;
         _changes.add(
           _visitChange(kind, payload) ??
+              _doctorChange(kind, payload) ??
               _salesChange(kind, payload) ??
               _changeFor(clientId, kind, payload),
         );
