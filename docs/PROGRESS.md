@@ -28,7 +28,22 @@ AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app 
 AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE dependency): Palette as a theme extension (`lib/core/theme/field_palette.dart`, product default = the prototype's mint set when the company sets no colour, otherwise derived from the company colour per role), theme rebuilt on it (cards 24, buttons 16, fields 14), and the shared kit in `lib/shared/widgets`: FieldCard, SectionHeader, HeroCard/HeroSurface/ProgressRing, StatusChip, InfoBanner, MenuRow/MenuList/IconBox, InitialsAvatar, StatTiles, RoundIconButton, EmptyState, FieldTabBar, GreetingHeader. Restyled: floating tab bar, both Today tabs (greeting, progress hero, next visit, stops), More, sign-in hero, Pharmacies, Returns, plan status banners, permission and missing-photo warnings as banners, order/delivery/return status chips in the prototype colours. Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 178/178 passed (12 new kit tests, EN and AR/RTL); `flutter build apk --debug --flavor demo` built app-demo-debug.apk; web preview checked in EN and AR for both roles. Not run: integration tests (no device or emulator). The plan editor, visit and sync centre screens take the new theme (colours, corners, buttons, fields) and the visit screen uses the warning banner; they do not yet use the other kit components. The quantity stepper is the existing shared `QtyStepper` (AXILR-131).
 
 ## In progress
-None.
+- AXILR-168 [Mobile] Medical rep My doctors list and doctor profile (branch feature/AXILR-168-my-doctors). Built against the mock backend: there is no [BE] doctor service task yet, so the My doctors contract in INTEGRATION.md is a proposal. No new packages, no schema change.
+  - My doctors (MR-05) is the Doctors tab. It shows the number of doctors and their areas, a search by name, clinic or area, and class and specialty filters. Each row shows the doctor with their specialty and class. Suggest a doctor (+) asks for the name, specialty and clinic or area; the suggestion then shows as waiting for the manager.
+  - The doctor profile (MR-06) shows:
+    - title, specialty and class, the address and the allowed visiting hours;
+    - the profile facts: title, university staff, patients a day, patient class, prescriber, visit class, area, governorate and phone;
+    - the linked pharmacies, the open doctor requests and the last five visits (the office's history plus visits finished on the phone).
+  - Suggest a change edits the title, staff, patients, patient classes, prescriber, phone and linked pharmacies. Only what changed is sent; with no change, nothing is sent. The profile then shows the suggestion as waiting for the manager.
+  - Start visit opens the doctor's planned visit for today, or an unplanned one.
+  - Suggestions are queued (`doctor.change`, `doctor.suggest`), so they work offline and are never sent twice. The visit opener is now shared by Today and the profile (`lib/features/visits/view/open_visit.dart`). New kit widgets: `FactGrid` and `ChipFilterBar`.
+  - Checks 2026-12-08:
+    - `dart format`: clean.
+    - `flutter analyze`: no issues.
+    - `flutter test`: 191/191 passed, including 13 new tests: 6 widget tests (list with search and filters, profile, a change offline then sent, a suggested doctor, Start visit, Arabic/RTL), 5 unit tests and 2 kit tests.
+    - `flutter build apk --debug --flavor demo`: built.
+    - Web preview checked in Arabic: list, profile, the change sheet.
+    - Not run: integration tests (no device or emulator).
 
 ## Merged but not Done
 - AXILR-131 G3 Pharmacy visit availability, quantity and photo capture: merged 2026-12-05, PR #26, merge commit 47ed6a5; Plane status Blocked until verified against the real [BE] AXILR-130 (same rule as AXILR-133). Built against the mock backend because its dependency [BE] AXILR-130 is in Backlog, so the availability contract in INTEGRATION.md is a proposal. No new packages, no schema change.
@@ -131,6 +146,9 @@ None.
   - The shelf photo and counts are held only while the visit form is open; leaving before Save drops them, like the checks and note.
   - The shelf photo travels as base64 in the sync queue, like the delivery photo. Only one photo per visit.
   - Every product is listed; the BRD may want only the products the pharmacy carries or a company list.
+- My doctors (AXILR-168):
+  - Not in this task: the prototype's Marketing section and the Request button on the profile (marketing requests, MR-19, have no ticket); tapping a linked pharmacy or a past visit (AXILR-170); samples in a visit (AXILR-169). Calling the doctor needs an approved package (url_launcher), so the phone is shown only.
+  - Who approves a suggestion is shown as "your manager"; the prototype names the district manager.
 - Design kit (AXILR-167):
   - The prototype fonts (Plus Jakarta Sans, IBM Plex Sans Arabic) are not bundled: adding them needs an approved font asset or package. The platform font is used.
   - The product default palette (mint) applies only when the company config sets no colour; the owner should confirm it is acceptable as the neutral default.
@@ -148,7 +166,7 @@ None.
 | AXILR-138 | G6 Plan options, three-week view, copy week and plan-changed notice | S6.2 | Blocked (merged, waits for the BE G6 endpoints) |
 | AXILR-82 | Medical rep: today's visits, check-in, visit report, voice note, offline queue | S7.1 | Blocked (merged, waits for the BE visit service) |
 | AXILR-136 | G5/G7 Visit extras: doctor requests, reminders, joint visit, product rating | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and [DB] AXILR-134) |
-| AXILR-168 | [Mobile] My doctors list and doctor profile (MR-05/06) | S7.1 | Backlog |
+| AXILR-168 | [Mobile] My doctors list and doctor profile (MR-05/06) | S7.1 | In Progress |
 | AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | Backlog |
 | AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | Backlog |
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | Backlog |

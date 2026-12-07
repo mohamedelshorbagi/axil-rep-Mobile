@@ -1162,4 +1162,186 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitNoProducts => 'No products to count yet.';
+
+  @override
+  String doctorsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doctors',
+      one: '1 doctor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doctorsSearch => 'Search name or clinic';
+
+  @override
+  String get doctorsAll => 'All';
+
+  @override
+  String doctorsClass(String cls) {
+    return 'Class $cls';
+  }
+
+  @override
+  String get doctorsAllSpecialties => 'All specialties';
+
+  @override
+  String get doctorsEmpty => 'No doctors yet. They arrive with your next sync.';
+
+  @override
+  String get doctorsNoMatch => 'No doctor matches.';
+
+  @override
+  String doctorSpecClass(String specialty, String cls) {
+    return '$specialty · Class $cls';
+  }
+
+  @override
+  String get doctorVisitsAllowed => 'Visits allowed';
+
+  @override
+  String get doctorProfile => 'Profile';
+
+  @override
+  String get doctorFactTitle => 'Title';
+
+  @override
+  String get doctorFactStaff => 'University staff';
+
+  @override
+  String get doctorFactPatients => 'Patients';
+
+  @override
+  String get doctorFactPatientClass => 'Patient class';
+
+  @override
+  String get doctorFactPrescriber => 'Prescriber';
+
+  @override
+  String get doctorFactVisitClass => 'Visit class';
+
+  @override
+  String get doctorFactArea => 'Area';
+
+  @override
+  String get doctorFactGovernorate => 'Governorate';
+
+  @override
+  String get doctorFactPhone => 'Phone';
+
+  @override
+  String get doctorNotAdded => 'Not added';
+
+  @override
+  String get doctorYes => 'Yes';
+
+  @override
+  String get doctorNo => 'No';
+
+  @override
+  String get doctorTitleProf => 'Professor';
+
+  @override
+  String get doctorTitleAprof => 'Assistant professor';
+
+  @override
+  String get doctorTitleLect => 'Lecturer';
+
+  @override
+  String get doctorTitleCons => 'Consultant';
+
+  @override
+  String get doctorTitleSpec => 'Specialist';
+
+  @override
+  String get doctorTitleRes => 'Resident';
+
+  @override
+  String get doctorTitleGp => 'General practitioner';
+
+  @override
+  String get doctorPatientsA => 'Under 10 a day';
+
+  @override
+  String get doctorPatientsB => '10–20 a day';
+
+  @override
+  String get doctorPatientsC => '20–40 a day';
+
+  @override
+  String get doctorPatientsD => 'Over 40 a day';
+
+  @override
+  String get doctorLinkedPharmacies => 'Linked pharmacies';
+
+  @override
+  String get doctorNoPharmacies => 'No linked pharmacies yet.';
+
+  @override
+  String get doctorLastVisits => 'Last visits';
+
+  @override
+  String get doctorNoVisits => 'No visits yet.';
+
+  @override
+  String doctorVisitSamples(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count samples',
+      one: '1 sample',
+      zero: 'no samples',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get doctorVisitWaiting => 'Waiting to send';
+
+  @override
+  String doctorOpenRequest(String note) {
+    return 'Open request: $note';
+  }
+
+  @override
+  String get doctorSuggestChange => 'Suggest a change';
+
+  @override
+  String get doctorChangeHelp => 'Your manager approves it before it changes.';
+
+  @override
+  String get doctorSendToManager => 'Send to my manager';
+
+  @override
+  String get doctorChangePending =>
+      'You suggested changes to this profile. Waiting for your manager.';
+
+  @override
+  String get doctorChangeNothing => 'Change something first.';
+
+  @override
+  String get doctorSuggestNew => 'Suggest a doctor';
+
+  @override
+  String get doctorSuggestTitle => 'Suggest a new doctor';
+
+  @override
+  String get doctorSuggestName => 'Name';
+
+  @override
+  String get doctorSuggestSpecialty => 'Specialty';
+
+  @override
+  String get doctorSuggestPlace => 'Clinic or area';
+
+  @override
+  String doctorSuggestSent(String name) {
+    return 'Suggested $name. Waiting for your manager.';
+  }
+
+  @override
+  String get doctorPhoneOptional => 'Phone (optional)';
 }

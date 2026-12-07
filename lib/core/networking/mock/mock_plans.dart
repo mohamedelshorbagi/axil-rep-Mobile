@@ -104,6 +104,16 @@ final Map<String, Map<String, Object?>> _demoAccounts = {
     '23:00',
     pharmacy: true,
   ),
+  'ph-nile': _account(
+    'Nile Pharmacy',
+    'صيدلية النيل',
+    'Linked pharmacy',
+    'صيدلية مرتبطة',
+    '',
+    '09:00',
+    '23:00',
+    pharmacy: true,
+  ),
 };
 
 extension on MockBackend {

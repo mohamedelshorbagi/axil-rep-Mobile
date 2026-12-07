@@ -9,6 +9,7 @@ import '../../shared/widgets/field_tab_bar.dart';
 import '../plan/data/plan_repository.dart';
 import '../plan/view/plan_screen.dart';
 import '../deliveries/sales_services.dart';
+import '../doctors/view/doctors_tab.dart';
 import '../deliveries/view/deliveries_tab.dart';
 import '../deliveries/view/pharmacies_tab.dart';
 import '../deliveries/view/returns_tab.dart';
@@ -92,6 +93,9 @@ class _AppShellState extends State<AppShell> {
             services: widget.sales!,
             userName: widget.session.profile.name,
           ),
+        ShellTab.doctors when widget.visits?.doctors != null => DoctorsTab(
+          services: widget.visits!,
+        ),
         ShellTab.pharmacies when widget.sales != null => PharmaciesTab(
           services: widget.sales!,
         ),

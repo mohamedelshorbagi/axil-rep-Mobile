@@ -15,6 +15,7 @@ import 'core/sync/sync_cubit.dart';
 import 'core/sync/sync_database.dart';
 import 'core/sync/sync_engine.dart';
 import 'core/sync/sync_queue.dart';
+import 'features/doctors/data/doctor_repository.dart';
 import 'features/auth/bloc/auth_cubit.dart';
 import 'features/auth/data/auth_api.dart';
 import 'features/plan/data/plan_repository.dart';
@@ -72,6 +73,7 @@ void main() {
             ? const DemoLocationService()
             : const GeolocatorLocationService(),
         recorder: RecordVoiceRecorder.new,
+        doctors: DoctorRepository(db: db, sync: syncCubit),
       ),
       sales: SalesServices(
         repository: SalesRepository(db: db, sync: syncCubit),

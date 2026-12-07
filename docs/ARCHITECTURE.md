@@ -9,7 +9,7 @@ Offline-first. Every user action that changes data is written to a local store a
 ```text
 (created by the scaffold task AXILR-160; lib/core/i18n/generated holds gen-l10n output)
 lib/core        auth/session, config, i18n, theme, networking, sync engine
-lib/features/   auth, plan, visits, samples, decks, deliveries, targets, expenses, notifications
+lib/features/   auth, plan, visits, doctors, samples, decks, deliveries, targets, expenses, notifications
 lib/shared      widgets and utilities (the field design kit: cards, hero, chips, banners, rows, tab bar; colours only from FieldPalette)
 assets/i18n     en, ar
 test/           unit and widget tests
