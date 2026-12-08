@@ -298,8 +298,8 @@ class PastVisit {
     );
   }
 
-  /// A visit finished on the phone. Samples come with AXILR-169 and the
-  /// time per slide with the deck player (AXILR-112).
+  /// A visit finished on the phone, with the time per slide of each deck
+  /// presented. Samples come with AXILR-169.
   factory PastVisit.fromRecord(VisitRecord r, {required bool waiting}) {
     final checkIn = r.checkIn, finished = r.finishedAt!;
     final at = checkIn?.at.toLocal();
@@ -322,7 +322,11 @@ class PastVisit {
           : finished.difference(checkIn.at).inMinutes.clamp(0, 24 * 60),
       presented: [
         for (final p in products)
-          PresentedProduct(productId: p, stars: r.ratings[p]),
+          PresentedProduct(
+            productId: p,
+            stars: r.ratings[p],
+            slideSeconds: r.slideSeconds[p] ?? const [],
+          ),
       ],
       note: r.notes.trim(),
       request: switch ([

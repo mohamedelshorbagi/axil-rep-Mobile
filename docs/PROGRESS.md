@@ -28,7 +28,12 @@ AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app 
 AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE dependency): Palette as a theme extension (`lib/core/theme/field_palette.dart`, product default = the prototype's mint set when the company sets no colour, otherwise derived from the company colour per role), theme rebuilt on it (cards 24, buttons 16, fields 14), and the shared kit in `lib/shared/widgets`: FieldCard, SectionHeader, HeroCard/HeroSurface/ProgressRing, StatusChip, InfoBanner, MenuRow/MenuList/IconBox, InitialsAvatar, StatTiles, RoundIconButton, EmptyState, FieldTabBar, GreetingHeader. Restyled: floating tab bar, both Today tabs (greeting, progress hero, next visit, stops), More, sign-in hero, Pharmacies, Returns, plan status banners, permission and missing-photo warnings as banners, order/delivery/return status chips in the prototype colours. Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 178/178 passed (12 new kit tests, EN and AR/RTL); `flutter build apk --debug --flavor demo` built app-demo-debug.apk; web preview checked in EN and AR for both roles. Not run: integration tests (no device or emulator). The plan editor, visit and sync centre screens take the new theme (colours, corners, buttons, fields) and the visit screen uses the warning banner; they do not yet use the other kit components. The quantity stepper is the existing shared `QtyStepper` (AXILR-131).
 
 ## In progress
-None.
+- AXILR-112 [Mobile] Offline deck presenter with per-slide timing and WhatsApp share (branch feature/AXILR-112-deck-player). Built against the mock backend; the deck contract in INTEGRATION.md is a proposal. No new packages, no schema change.
+  - Decks are pulled at sync as `deck` records (product, name, slides with title and subtitle in each language) and kept in the local store, so they present without a connection.
+  - The visit report (MR-08) has a Presentations section: each deck on the phone with its slide count and a Present button. Once presented it shows "Presented · m:ss".
+  - The player (MR-09) shows one slide at a time with the deck name and position, a timer for the slide on screen, dots, Back/Next/Finish and swipe (mirrored in Arabic). Closing early keeps the time so far.
+  - The seconds on each slide go into the visit (`slideSeconds`, added up if a deck is shown twice) and are sent with `visit.report`. Presenting a deck ticks its product as presented (it still needs stars); unticking the product drops its slide times. A visit finished on the phone shows them as bars in its past visit details (AXILR-171).
+  - Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 210/210 passed (9 new in `test/features/decks/deck_player_test.dart`: 3 unit tests, 3 player widget tests incl. Arabic/RTL, 3 visit widget tests incl. offline then sent and Arabic/RTL); web preview (mock backend) checked. Not run: integration tests (no device or emulator).
 
 ## Merged but not Done
 - AXILR-171 Doctor request screen (MR-10) and past visit details (MR-17), follow-up to AXILR-168: merged 2026-12-08, PR #31, merge commit 219bd3b; Plane status Blocked until verified against the real [BE] AXILR-135 doctor requests and BE endpoints for visit history details, joint visits and marketing requests (no BE task yet). Follow-up to AXILR-168 at the owner's request. Built against the mock backend; the contract additions in INTEGRATION.md are proposals. No new packages, no schema change.
@@ -148,8 +153,11 @@ None.
 - Offline store (AXILR-97) is plain SQLite in the app sandbox, not encrypted; encryption would need an approved package (decision needed before real visit data is stored).
 - Sync centre shows the raw operation kind (e.g. `visit.create`) and payload fields; each feature task adds translated names.
 - Company logo (AXILR-99) is loaded from its HTTPS address and not cached offline; offline, only the company name shows.
+- Deck player (AXILR-112):
+  - WhatsApp share of a deck is not in the app: it needs an approved share or URL launcher package (none is in STACK.md). Decision needed.
+  - Slides are text only (title and subtitle). Images, video or PDF slides need the [BE] deck library's files and a file cache, which also needs a decision on storage.
 - Visits (AXILR-82):
-  - Samples handed out (with the doctor's signature and the bag balance) and the e-detailing deck are not in this task (decks: AXILR-112). No Plane task covers the My samples screen yet. Requests, reminders, joint visit and rating came with AXILR-136.
+  - Samples handed out (with the doctor's signature and the bag balance) are not in this task. The e-detailing deck came with AXILR-112. No Plane task covers the My samples screen yet. Requests, reminders, joint visit and rating came with AXILR-136.
 - Visit extras (AXILR-136): reminders are not phone notifications yet (push is AXILR-121); they show in Follow-ups and as a count on Today. Who joined a joint visit (the manager) is not recorded, only that it was joint; the BRD may want the name. A reminder or request cannot be edited after the visit is finished.
   - Voice notes cannot be played back on the phone (no approved audio player); they are sent as base64 inside the sync queue, which the BE may want to replace with an upload endpoint.
   - The voice note recorder and real GPS were not run on a device here (no device or emulator); widget tests use fakes and the mock build uses a fixed demo spot. The new integration test `integration_test/visit_check_in_test.dart` was not run.
@@ -196,7 +204,7 @@ None.
 | AXILR-171 | [Mobile] Doctor request (MR-10) and past visit details (MR-17) | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and BE endpoints with no task yet) |
 | AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | Backlog |
 | AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | Backlog |
-| AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | Backlog |
+| AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | In Progress |
 | AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | Backlog |
 | AXILR-121 | Push registration, notification inbox and badges | S10.1 | Backlog |
 | AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | Blocked (merged, waits for AXILR-96) |

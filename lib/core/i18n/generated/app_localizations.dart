@@ -2587,6 +2587,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marketing request: {type}. Waiting for your manager.'**
   String doctorMarketingPending(String type);
+
+  /// No description provided for @visitPresentations.
+  ///
+  /// In en, this message translates to:
+  /// **'Presentations'**
+  String get visitPresentations;
+
+  /// No description provided for @visitNoDecks.
+  ///
+  /// In en, this message translates to:
+  /// **'No decks on this phone yet. They arrive with the next sync.'**
+  String get visitNoDecks;
+
+  /// No description provided for @visitDeckInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} slides · on this phone'**
+  String visitDeckInfo(int count);
+
+  /// No description provided for @visitPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get visitPresent;
+
+  /// No description provided for @visitPresented.
+  ///
+  /// In en, this message translates to:
+  /// **'Presented · {time}'**
+  String visitPresented(String time);
+
+  /// No description provided for @deckProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {index}/{count}'**
+  String deckProgress(String name, int index, int count);
+
+  /// No description provided for @deckClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get deckClose;
+
+  /// No description provided for @deckBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get deckBack;
+
+  /// No description provided for @deckNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get deckNext;
+
+  /// No description provided for @deckFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get deckFinish;
+
+  /// No description provided for @deckSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Time per slide saved to this visit'**
+  String get deckSaved;
 }
 
 class _AppLocalizationsDelegate

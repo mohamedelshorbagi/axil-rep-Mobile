@@ -62,11 +62,13 @@ void main() {
       await tester.scrollUntilVisible(
         target,
         200,
+        // The screen's list, not the scroller inside a text field.
         scrollable: find
-            .byWidgetPredicate(
-              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
             )
-            .last,
+            .first,
       );
     }
     await tester.ensureVisible(find.byKey(Key(key)));

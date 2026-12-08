@@ -1490,4 +1490,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String doctorMarketingPending(String type) {
     return 'Marketing request: $type. Waiting for your manager.';
   }
+
+  @override
+  String get visitPresentations => 'Presentations';
+
+  @override
+  String get visitNoDecks =>
+      'No decks on this phone yet. They arrive with the next sync.';
+
+  @override
+  String visitDeckInfo(int count) {
+    return '$count slides · on this phone';
+  }
+
+  @override
+  String get visitPresent => 'Present';
+
+  @override
+  String visitPresented(String time) {
+    return 'Presented · $time';
+  }
+
+  @override
+  String deckProgress(String name, int index, int count) {
+    return '$name · $index/$count';
+  }
+
+  @override
+  String get deckClose => 'Close';
+
+  @override
+  String get deckBack => 'Back';
+
+  @override
+  String get deckNext => 'Next';
+
+  @override
+  String get deckFinish => 'Finish';
+
+  @override
+  String get deckSaved => 'Time per slide saved to this visit';
 }

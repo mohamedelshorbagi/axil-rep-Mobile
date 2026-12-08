@@ -414,5 +414,16 @@
   "marketingClinic": "دعم العيادة",
   "marketingOther": "أخرى",
   "doctorJointPending": "طلبت زيارة مشتركة {when}. بانتظار مديرك.",
-  "doctorMarketingPending": "طلب تسويقي: {type}. بانتظار مديرك."
+  "doctorMarketingPending": "طلب تسويقي: {type}. بانتظار مديرك.",
+  "visitPresentations": "العروض التقديمية",
+  "visitNoDecks": "لا توجد عروض على هذا الهاتف بعد. تصل مع المزامنة القادمة.",
+  "visitDeckInfo": "{count} شرائح · على هذا الهاتف",
+  "visitPresent": "عرض",
+  "visitPresented": "تم العرض · {time}",
+  "deckProgress": "{name} · {index}/{count}",
+  "deckClose": "إغلاق",
+  "deckBack": "السابق",
+  "deckNext": "التالي",
+  "deckFinish": "إنهاء",
+  "deckSaved": "تم حفظ وقت كل شريحة في الزيارة"
 }

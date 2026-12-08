@@ -209,6 +209,12 @@ My doctors (MR-05) and the doctor profile (MR-06) read only pulled records, so t
 - **Start visit** from the profile opens the doctor's visit planned for today if there is one; otherwise it opens an unplanned visit (visit contract above).
 - **Mock backend:** adds the facts to the demo doctors, a second linked pharmacy (`ph-nile`) and five past visits, and returns each suggestion as `pending`.
 
+### Deck library (PROPOSED by AXILR-112, to be confirmed by the [BE] deck library task)
+- **Pulled `deck`** records: `{ "productId", "name": { "en", "ar" }, "slides": [ { "title": { "en", "ar" }, "subtitle": { "en", "ar" }? } ] }`, keyed by the deck ID. The app keeps them in the local store and lists them in the visit, so they present offline. A deck with no product or no slides is ignored. A deleted record removes the deck from the phone.
+- **`visit.report`** gains `"slideSeconds": { productId: [seconds per slide, in deck order] }` for each product presented with its deck (a product picked without the deck has no entry). The BE stores it with the visit and sends it back in `visit_history` as `presented[].slideSeconds` (AXILR-171).
+- Text slides only for now. Image, video or PDF slides need a file URL per slide and a download-and-cache step at sync; to be agreed with the BE deck library.
+- **Mock backend:** three demo decks (Cardiora 6 slides, Lipovan 3, Glucanet XR 4).
+
 ### Doctor request and past visit details (PROPOSED by AXILR-171, same status as above)
 - **Pulled `visit_history`** records gain optional details for the past visit screen (MR-17). A record without them still opens.
   - `"time": "HH:mm"` (check-in), `"distanceM"` and `"minutes"` (time in the clinic): numbers.
