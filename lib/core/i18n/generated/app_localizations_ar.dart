@@ -1500,4 +1500,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String doctorMarketingPending(String type) {
     return 'طلب تسويقي: $type. بانتظار مديرك.';
   }
+
+  @override
+  String get visitPresentations => 'العروض التقديمية';
+
+  @override
+  String get visitNoDecks =>
+      'لا توجد عروض على هذا الهاتف بعد. تصل مع المزامنة القادمة.';
+
+  @override
+  String visitDeckInfo(int count) {
+    return '$count شرائح · على هذا الهاتف';
+  }
+
+  @override
+  String get visitPresent => 'عرض';
+
+  @override
+  String visitPresented(String time) {
+    return 'تم العرض · $time';
+  }
+
+  @override
+  String deckProgress(String name, int index, int count) {
+    return '$name · $index/$count';
+  }
+
+  @override
+  String get deckClose => 'إغلاق';
+
+  @override
+  String get deckBack => 'السابق';
+
+  @override
+  String get deckNext => 'التالي';
+
+  @override
+  String get deckFinish => 'إنهاء';
+
+  @override
+  String get deckSaved => 'تم حفظ وقت كل شريحة في الزيارة';
 }

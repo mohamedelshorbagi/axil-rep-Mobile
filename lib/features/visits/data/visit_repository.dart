@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/sync/sync_cubit.dart';
 import '../../../core/sync/sync_database.dart' hide VisitRecord;
+import '../../decks/data/deck_models.dart';
 import '../../plan/data/plan_models.dart';
 import 'visit_models.dart';
 
@@ -49,6 +50,13 @@ class VisitRepository {
   Stream<List<Product>> watchProducts() => _records(
     'product',
   ).map((rows) => [for (final (id, json) in rows) Product.fromJson(id, json)]);
+
+  /// The product decks pulled at sync, so they present offline (AXILR-112).
+  Stream<List<Deck>> watchDecks() => _records('deck').map(
+    (rows) =>
+        [for (final (id, json) in rows) ?Deck.fromJson(id, json)]
+          ..sort((a, b) => a.id.compareTo(b.id)),
+  );
 
   Stream<List<VisitRecord>> watchRecords(String day) =>
       (_db.select(
@@ -100,6 +108,10 @@ class VisitRepository {
       'finishedAt': at.toUtc().toIso8601String(),
       'products': products,
       'ratings': {for (final p in products) p: visit.ratings[p]},
+      'slideSeconds': {
+        for (final p in products)
+          if (visit.slideSeconds[p] case final List<int> s) p: s,
+      },
       'feedback': visit.feedback?.name,
       'notes': visit.notes.trim(),
       'jointVisit': visit.joint,

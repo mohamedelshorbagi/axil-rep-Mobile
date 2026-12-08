@@ -255,6 +255,7 @@ class VisitRecord {
     this.joint = false,
     this.requests = const [],
     this.reminders = const [],
+    this.slideSeconds = const {},
   });
 
   /// Client-generated ID; the queued operations carry it.
@@ -281,6 +282,9 @@ class VisitRecord {
   final List<DoctorRequest> requests;
   final List<Reminder> reminders;
 
+  /// Seconds on each slide of the deck presented, per product (AXILR-112).
+  final Map<String, List<int>> slideSeconds;
+
   bool get done => finishedAt != null;
   bool get unplanned => scheduledId == null;
 
@@ -301,6 +305,7 @@ class VisitRecord {
     bool? joint,
     List<DoctorRequest>? requests,
     List<Reminder>? reminders,
+    Map<String, List<int>>? slideSeconds,
   }) => VisitRecord(
     id: id,
     day: day,
@@ -316,6 +321,7 @@ class VisitRecord {
     joint: joint ?? this.joint,
     requests: requests ?? this.requests,
     reminders: reminders ?? this.reminders,
+    slideSeconds: slideSeconds ?? this.slideSeconds,
   );
 
   Map<String, Object?> toJson() => {
@@ -333,6 +339,7 @@ class VisitRecord {
     'joint': joint,
     'requests': [for (final r in requests) r.toJson()],
     'reminders': [for (final r in reminders) r.toJson()],
+    'slideSeconds': slideSeconds,
   };
 
   static VisitRecord? fromJson(Object? json) {
@@ -377,6 +384,15 @@ class VisitRecord {
         if (json['reminders'] case final List<Object?> l)
           for (final r in l) ?Reminder.fromJson(r),
       ],
+      slideSeconds: {
+        if (json['slideSeconds'] case final Map<String, Object?> m)
+          for (final e in m.entries)
+            if (e.value case final List<Object?> l)
+              e.key: [
+                for (final s in l)
+                  if (s is int && s >= 0) s,
+              ],
+      },
     );
   }
 }

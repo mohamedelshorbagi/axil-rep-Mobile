@@ -6,6 +6,7 @@ import '../../../core/audio/voice_recorder.dart';
 import '../../../core/location/check_in.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/sync/client_id.dart';
+import '../../decks/data/deck_models.dart';
 import '../../plan/data/plan_models.dart';
 import '../data/visit_models.dart';
 import '../data/visit_repository.dart';
@@ -19,6 +20,7 @@ class VisitState {
     required this.account,
     required this.radiusM,
     this.products = const [],
+    this.decks = const [],
     this.locating = false,
     this.problem,
     this.far,
@@ -32,6 +34,9 @@ class VisitState {
   final PlanAccount? account;
   final int radiusM;
   final List<Product> products;
+
+  /// Decks on the phone for the products the rep presents (AXILR-112).
+  final List<Deck> decks;
 
   /// Waiting for a GPS fix.
   final bool locating;
@@ -61,6 +66,7 @@ class VisitState {
   VisitState copyWith({
     VisitRecord? visit,
     List<Product>? products,
+    List<Deck>? decks,
     bool? locating,
     LocationResult? Function()? problem,
     FarCheckIn? Function()? far,
@@ -73,6 +79,7 @@ class VisitState {
     account: account,
     radiusM: radiusM,
     products: products ?? this.products,
+    decks: decks ?? this.decks,
     locating: locating ?? this.locating,
     problem: problem == null ? this.problem : problem(),
     far: far == null ? this.far : far(),
@@ -101,6 +108,7 @@ class VisitCubit extends Cubit<VisitState> {
         state.copyWith(products: [...p]..sort((a, b) => a.id.compareTo(b.id))),
       ),
     );
+    _decks = _repo.watchDecks().listen((d) => emit(state.copyWith(decks: d)));
   }
 
   /// Longest voice note; the recording stops by itself.
@@ -111,6 +119,7 @@ class VisitCubit extends Cubit<VisitState> {
   final VoiceRecorder _recorder;
   final DateTime Function() _clock;
   late final StreamSubscription<List<Product>> _products;
+  late final StreamSubscription<List<Deck>> _decks;
   Timer? _ticker;
 
   Future<void> checkIn() async {
@@ -169,12 +178,38 @@ class VisitCubit extends Cubit<VisitState> {
   Future<void> toggleProduct(String id) {
     final products = {...state.visit.products};
     final ratings = {...state.visit.ratings};
+    final slides = {...state.visit.slideSeconds};
     if (products.remove(id)) {
       ratings.remove(id);
+      slides.remove(id);
     } else {
       products.add(id);
     }
-    return _update(state.visit.copyWith(products: products, ratings: ratings));
+    return _update(
+      state.visit.copyWith(
+        products: products,
+        ratings: ratings,
+        slideSeconds: slides,
+      ),
+    );
+  }
+
+  /// Records a deck presented: the seconds on each slide are added to the
+  /// visit and the product counts as presented (AXILR-112).
+  Future<void> savePresentation(String productId, List<int> seconds) {
+    if (state.visit.done || seconds.every((s) => s <= 0)) {
+      return Future.value();
+    }
+    final before = state.visit.slideSeconds[productId] ?? const <int>[];
+    return _update(
+      state.visit.copyWith(
+        products: {...state.visit.products, productId},
+        slideSeconds: {
+          ...state.visit.slideSeconds,
+          productId: addSlideSeconds(before, seconds),
+        },
+      ),
+    );
   }
 
   /// 1 to 5 stars for a product presented (G7).
@@ -313,6 +348,7 @@ class VisitCubit extends Cubit<VisitState> {
     // Each visit screen gets its own recorder; release it with the screen.
     await _recorder.dispose();
     await _products.cancel();
+    await _decks.cancel();
     return super.close();
   }
 }

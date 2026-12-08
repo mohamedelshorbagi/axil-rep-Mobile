@@ -476,5 +476,19 @@
   "doctorJointPending": "Joint visit asked for {when}. Waiting for your manager.",
   "@doctorJointPending": {"placeholders":{"when":{"type":"String"}}},
   "doctorMarketingPending": "Marketing request: {type}. Waiting for your manager.",
-  "@doctorMarketingPending": {"placeholders":{"type":{"type":"String"}}}
+  "@doctorMarketingPending": {"placeholders":{"type":{"type":"String"}}},
+  "visitPresentations": "Presentations",
+  "visitNoDecks": "No decks on this phone yet. They arrive with the next sync.",
+  "visitDeckInfo": "{count} slides · on this phone",
+  "@visitDeckInfo": {"placeholders":{"count":{"type":"int"}}},
+  "visitPresent": "Present",
+  "visitPresented": "Presented · {time}",
+  "@visitPresented": {"placeholders":{"time":{"type":"String"}}},
+  "deckProgress": "{name} · {index}/{count}",
+  "@deckProgress": {"placeholders":{"name":{"type":"String"},"index":{"type":"int"},"count":{"type":"int"}}},
+  "deckClose": "Close",
+  "deckBack": "Back",
+  "deckNext": "Next",
+  "deckFinish": "Finish",
+  "deckSaved": "Time per slide saved to this visit"
 }

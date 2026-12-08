@@ -118,6 +118,113 @@ const Map<String, Map<String, Object?>> _demoProducts = {
   },
 };
 
+/// Invented product decks (AXILR-112). Text slides only: images and video
+/// need the BE deck library's files and a cache.
+Map<String, Object?> _slide(String en, String ar, String subEn, String subAr) =>
+    {
+      'title': {'en': en, 'ar': ar},
+      'subtitle': {'en': subEn, 'ar': subAr},
+    };
+
+final Map<String, Map<String, Object?>> _demoDecks = {
+  'deck-cardiora': {
+    'productId': 'cardiora',
+    'name': {'en': 'Cardiora 2026', 'ar': 'Cardiora 2026'},
+    'slides': [
+      _slide(
+        'Blood pressure under control',
+        'ضغط الدم تحت السيطرة',
+        'Once daily, all day',
+        'مرة واحدة يوميًا طوال اليوم',
+      ),
+      _slide(
+        'How it works',
+        'كيف يعمل',
+        'Two actions in one tablet',
+        'تأثيران في قرص واحد',
+      ),
+      _slide(
+        'The 2026 outcomes study',
+        'دراسة النتائج 2026',
+        'Fewer events over two years',
+        'أحداث أقل على مدى عامين',
+      ),
+      _slide(
+        'Who it suits',
+        'لمن يناسب',
+        'Adults with stage 1 and 2 hypertension',
+        'البالغون المصابون بارتفاع الضغط من الدرجة الأولى والثانية',
+      ),
+      _slide(
+        'Dosing',
+        'الجرعات',
+        'Start low, review at four weeks',
+        'ابدأ بجرعة منخفضة وراجع بعد أربعة أسابيع',
+      ),
+      _slide(
+        'Safety',
+        'الأمان',
+        'Well tolerated in older patients',
+        'تحمّل جيد لدى كبار السن',
+      ),
+    ],
+  },
+  'deck-lipovan': {
+    'productId': 'lipovan',
+    'name': {'en': 'Lipovan essentials', 'ar': 'أساسيات Lipovan'},
+    'slides': [
+      _slide(
+        'LDL targets',
+        'أهداف الكوليسترول الضار',
+        'Reach the goal sooner',
+        'الوصول إلى الهدف أسرع',
+      ),
+      _slide(
+        'Evidence',
+        'الأدلة',
+        'Three trials, one message',
+        'ثلاث تجارب ورسالة واحدة',
+      ),
+      _slide(
+        'Dosing',
+        'الجرعات',
+        'One tablet in the evening',
+        'قرص واحد مساءً',
+      ),
+    ],
+  },
+  'deck-glucxr': {
+    'productId': 'glucxr',
+    'name': {'en': 'Glucanet XR', 'ar': 'Glucanet XR'},
+    'slides': [
+      _slide(
+        'Extended release',
+        'إطلاق ممتد',
+        'Steady control, fewer stomach upsets',
+        'تحكم ثابت ومشكلات معدية أقل',
+      ),
+      _slide(
+        'Switching',
+        'التحويل',
+        'From Glucanet in one step',
+        'من Glucanet في خطوة واحدة',
+      ),
+      _slide(
+        'Dosing',
+        'الجرعات',
+        'Once daily with the evening meal',
+        'مرة يوميًا مع وجبة المساء',
+      ),
+      _slide(
+        'Patient support',
+        'دعم المرضى',
+        'Leaflets in Arabic and English',
+        'نشرات بالعربية والإنجليزية',
+      ),
+    ],
+  },
+};
+
 /// Today's demo schedule, as the BE would build it from the approved plan.
 /// The mock sends it for whatever day it is, weekends included, so the demo
 /// always has visits.
@@ -135,6 +242,14 @@ extension on MockBackend {
     for (final e in _demoProducts.entries) {
       _changes.add({
         'entity': 'product',
+        'id': e.key,
+        'deleted': false,
+        'data': e.value,
+      });
+    }
+    for (final e in _demoDecks.entries) {
+      _changes.add({
+        'entity': 'deck',
         'id': e.key,
         'deleted': false,
         'data': e.value,

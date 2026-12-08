@@ -3,8 +3,14 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/theme/field_palette.dart';
 import '../../../shared/widgets/check_in_panel.dart';
+import '../../../shared/widgets/field_card.dart';
+import '../../../shared/widgets/slide_time_bars.dart';
+import '../../../shared/widgets/status_chip.dart';
 import '../../../shared/widgets/info_banner.dart';
+import '../../decks/data/deck_models.dart';
+import '../../decks/view/deck_player_screen.dart';
 import '../../plan/data/plan_models.dart';
 import '../bloc/visit_cubit.dart';
 import '../data/visit_models.dart';
@@ -150,6 +156,77 @@ class _Report extends StatefulWidget {
   State<_Report> createState() => _ReportState();
 }
 
+/// A deck on the phone with its Present button (MR-08), and the time
+/// shown once it was presented in this visit.
+class _DeckCard extends StatelessWidget {
+  const _DeckCard({
+    required this.deck,
+    required this.seconds,
+    required this.onPresent,
+  });
+
+  final Deck deck;
+  final List<int>? seconds;
+  final VoidCallback onPresent;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
+    final theme = Theme.of(context);
+    final p = context.palette;
+    final total = seconds?.fold(0, (a, b) => a + b) ?? 0;
+    return FieldCard(
+      key: Key('visit.deck.${deck.id}'),
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: p.soft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Icon(Icons.slideshow_outlined, color: p.txt),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(deck.name(locale), style: theme.textTheme.titleSmall),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.visitDeckInfo(deck.slides.length),
+                  style: theme.textTheme.bodySmall,
+                ),
+                if (total > 0) ...[
+                  const SizedBox(height: 4),
+                  StatusChip(
+                    text: l10n.visitPresented(SlideTimeBars.mmss(total)),
+                    tone: ChipTone.green,
+                    icon: Icons.check,
+                    textKey: Key('visit.deck.${deck.id}.presented'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.tonalIcon(
+            key: Key('visit.deck.${deck.id}.present'),
+            onPressed: onPresent,
+            icon: const Icon(Icons.play_arrow),
+            label: Text(l10n.visitPresent),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ReportState extends State<_Report> {
   late final _notes = TextEditingController(text: widget.state.visit.notes);
 
@@ -167,6 +244,18 @@ class _ReportState extends State<_Report> {
       builder: (_) => const _RequestSheet(),
     );
     if (result != null) await cubit.addRequest(result.$1, result.$2);
+  }
+
+  Future<void> _present(BuildContext context, Deck deck) async {
+    final cubit = context.read<VisitCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = AppLocalizations.of(context).deckSaved;
+    final seconds = await openDeckPlayer(context, deck);
+    if (seconds == null || seconds.every((s) => s <= 0)) return;
+    await cubit.savePresentation(deck.productId, seconds);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(saved)));
   }
 
   Future<void> _addReminder(BuildContext context) async {
@@ -197,6 +286,22 @@ class _ReportState extends State<_Report> {
           checkIn: visit.checkIn!,
         ),
         const SizedBox(height: 16),
+        SectionHeader(l10n.visitPresentations, icon: Icons.slideshow_outlined),
+        if (state.decks.isEmpty)
+          Text(
+            l10n.visitNoDecks,
+            key: const Key('visit.noDecks'),
+            style: theme.textTheme.bodySmall,
+          ),
+        for (final d in state.decks) ...[
+          _DeckCard(
+            deck: d,
+            seconds: visit.slideSeconds[d.productId],
+            onPresent: () => _present(context, d),
+          ),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 8),
         Text(l10n.visitProducts, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         Wrap(
