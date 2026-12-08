@@ -28,7 +28,25 @@ AXILR-161 (merged 2026-12-04, PR #12): adds the Flutter web platform so the app 
 AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE dependency): Palette as a theme extension (`lib/core/theme/field_palette.dart`, product default = the prototype's mint set when the company sets no colour, otherwise derived from the company colour per role), theme rebuilt on it (cards 24, buttons 16, fields 14), and the shared kit in `lib/shared/widgets`: FieldCard, SectionHeader, HeroCard/HeroSurface/ProgressRing, StatusChip, InfoBanner, MenuRow/MenuList/IconBox, InitialsAvatar, StatTiles, RoundIconButton, EmptyState, FieldTabBar, GreetingHeader. Restyled: floating tab bar, both Today tabs (greeting, progress hero, next visit, stops), More, sign-in hero, Pharmacies, Returns, plan status banners, permission and missing-photo warnings as banners, order/delivery/return status chips in the prototype colours. Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 178/178 passed (12 new kit tests, EN and AR/RTL); `flutter build apk --debug --flavor demo` built app-demo-debug.apk; web preview checked in EN and AR for both roles. Not run: integration tests (no device or emulator). The plan editor, visit and sync centre screens take the new theme (colours, corners, buttons, fields) and the visit screen uses the warning banner; they do not yet use the other kit components. The quantity stepper is the existing shared `QtyStepper` (AXILR-131).
 
 ## In progress
-- AXILR-168 [Mobile] Medical rep My doctors list and doctor profile (branch feature/AXILR-168-my-doctors). Built against the mock backend: there is no [BE] doctor service task yet, so the My doctors contract in INTEGRATION.md is a proposal. No new packages, no schema change.
+None.
+
+## Merged but not Done
+- AXILR-171 Doctor request screen (MR-10) and past visit details (MR-17), follow-up to AXILR-168: merged 2026-12-08, PR #31, merge commit 219bd3b; Plane status Blocked until verified against the real [BE] AXILR-135 doctor requests and BE endpoints for visit history details, joint visits and marketing requests (no BE task yet). Follow-up to AXILR-168 at the owner's request. Built against the mock backend; the contract additions in INTEGRATION.md are proposals. No new packages, no schema change.
+  - Past visit details (MR-17): tapping one of the last visits on the profile opens it. It shows:
+    - the check-in line (time, distance, minutes in the clinic);
+    - Products presented, each with the doctor's stars and the time per slide as bars;
+    - Samples given (quantity per product, signed by the doctor);
+    - Feedback with the rep's note and what the doctor asked for;
+    - the voice note's length.
+    Every part is optional, so an older record still opens. A visit finished on the phone shows its check-in, products with stars, note, request and voice note length; its samples come with AXILR-169 and its slide times with the deck player (AXILR-112).
+  - Doctor request (MR-10): the profile's Request button, next to Start visit, opens it with three types:
+    - Normal: what the doctor asked for, kept as an open request shown at the next visit (`doctor.request`);
+    - My manager: a joint visit with a day and time, sent to the manager (`doctor.jointVisit`);
+    - Marketing: type, products, estimated cost, date and purpose, for the manager to approve (`marketing.request`).
+    All three are queued, so they work offline. The profile shows a waiting joint visit or marketing request as a banner, and a Normal request as an open request even before it is sent.
+  - New kit widgets: `SlideTimeBars` and `StarRating` (`lib/shared/widgets/slide_time_bars.dart`).
+  - Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 201/201 passed (10 new: 6 widget tests in `doctor_request_flow_test.dart` incl. Arabic/RTL, 3 unit tests, 1 kit test); web preview (mock backend) checked: past visit details and the Marketing form with its errors. Not run: integration tests (no device or emulator).
+- AXILR-168 My doctors list and doctor profile (MR-05/06): merged 2026-12-08, PR #30, merge commit 2767e1d; Plane status Blocked until verified against a real [BE] doctor service (no BE task exists yet). Built against the mock backend: there is no [BE] doctor service task yet, so the My doctors contract in INTEGRATION.md is a proposal. No new packages, no schema change.
   - My doctors (MR-05) is the Doctors tab. It shows the number of doctors and their areas, a search by name, clinic or area, and class and specialty filters. Each row shows the doctor with their specialty and class. Suggest a doctor (+) asks for the name, specialty and clinic or area; the suggestion then shows as waiting for the manager.
   - The doctor profile (MR-06) shows:
     - title, specialty and class, the address and the allowed visiting hours;
@@ -44,23 +62,6 @@ AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE de
     - `flutter build apk --debug --flavor demo`: built.
     - Web preview checked in Arabic: list, profile, the change sheet.
     - Not run: integration tests (no device or emulator).
-- AXILR-171 [Mobile] Medical rep doctor request screen and past visit details from the doctor profile (branch feature/AXILR-171-doctor-request-past-visit). Follow-up to AXILR-168 at the owner's request. Built against the mock backend; the contract additions in INTEGRATION.md are proposals. No new packages, no schema change.
-  - Past visit details (MR-17): tapping one of the last visits on the profile opens it. It shows:
-    - the check-in line (time, distance, minutes in the clinic);
-    - Products presented, each with the doctor's stars and the time per slide as bars;
-    - Samples given (quantity per product, signed by the doctor);
-    - Feedback with the rep's note and what the doctor asked for;
-    - the voice note's length.
-    Every part is optional, so an older record still opens. A visit finished on the phone shows its check-in, products with stars, note, request and voice note length; its samples come with AXILR-169 and its slide times with the deck player (AXILR-112).
-  - Doctor request (MR-10): the profile's Request button, next to Start visit, opens it with three types:
-    - Normal: what the doctor asked for, kept as an open request shown at the next visit (`doctor.request`);
-    - My manager: a joint visit with a day and time, sent to the manager (`doctor.jointVisit`);
-    - Marketing: type, products, estimated cost, date and purpose, for the manager to approve (`marketing.request`).
-    All three are queued, so they work offline. The profile shows a waiting joint visit or marketing request as a banner, and a Normal request as an open request even before it is sent.
-  - New kit widgets: `SlideTimeBars` and `StarRating` (`lib/shared/widgets/slide_time_bars.dart`).
-  - Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 201/201 passed (10 new: 6 widget tests in `doctor_request_flow_test.dart` incl. Arabic/RTL, 3 unit tests, 1 kit test); web preview (mock backend) checked: past visit details and the Marketing form with its errors. Not run: integration tests (no device or emulator).
-
-## Merged but not Done
 - AXILR-131 G3 Pharmacy visit availability, quantity and photo capture: merged 2026-12-05, PR #26, merge commit 47ed6a5; Plane status Blocked until verified against the real [BE] AXILR-130 (same rule as AXILR-133). Built against the mock backend because its dependency [BE] AXILR-130 is in Backlog, so the availability contract in INTEGRATION.md is a proposal. No new packages, no schema change.
   - The pharmacy visit form now lists the products: the ones the pharmacy stocks come first, each showing its last count and date. For each product the rep sets the packs on the shelf with − / + or types the number. "–" means not counted and 0 means not on the shelf. The rep can also take an optional shelf photo; a refused camera is explained and the visit still saves.
   - The counts and photo go with `pharmacy_visit.report` (`availability`, `photo`, `mime`), so they work offline and are never sent twice. A finished visit's counts update the pharmacy's stock and stale-stock suggestions at once, also offline.
@@ -103,6 +104,8 @@ None.
 - AXILR-107 (merged) waits for the real [BE] AXILR-69 delivery service and [DB] AXILR-106 to be verified.
 - AXILR-133 (merged) waits for the real [BE] AXILR-132 order-on-behalf and return endpoints to be verified.
 - AXILR-131 (merged) waits for the real [BE] AXILR-130 availability endpoint to be verified.
+- AXILR-168 (merged) waits for a [BE] doctor service (no BE task yet; proposed contract in INTEGRATION.md).
+- AXILR-171 (merged) waits for the real [BE] AXILR-135 doctor requests and BE endpoints for visit history details, joint visits and marketing requests (no BE task yet).
 - Every open Mobile task waits on BE/DB work still in Backlog (checked 2026-12-03): AXILR-99 on the [BE] company config API (AXILR-48, with [DB] AXILR-101); AXILR-97 on the [BE] sync endpoints (AXILR-96, with [DB] AXILR-123); the feature tasks on their BE endpoints and on AXILR-97.
 
 ## Merged PRs
@@ -133,6 +136,9 @@ None.
 | [#26](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/26) | AXILR-131 | feature/AXILR-131-visit-availability | 47ed6a5 |
 | [#27](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/27) | AXILR-131 | docs/AXILR-131-progress | 9039add |
 | [#28](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/28) | AXILR-167 | feature/AXILR-167-design-kit | 5e8d6d7 |
+| [#29](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/29) | AXILR-167 | docs/AXILR-167-progress | b697ff8 |
+| [#30](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/30) | AXILR-168 | feature/AXILR-168-my-doctors | 2767e1d |
+| [#31](https://github.com/mohamedelshorbagi/axil-rep-Mobile/pull/31) | AXILR-171 | feature/AXILR-171-doctor-request-past-visit | 219bd3b |
 
 ## Known issues
 - Stack decisions D1-D7 approved on 2026-12-02; exact versions pinned by AXILR-160 (companion packages listed in STACK.md still need the owner's confirmation). Location package: geolocator 14.1.2, approved 2026-12-04 (AXILR-82).
@@ -162,7 +168,7 @@ None.
   - The shelf photo travels as base64 in the sync queue, like the delivery photo. Only one photo per visit.
   - Every product is listed; the BRD may want only the products the pharmacy carries or a company list.
 - My doctors (AXILR-168):
-  - Not in this task: the prototype's Marketing section and the Request button on the profile (marketing requests, MR-19, have no ticket); tapping a linked pharmacy or a past visit (AXILR-170); samples in a visit (AXILR-169). Calling the doctor needs an approved package (url_launcher), so the phone is shown only.
+  - Not in this task: the Request button and the past visit details (both came with AXILR-171); the profile's Marketing list (marketing requests, MR-19, have no ticket); tapping a linked pharmacy (AXILR-170); samples in a visit (AXILR-169). Calling the doctor needs an approved package (url_launcher), so the phone is shown only.
   - Who approves a suggestion is shown as "your manager"; the prototype names the district manager.
 - Doctor request and past visit details (AXILR-171):
   - The voice note on a past visit shows its length only: playing it needs the audio from the BE and an approved audio player package.
@@ -186,8 +192,8 @@ None.
 | AXILR-138 | G6 Plan options, three-week view, copy week and plan-changed notice | S6.2 | Blocked (merged, waits for the BE G6 endpoints) |
 | AXILR-82 | Medical rep: today's visits, check-in, visit report, voice note, offline queue | S7.1 | Blocked (merged, waits for the BE visit service) |
 | AXILR-136 | G5/G7 Visit extras: doctor requests, reminders, joint visit, product rating | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and [DB] AXILR-134) |
-| AXILR-168 | [Mobile] My doctors list and doctor profile (MR-05/06) | S7.1 | In Progress |
-| AXILR-171 | [Mobile] Doctor request (MR-10) and past visit details (MR-17) | S7.1 | In Progress |
+| AXILR-168 | [Mobile] My doctors list and doctor profile (MR-05/06) | S7.1 | Blocked (merged, waits for a [BE] doctor service; no BE task yet) |
+| AXILR-171 | [Mobile] Doctor request (MR-10) and past visit details (MR-17) | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and BE endpoints with no task yet) |
 | AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | Backlog |
 | AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | Backlog |
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | Backlog |
