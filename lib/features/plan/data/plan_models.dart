@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/location/location_service.dart' show distanceMeters;
+
 /// A doctor or linked pharmacy the rep may visit, as the BE sends it in the
 /// pulled `account` records (proposed contract, docs/INTEGRATION.md).
 @immutable
@@ -92,12 +94,18 @@ class PlanAccount {
 /// What a working day is used for. Only field days hold visits.
 enum DayType { field, training, leave, meeting }
 
+/// What happened to a planned visit, as the BE reports it for the current
+/// and past weeks (AXILR-179). Next week's visits are all planned.
+enum VisitOutcome { planned, done, missed }
+
 @immutable
 class PlanVisit {
   const PlanVisit({
     required this.accountId,
     required this.minutes,
     this.offHoursReason,
+    this.outcome = VisitOutcome.planned,
+    this.missedReason,
   });
 
   final String accountId;
@@ -108,6 +116,13 @@ class PlanVisit {
   /// Why the visit is outside the doctor's hours; required to submit.
   final String? offHoursReason;
 
+  /// Done or missed; only in pulled plans of the current and past weeks.
+  final VisitOutcome outcome;
+
+  /// The rep's reason for a missed visit.
+  final String? missedReason;
+
+  /// Keeps the account, time and reason; a copy is planned again.
   PlanVisit copyWith({int? minutes, String? offHoursReason}) => PlanVisit(
     accountId: accountId,
     minutes: minutes ?? this.minutes,
@@ -126,10 +141,19 @@ class PlanVisit {
     final id = json['accountId'], time = parseMinutes(json['time']);
     if (id is! String || time == null) return null;
     final reason = json['offHoursReason'];
+    final missed = json['missedReason'];
     return PlanVisit(
       accountId: id,
       minutes: time,
       offHoursReason: reason is String ? reason : null,
+      outcome:
+          VisitOutcome.values
+              .where((o) => o.name == json['state'])
+              .firstOrNull ??
+          VisitOutcome.planned,
+      missedReason: missed is String && missed.trim().isNotEmpty
+          ? missed
+          : null,
     );
   }
 }
@@ -157,6 +181,22 @@ class PlanDay {
   /// Visits that count: none on training, leave or meeting days.
   List<PlanVisit> get countedVisits =>
       type == DayType.field ? visits : const [];
+
+  /// Straight-line kilometres from stop to stop, in visit order; stops
+  /// without a location are skipped. The BE has the road distance.
+  double km(Map<String, PlanAccount> accounts) {
+    var metres = 0.0;
+    PlanAccount? prev;
+    for (final v in countedVisits) {
+      final a = accounts[v.accountId];
+      if (a?.lat == null || a?.lng == null) continue;
+      if (prev != null) {
+        metres += distanceMeters(prev.lat!, prev.lng!, a!.lat!, a.lng!);
+      }
+      prev = a;
+    }
+    return metres / 1000;
+  }
 
   Map<String, Object?> toJson() => {
     'date': isoDate(date),
@@ -203,6 +243,10 @@ class WeekPlan {
 
   List<PlanVisit> get visits => [for (final d in days) ...d.countedVisits];
 
+  /// Straight-line kilometres of the whole week.
+  double km(Map<String, PlanAccount> accounts) =>
+      days.fold(0, (sum, d) => sum + d.km(accounts));
+
   /// The same week moved to start on [newStart] (copy week): day types,
   /// visits, times and reasons carry over day by day.
   WeekPlan copyTo(DateTime newStart) {
@@ -214,7 +258,7 @@ class WeekPlan {
           PlanDay(
             date: start.add(Duration(days: i)),
             type: days[i].type,
-            visits: days[i].visits,
+            visits: [for (final v in days[i].visits) v.copyWith()],
           ),
       ],
     );
@@ -359,6 +403,16 @@ class ManagerEdit {
       ],
     );
   }
+}
+
+/// The week number shown as "Week 50": the ISO week of the Monday in a
+/// Sunday-to-Thursday working week.
+int weekNumber(DateTime weekStart) {
+  final monday = dateOnly(weekStart).add(const Duration(days: 1));
+  final thursday = monday.add(Duration(days: 4 - monday.weekday));
+  final firstThursday = DateTime.utc(thursday.year, 1, 1);
+  final dayOfYear = thursday.difference(firstThursday).inDays;
+  return dayOfYear ~/ 7 + 1;
 }
 
 /// The Sunday that starts the working week containing [now].

@@ -231,29 +231,63 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('the three-week view shows last, this and next week', (
+  testWidgets('the week tabs show last, this and next week', (tester) async {
+    await openPlan(tester);
+    // Opens on next week, which has no plan yet.
+    expect(find.byKey(const Key('plan.empty')), findsOneWidget);
+    expect(find.byKey(const Key('plan.tabs')), findsOneWidget);
+
+    await tapKey(tester, 'plan.tab.last');
+    expect(find.byKey(const Key('plan.empty')), findsNothing);
+    expect(
+      find.text('Closed · 25 of 26 visits done, 1 missed with a reason'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('plan.stat.visits')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('plan.stat.visits'))).data,
+      '26',
+    );
+    await tapKey(tester, 'plan.week.last.day.1');
+    expect(find.byKey(const Key('plan.sheet')), findsOneWidget);
+    expect(find.byKey(const Key('plan.sheet.visit.0.done')), findsOneWidget);
+    expect(find.byKey(const Key('plan.sheet.visit.5.missed')), findsOneWidget);
+    expect(
+      find.textContaining('Clinic closed for a conference'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('plan.sheet.edit')),
+      findsNothing,
+      reason: 'past weeks are read-only',
+    );
+    tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+    await settle(tester);
+
+    await scrollToTop(tester);
+    await tapKey(tester, 'plan.tab.this');
+    expect(find.byKey(const Key('plan.week.this.banner')), findsOneWidget);
+    await tapKey(tester, 'plan.week.this.day.0');
+    expect(find.text('Dr. Salma Nabil'), findsOneWidget);
+    await closeApp(tester);
+  });
+
+  testWidgets('a day of next week opens its sheet with Edit day', (
     tester,
   ) async {
     await openPlan(tester);
-    await tapKey(tester, 'plan.threeWeeks');
-    Text status(String week) => tester.widget<Text>(
-      find.descendant(
-        of: find.byKey(Key('plan.week.$week.status')),
-        matching: find.byType(Text),
-      ),
-    );
-    expect(status('last').data, 'Approved');
-    expect(status('this').data, 'Approved');
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('plan.week.next.status')),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(status('next').data, 'No plan');
-    expect(find.byKey(const Key('plan.week.this.day.0')), findsOneWidget);
+    await tapKey(tester, 'plan.autoOptions');
+    await tapKey(tester, 'plan.option.use');
+    tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+    await settle(tester);
+    expect(find.byKey(const Key('plan.status.draft')), findsOneWidget);
+    expect(find.byKey(const Key('plan.stat.km')), findsOneWidget);
 
-    await tapKey(tester, 'plan.week.this.day.0');
-    expect(find.text('Dr. Salma Nabil'), findsOneWidget);
+    await tapKey(tester, 'plan.day.2');
+    expect(find.byKey(const Key('plan.sheet')), findsOneWidget);
+    expect(find.byKey(const Key('plan.sheet.visit.0.done')), findsNothing);
+    await tapKey(tester, 'plan.sheet.edit');
+    expect(find.byKey(const Key('plan.editor.review')), findsOneWidget);
     await closeApp(tester);
   });
 
@@ -291,14 +325,22 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('the three weeks in Arabic are right-to-left', (tester) async {
+  testWidgets('the week tabs in Arabic are right-to-left', (tester) async {
     await openPlan(tester, locale: const Locale('ar'));
     expect(find.text('انسخ هذا الأسبوع'), findsOneWidget);
-    await tapKey(tester, 'plan.threeWeeks');
-    final last = find.byKey(const Key('plan.week.last'));
-    expect(directionOf(tester, last), TextDirection.rtl);
+    final tabs = find.byKey(const Key('plan.tabs'));
+    expect(directionOf(tester, tabs), TextDirection.rtl);
     expect(find.text('الأسبوع الماضي'), findsOneWidget);
-    expect(find.text('معتمدة'), findsNWidgets(2));
+    // Last week sits on the right in Arabic.
+    expect(
+      tester.getCenter(find.byKey(const Key('plan.tab.last'))).dx,
+      greaterThan(tester.getCenter(find.byKey(const Key('plan.tab.next'))).dx),
+    );
+    await tapKey(tester, 'plan.tab.this');
+    expect(
+      find.text('معتمدة من مديرك ومقفلة؛ أضف زيارات غير مخططة من اليوم.'),
+      findsOneWidget,
+    );
     await closeApp(tester);
   });
 

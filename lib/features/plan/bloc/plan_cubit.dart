@@ -21,6 +21,7 @@ class PlanState {
     this.thisWeek,
     this.lastWeek,
     this.edit,
+    this.today,
   });
 
   /// The week being planned: the next working week.
@@ -51,6 +52,9 @@ class PlanState {
   /// dismissed yet.
   final ManagerEdit? edit;
 
+  /// Today's date, to mark today and the days already past.
+  final DateTime? today;
+
   /// Start of the current week.
   DateTime get thisWeekStart => weekStart.subtract(const Duration(days: 7));
 
@@ -77,6 +81,7 @@ class PlanState {
     thisWeek: thisWeek,
     lastWeek: lastWeek,
     edit: edit,
+    today: today,
   );
 }
 
@@ -87,7 +92,13 @@ class PlanCubit extends Cubit<PlanState> {
     required this._repo,
     required this._sync,
     DateTime Function()? clock,
-  }) : super(PlanState(weekStart: nextWeekStart((clock ?? DateTime.now)()))) {
+  }) : _clock = clock ?? DateTime.now,
+       super(
+         PlanState(
+           weekStart: nextWeekStart((clock ?? DateTime.now)()),
+           today: dateOnly((clock ?? DateTime.now)()),
+         ),
+       ) {
     final week = isoDate(state.weekStart);
     _subs.addAll([
       _repo.watchAccounts().listen((a) {
@@ -121,6 +132,7 @@ class PlanCubit extends Cubit<PlanState> {
 
   final PlanRepository _repo;
   final SyncCubit _sync;
+  final DateTime Function() _clock;
   final List<StreamSubscription<Object?>> _subs = [];
 
   Map<String, PlanAccount> _accounts = const {};
@@ -157,6 +169,7 @@ class PlanCubit extends Cubit<PlanState> {
       thisWeek: _thisWeek,
       lastWeek: _lastWeek,
       edit: edit != null && edit.at != _seenEdit ? edit : null,
+      today: dateOnly(_clock()),
     );
     if (draft != null) {
       emit(

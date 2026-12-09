@@ -528,5 +528,21 @@
   "notificationMinutesAgo": "{minutes, plural, =1{منذ دقيقة} =2{منذ دقيقتين} few{منذ {minutes} دقائق} other{منذ {minutes} دقيقة}}",
   "notificationHoursAgo": "{hours, plural, =1{منذ ساعة} =2{منذ ساعتين} few{منذ {hours} ساعات} other{منذ {hours} ساعة}}",
   "notificationYesterday": "أمس",
-  "notificationUnreadLabel": "غير مقروء"
+  "notificationUnreadLabel": "غير مقروء",
+  "planWeekTitle": "خطة الأسبوع {week}",
+  "planWeekTabs": "الأسبوع",
+  "planDayKm": "{km} كم",
+  "planDayDone": "تمت {count}",
+  "planWeekClosed": "مغلق · تمت {done} من {total} زيارة",
+  "planWeekMissed": "{count, plural, =1{زيارة فائتة بسبب} =2{زيارتان فائتتان بسبب} few{{count} زيارات فائتة بسبب} other{{count} زيارة فائتة بسبب}}",
+  "planWeekRunning": "معتمدة من مديرك ومقفلة؛ أضف زيارات غير مخططة من اليوم.",
+  "planWeekNone": "لا توجد خطة لهذا الأسبوع",
+  "planWeekNoneHelp": "تظهر الخطط هنا عندما تصل من مديرك.",
+  "planVisitDone": "تمت",
+  "planVisitMissed": "فائتة",
+  "planVisitNext": "التالية",
+  "planToday": "اليوم",
+  "planEditDay": "تعديل اليوم",
+  "planDaySheetTitle": "{day} · الأسبوع {week}",
+  "planNoVisitsThisDay": "لا زيارات في هذا اليوم."
 }

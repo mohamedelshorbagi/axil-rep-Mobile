@@ -3253,6 +3253,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unread'**
   String get notificationUnreadLabel;
+
+  /// No description provided for @planWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} plan'**
+  String planWeekTitle(int week);
+
+  /// No description provided for @planWeekTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get planWeekTabs;
+
+  /// No description provided for @planDayKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String planDayKm(String km);
+
+  /// No description provided for @planDayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String planDayDone(int count);
+
+  /// No description provided for @planWeekClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed · {done} of {total} visits done'**
+  String planWeekClosed(int done, int total);
+
+  /// No description provided for @planWeekMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 missed with a reason} other{{count} missed with a reason}}'**
+  String planWeekMissed(int count);
+
+  /// No description provided for @planWeekRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved by your manager. Locked; add unplanned visits from Today.'**
+  String get planWeekRunning;
+
+  /// No description provided for @planWeekNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan for this week'**
+  String get planWeekNone;
+
+  /// No description provided for @planWeekNoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans show here once your manager has them.'**
+  String get planWeekNoneHelp;
+
+  /// No description provided for @planVisitDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get planVisitDone;
+
+  /// No description provided for @planVisitMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get planVisitMissed;
+
+  /// No description provided for @planVisitNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get planVisitNext;
+
+  /// No description provided for @planToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get planToday;
+
+  /// No description provided for @planEditDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit day'**
+  String get planEditDay;
+
+  /// No description provided for @planDaySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} · week {week}'**
+  String planDaySheetTitle(String day, int week);
+
+  /// No description provided for @planNoVisitsThisDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits on this day.'**
+  String get planNoVisitsThisDay;
 }
 
 class _AppLocalizationsDelegate

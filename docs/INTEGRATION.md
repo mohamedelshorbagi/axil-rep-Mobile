@@ -114,7 +114,7 @@ The plan uses the sync contract above, so it works offline:
 
 Additions PROPOSED by AXILR-138 (G6, to be confirmed by [BE] AXILR-137):
 - **Route options** should come ordered by road distance, shortest first. The app also sorts them by `km` and labels the first one "Shortest route".
-- **Three-week view:** the pull keeps the `plan` records of the previous, current and next week. The app shows them read-only, side by side.
+- **Three-week view:** the pull keeps the `plan` records of the previous, current and next week. Since AXILR-179 the Plan tab shows them as Last week, This week and Next week tabs; the past two are read-only.
 - **Copy week** happens on the phone: this week's plan, moved seven days, becomes next week's draft and is submitted as usual with `plan.submit`. No endpoint is needed.
 - **Manager edits:** when the manager changes a plan, its `plan` record carries `managerEdit`:
   - `{ "at": UTC ISO 8601, "note": optional text, "changes": [ { "date": "YYYY-MM-DD", "accountId", "change": "added" | "removed" | "moved", "from": "HH:mm", "to": "HH:mm" } ] }`;
@@ -122,12 +122,16 @@ Additions PROPOSED by AXILR-138 (G6, to be confirmed by [BE] AXILR-137):
   - `at` identifies the edit: the app shows a notice until the rep taps "Got it", and remembers that per week in `sync_meta` (cleared on sign-out);
   - the push notification for the edit belongs to the notification task (AXILR-121).
 
+Additions PROPOSED by AXILR-179 (Plan tab week tabs, to be confirmed by the [BE] weekly plan endpoints):
+- **Visit outcome:** in the pulled `plan` records of the current and past weeks, each visit may carry `"state": "done" | "missed"` and, for a missed one, `"missedReason"`. A visit without `state` is still planned. The Plan tab counts done and missed visits per week and per day from it and marks the next visit of today.
+- **Distance:** the app shows straight-line kilometres between consecutive stops that have a location. If the BE has the road distance per day or week, it can send it in the `plan` record later; nothing depends on it yet.
+
 Mock backend:
 - The first pull returns nine invented accounts (`MockBackend.demoAccounts`).
 - `plan.submit` is stored as the week's `plan` record.
 - `GET /plans/options` returns two routes. Tuesday has one visit outside its doctor's hours, so the flag shows.
 - `POST /demo/plans/decide` (demo only, behind the plan screen's "Demo" buttons) approves the plan or sends it back.
-- The first pull also brings approved plans for the current and the previous week (AXILR-138).
+- The first pull also brings approved plans for the current and the previous week (AXILR-138). Their visits before now are `done`, except the last visit of the second day, which is `missed` with a reason (AXILR-179).
 - `POST /demo/plans/edit` (demo only) plays the manager: it removes one visit, moves one by an hour, adds Dr. Dalia Fathy, approves the plan and fills `managerEdit`.
 - The mock forgets everything when the app restarts, while the phone keeps its pull cursor. After a restart, sign out and in again to see the demo doctors.
 
