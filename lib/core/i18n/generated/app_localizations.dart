@@ -1202,12 +1202,6 @@ abstract class AppLocalizations {
   /// **'Finish visit'**
   String get visitFinish;
 
-  /// No description provided for @visitSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Visit saved. It syncs when you have signal.'**
-  String get visitSaved;
-
   /// No description provided for @visitRatingHelp.
   ///
   /// In en, this message translates to:
@@ -2653,6 +2647,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time per slide saved to this visit'**
   String get deckSaved;
+
+  /// No description provided for @visitSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples given'**
+  String get visitSamples;
+
+  /// No description provided for @visitSamplesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get visitSamplesAdd;
+
+  /// No description provided for @visitSamplesNoBag.
+  ///
+  /// In en, this message translates to:
+  /// **'No samples in your bag.'**
+  String get visitSamplesNoBag;
+
+  /// No description provided for @visitSamplesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No samples handed out yet.'**
+  String get visitSamplesNone;
+
+  /// No description provided for @samplesLeftInBag.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left in your bag'**
+  String samplesLeftInBag(int count);
+
+  /// No description provided for @visitSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor\'s signature'**
+  String get visitSignature;
+
+  /// No description provided for @visitSignedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by {name} · {time}'**
+  String visitSignedAt(String name, String time);
+
+  /// No description provided for @visitSignatureNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed for every sample handed out'**
+  String get visitSignatureNeeded;
+
+  /// No description provided for @visitSignatureCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect'**
+  String get visitSignatureCollect;
+
+  /// No description provided for @finishUnsigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect the doctor\'s signature for the samples.'**
+  String get finishUnsigned;
+
+  /// No description provided for @signatureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor\'s signature'**
+  String get signatureTitle;
+
+  /// No description provided for @signatureClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get signatureClear;
+
+  /// No description provided for @signatureHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} signs for {units} sample units.'**
+  String signatureHelp(String name, int units);
+
+  /// No description provided for @signatureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign here'**
+  String get signatureHint;
+
+  /// No description provided for @signatureSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save signature'**
+  String get signatureSave;
+
+  /// No description provided for @summaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit saved'**
+  String get summaryTitle;
+
+  /// No description provided for @summaryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · done'**
+  String summaryDone(String name);
+
+  /// No description provided for @summarySavedSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'{units} sample units recorded and taken from your bag. Saved on the phone; it syncs when you have signal.'**
+  String summarySavedSamples(int units);
+
+  /// No description provided for @summarySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the phone; it syncs when you have signal.'**
+  String get summarySaved;
+
+  /// No description provided for @summaryMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min in the clinic'**
+  String summaryMinutes(int minutes);
+
+  /// No description provided for @summaryCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in {time}'**
+  String summaryCheckedIn(String time);
+
+  /// No description provided for @summaryCheckedInAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in {time} · {distance} m'**
+  String summaryCheckedInAt(String time, int distance);
+
+  /// No description provided for @summaryUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sample units'**
+  String summaryUnits(int count);
+
+  /// No description provided for @summaryVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} voice notes'**
+  String summaryVoice(int count);
+
+  /// No description provided for @summaryBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to today'**
+  String get summaryBack;
+
+  /// No description provided for @samplesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My samples'**
+  String get samplesTitle;
+
+  /// No description provided for @samplesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s allocation'**
+  String get samplesSubtitle;
+
+  /// No description provided for @samplesUnitsLeftOf.
+  ///
+  /// In en, this message translates to:
+  /// **'units left of {total}'**
+  String samplesUnitsLeftOf(int total);
+
+  /// No description provided for @samplesGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given {count}'**
+  String samplesGiven(int count);
+
+  /// No description provided for @samplesInBag.
+  ///
+  /// In en, this message translates to:
+  /// **'In your bag {count}'**
+  String samplesInBag(int count);
+
+  /// No description provided for @samplesLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low: {products}.'**
+  String samplesLow(String products);
+
+  /// No description provided for @samplesRequestWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent: {qty} × {product}. Waiting for your manager.'**
+  String samplesRequestWaiting(int qty, String product);
+
+  /// No description provided for @samplesRequestMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Request more samples'**
+  String get samplesRequestMore;
+
+  /// No description provided for @samplesInYourBag.
+  ///
+  /// In en, this message translates to:
+  /// **'In your bag'**
+  String get samplesInYourBag;
+
+  /// No description provided for @samplesRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent handouts'**
+  String get samplesRecent;
+
+  /// No description provided for @samplesNoHandouts.
+  ///
+  /// In en, this message translates to:
+  /// **'No samples handed out yet.'**
+  String get samplesNoHandouts;
+
+  /// No description provided for @samplesOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On the phone'**
+  String get samplesOnPhone;
+
+  /// No description provided for @samplesSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get samplesSigned;
+
+  /// No description provided for @samplesBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch}'**
+  String samplesBatch(String batch);
+
+  /// No description provided for @samplesExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'exp {date}'**
+  String samplesExpiry(String date);
+
+  /// No description provided for @samplesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String samplesOf(int total);
+
+  /// No description provided for @samplesRequestQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get samplesRequestQty;
+
+  /// No description provided for @samplesRequestQtyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 9999 units.'**
+  String get samplesRequestQtyError;
+
+  /// No description provided for @samplesRequestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get samplesRequestNote;
+
+  /// No description provided for @samplesRequestSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to my manager'**
+  String get samplesRequestSend;
+
+  /// No description provided for @samplesRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your manager.'**
+  String get samplesRequestSent;
 }
 
 class _AppLocalizationsDelegate

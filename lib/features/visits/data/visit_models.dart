@@ -237,6 +237,51 @@ class Reminder {
   }
 }
 
+/// The doctor's signature for the samples handed out (AXILR-169): the
+/// strokes drawn on the pad, each point scaled to 0..1 of the pad's width
+/// and height, so the BE can draw it at any size.
+@immutable
+class Signature {
+  const Signature({required this.at, required this.strokes});
+
+  final DateTime at;
+  final List<List<Offset>> strokes;
+
+  bool get isEmpty => strokes.every((s) => s.isEmpty);
+
+  static double _round(double v) => (v.clamp(0, 1) * 1000).round() / 1000;
+
+  /// Each stroke as a flat list: x1, y1, x2, y2, ...
+  Map<String, Object?> toJson() => {
+    'at': at.toUtc().toIso8601String(),
+    'strokes': [
+      for (final s in strokes)
+        [
+          for (final p in s) ...[_round(p.dx), _round(p.dy)],
+        ],
+    ],
+  };
+
+  static Signature? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final at = DateTime.tryParse('${json['at']}');
+    final raw = json['strokes'];
+    if (at == null || raw is! List<Object?>) return null;
+    final strokes = <List<Offset>>[
+      for (final s in raw)
+        if (s case final List<Object?> l)
+          [
+            for (var i = 0; i + 1 < l.length; i += 2)
+              if (l[i] case final num x)
+                if (l[i + 1] case final num y)
+                  Offset(x.toDouble(), y.toDouble()),
+          ],
+    ];
+    final signature = Signature(at: at, strokes: strokes);
+    return signature.isEmpty ? null : signature;
+  }
+}
+
 /// A visit the rep is doing or did today, kept on the phone.
 @immutable
 class VisitRecord {
@@ -256,6 +301,8 @@ class VisitRecord {
     this.requests = const [],
     this.reminders = const [],
     this.slideSeconds = const {},
+    this.samples = const {},
+    this.signature,
   });
 
   /// Client-generated ID; the queued operations carry it.
@@ -285,6 +332,15 @@ class VisitRecord {
   /// Seconds on each slide of the deck presented, per product (AXILR-112).
   final Map<String, List<int>> slideSeconds;
 
+  /// Sample units handed out per product (AXILR-169). A product added with
+  /// 0 is shown in the visit but not sent.
+  final Map<String, int> samples;
+
+  /// The doctor's signature; needed when any sample is handed out.
+  final Signature? signature;
+
+  int get sampleUnits => samples.values.fold(0, (a, b) => a + (b > 0 ? b : 0));
+
   bool get done => finishedAt != null;
   bool get unplanned => scheduledId == null;
 
@@ -306,6 +362,8 @@ class VisitRecord {
     List<DoctorRequest>? requests,
     List<Reminder>? reminders,
     Map<String, List<int>>? slideSeconds,
+    Map<String, int>? samples,
+    Signature? Function()? signature,
   }) => VisitRecord(
     id: id,
     day: day,
@@ -322,6 +380,8 @@ class VisitRecord {
     requests: requests ?? this.requests,
     reminders: reminders ?? this.reminders,
     slideSeconds: slideSeconds ?? this.slideSeconds,
+    samples: samples ?? this.samples,
+    signature: signature == null ? this.signature : signature(),
   );
 
   Map<String, Object?> toJson() => {
@@ -340,6 +400,8 @@ class VisitRecord {
     'requests': [for (final r in requests) r.toJson()],
     'reminders': [for (final r in reminders) r.toJson()],
     'slideSeconds': slideSeconds,
+    'samples': samples,
+    'signature': signature?.toJson(),
   };
 
   static VisitRecord? fromJson(Object? json) {
@@ -393,6 +455,12 @@ class VisitRecord {
                   if (s is int && s >= 0) s,
               ],
       },
+      samples: {
+        if (json['samples'] case final Map<String, Object?> m)
+          for (final e in m.entries)
+            if (e.value case final int q when q >= 0) e.key: q,
+      },
+      signature: Signature.fromJson(json['signature']),
     );
   }
 }

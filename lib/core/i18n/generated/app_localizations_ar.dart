@@ -685,9 +685,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get visitFinish => 'إنهاء الزيارة';
 
   @override
-  String get visitSaved => 'تم حفظ الزيارة. ستتم المزامنة عند توفر الشبكة.';
-
-  @override
   String get visitRatingHelp => 'قيّم كل منتج قدّمته من 1 إلى 5 نجوم.';
 
   @override
@@ -1540,4 +1537,179 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deckSaved => 'تم حفظ وقت كل شريحة في الزيارة';
+
+  @override
+  String get visitSamples => 'العينات المسلّمة';
+
+  @override
+  String get visitSamplesAdd => 'إضافة منتج';
+
+  @override
+  String get visitSamplesNoBag => 'لا توجد عينات في حقيبتك.';
+
+  @override
+  String get visitSamplesNone => 'لم تُسلَّم عينات بعد.';
+
+  @override
+  String samplesLeftInBag(int count) {
+    return 'متبقي $count في حقيبتك';
+  }
+
+  @override
+  String get visitSignature => 'توقيع الطبيب';
+
+  @override
+  String visitSignedAt(String name, String time) {
+    return 'وقّع $name · $time';
+  }
+
+  @override
+  String get visitSignatureNeeded => 'مطلوب لكل عينة يتم تسليمها';
+
+  @override
+  String get visitSignatureCollect => 'تحصيل';
+
+  @override
+  String get finishUnsigned => 'احصل على توقيع الطبيب على العينات.';
+
+  @override
+  String get signatureTitle => 'توقيع الطبيب';
+
+  @override
+  String get signatureClear => 'مسح';
+
+  @override
+  String signatureHelp(String name, int units) {
+    return 'يوقّع $name على $units وحدة عينات.';
+  }
+
+  @override
+  String get signatureHint => 'وقّع هنا';
+
+  @override
+  String get signatureSave => 'حفظ التوقيع';
+
+  @override
+  String get summaryTitle => 'تم حفظ الزيارة';
+
+  @override
+  String summaryDone(String name) {
+    return '$name · تمت';
+  }
+
+  @override
+  String summarySavedSamples(int units) {
+    return 'تم تسجيل $units وحدة عينات وخصمها من حقيبتك. محفوظة على الهاتف وستتم المزامنة عند توفر الشبكة.';
+  }
+
+  @override
+  String get summarySaved =>
+      'محفوظة على الهاتف وستتم المزامنة عند توفر الشبكة.';
+
+  @override
+  String summaryMinutes(int minutes) {
+    return '$minutes دقيقة في العيادة';
+  }
+
+  @override
+  String summaryCheckedIn(String time) {
+    return 'الوصول $time';
+  }
+
+  @override
+  String summaryCheckedInAt(String time, int distance) {
+    return 'الوصول $time · $distance م';
+  }
+
+  @override
+  String summaryUnits(int count) {
+    return '$count وحدة عينات';
+  }
+
+  @override
+  String summaryVoice(int count) {
+    return '$count ملاحظات صوتية';
+  }
+
+  @override
+  String get summaryBack => 'العودة إلى اليوم';
+
+  @override
+  String get samplesTitle => 'عيناتي';
+
+  @override
+  String get samplesSubtitle => 'حصة هذا الشهر';
+
+  @override
+  String samplesUnitsLeftOf(int total) {
+    return 'وحدة متبقية من $total';
+  }
+
+  @override
+  String samplesGiven(int count) {
+    return 'تم توزيع $count';
+  }
+
+  @override
+  String samplesInBag(int count) {
+    return 'في الحقيبة $count';
+  }
+
+  @override
+  String samplesLow(String products) {
+    return 'على وشك النفاد: $products.';
+  }
+
+  @override
+  String samplesRequestWaiting(int qty, String product) {
+    return 'تم إرسال الطلب: $qty × $product. بانتظار مديرك.';
+  }
+
+  @override
+  String get samplesRequestMore => 'طلب عينات إضافية';
+
+  @override
+  String get samplesInYourBag => 'في حقيبتك';
+
+  @override
+  String get samplesRecent => 'آخر التسليمات';
+
+  @override
+  String get samplesNoHandouts => 'لم تُسلَّم عينات بعد.';
+
+  @override
+  String get samplesOnPhone => 'على الهاتف';
+
+  @override
+  String get samplesSigned => 'موقّع';
+
+  @override
+  String samplesBatch(String batch) {
+    return 'تشغيلة $batch';
+  }
+
+  @override
+  String samplesExpiry(String date) {
+    return 'صلاحية $date';
+  }
+
+  @override
+  String samplesOf(int total) {
+    return 'من $total';
+  }
+
+  @override
+  String get samplesRequestQty => 'الوحدات';
+
+  @override
+  String get samplesRequestQtyError => 'أدخل من 1 إلى 9999 وحدة.';
+
+  @override
+  String get samplesRequestNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get samplesRequestSend => 'إرسال للمدير';
+
+  @override
+  String get samplesRequestSent => 'أُرسل إلى مديرك.';
 }

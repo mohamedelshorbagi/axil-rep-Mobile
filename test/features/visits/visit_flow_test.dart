@@ -136,10 +136,15 @@ void main() {
 
     world.offline = true; // keep the queue visible for the assertions
     await tapKey(tester, 'visit.finish');
+    // The summary (MR-11) replaces the visit.
+    expect(find.text('Dr. Salma Nabil · done'), findsOneWidget);
     expect(
-      find.text('Visit saved. It syncs when you have signal.'),
+      find.text('Saved on the phone; it syncs when you have signal.'),
       findsOneWidget,
     );
+    expect(find.text('Cardiora'), findsOneWidget);
+    expect(find.text('1 voice notes'), findsOneWidget);
+    await tapKey(tester, 'summary.done');
     await scrollToTop(tester);
     expect(find.text('1 of 5 visits done'), findsOneWidget);
 
@@ -220,6 +225,7 @@ void main() {
     await tapKey(tester, 'visit.checkIn');
     await present(tester);
     await tapKey(tester, 'visit.finish');
+    await tapKey(tester, 'summary.done');
     expect(pending().map((o) => o.$1), [
       VisitRepository.checkInKind,
       VisitRepository.reportKind,
@@ -249,6 +255,7 @@ void main() {
     await tapKey(tester, 'visit.farConfirm');
     await present(tester, 'lipovan', 5);
     await tapKey(tester, 'visit.finish');
+    await tapKey(tester, 'summary.done');
     await scrollToTop(tester);
     expect(find.text('1 of 6 visits done'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -345,6 +352,7 @@ void main() {
     expect(find.byKey(const Key('visit.reminder.0')), findsOne);
 
     await tapKey(tester, 'visit.finish');
+    await tapKey(tester, 'summary.done');
     final ops = pending();
     final report = ops.firstWhere((o) => o.$1 == VisitRepository.reportKind);
     expect(report.$2['jointVisit'], isTrue);

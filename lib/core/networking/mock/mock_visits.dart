@@ -331,6 +331,7 @@ extension on MockBackend {
     if (!kinds.contains(kind)) return null;
     // Doctor requests in a report become open `doctor_request` records the
     // office follows up (AXILR-136).
+    if (kind == 'visit.report') _samplesFromReport(payload);
     if (kind == 'visit.report' && payload['requests'] is List<Object?>) {
       for (final r in payload['requests']! as List<Object?>) {
         if (r is! Map<String, Object?>) continue;

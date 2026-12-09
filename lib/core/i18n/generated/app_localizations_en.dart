@@ -681,9 +681,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitFinish => 'Finish visit';
 
   @override
-  String get visitSaved => 'Visit saved. It syncs when you have signal.';
-
-  @override
   String get visitRatingHelp =>
       'Rate each product you presented, 1 to 5 stars.';
 
@@ -1530,4 +1527,180 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deckSaved => 'Time per slide saved to this visit';
+
+  @override
+  String get visitSamples => 'Samples given';
+
+  @override
+  String get visitSamplesAdd => 'Add product';
+
+  @override
+  String get visitSamplesNoBag => 'No samples in your bag.';
+
+  @override
+  String get visitSamplesNone => 'No samples handed out yet.';
+
+  @override
+  String samplesLeftInBag(int count) {
+    return '$count left in your bag';
+  }
+
+  @override
+  String get visitSignature => 'Doctor\'s signature';
+
+  @override
+  String visitSignedAt(String name, String time) {
+    return 'Signed by $name · $time';
+  }
+
+  @override
+  String get visitSignatureNeeded => 'Needed for every sample handed out';
+
+  @override
+  String get visitSignatureCollect => 'Collect';
+
+  @override
+  String get finishUnsigned =>
+      'Collect the doctor\'s signature for the samples.';
+
+  @override
+  String get signatureTitle => 'Doctor\'s signature';
+
+  @override
+  String get signatureClear => 'Clear';
+
+  @override
+  String signatureHelp(String name, int units) {
+    return '$name signs for $units sample units.';
+  }
+
+  @override
+  String get signatureHint => 'Sign here';
+
+  @override
+  String get signatureSave => 'Save signature';
+
+  @override
+  String get summaryTitle => 'Visit saved';
+
+  @override
+  String summaryDone(String name) {
+    return '$name · done';
+  }
+
+  @override
+  String summarySavedSamples(int units) {
+    return '$units sample units recorded and taken from your bag. Saved on the phone; it syncs when you have signal.';
+  }
+
+  @override
+  String get summarySaved =>
+      'Saved on the phone; it syncs when you have signal.';
+
+  @override
+  String summaryMinutes(int minutes) {
+    return '$minutes min in the clinic';
+  }
+
+  @override
+  String summaryCheckedIn(String time) {
+    return 'Checked in $time';
+  }
+
+  @override
+  String summaryCheckedInAt(String time, int distance) {
+    return 'Checked in $time · $distance m';
+  }
+
+  @override
+  String summaryUnits(int count) {
+    return '$count sample units';
+  }
+
+  @override
+  String summaryVoice(int count) {
+    return '$count voice notes';
+  }
+
+  @override
+  String get summaryBack => 'Back to today';
+
+  @override
+  String get samplesTitle => 'My samples';
+
+  @override
+  String get samplesSubtitle => 'This month\'s allocation';
+
+  @override
+  String samplesUnitsLeftOf(int total) {
+    return 'units left of $total';
+  }
+
+  @override
+  String samplesGiven(int count) {
+    return 'Given $count';
+  }
+
+  @override
+  String samplesInBag(int count) {
+    return 'In your bag $count';
+  }
+
+  @override
+  String samplesLow(String products) {
+    return 'Running low: $products.';
+  }
+
+  @override
+  String samplesRequestWaiting(int qty, String product) {
+    return 'Request sent: $qty × $product. Waiting for your manager.';
+  }
+
+  @override
+  String get samplesRequestMore => 'Request more samples';
+
+  @override
+  String get samplesInYourBag => 'In your bag';
+
+  @override
+  String get samplesRecent => 'Recent handouts';
+
+  @override
+  String get samplesNoHandouts => 'No samples handed out yet.';
+
+  @override
+  String get samplesOnPhone => 'On the phone';
+
+  @override
+  String get samplesSigned => 'Signed';
+
+  @override
+  String samplesBatch(String batch) {
+    return 'Batch $batch';
+  }
+
+  @override
+  String samplesExpiry(String date) {
+    return 'exp $date';
+  }
+
+  @override
+  String samplesOf(int total) {
+    return 'of $total';
+  }
+
+  @override
+  String get samplesRequestQty => 'Units';
+
+  @override
+  String get samplesRequestQtyError => 'Enter 1 to 9999 units.';
+
+  @override
+  String get samplesRequestNote => 'Note (optional)';
+
+  @override
+  String get samplesRequestSend => 'Send to my manager';
+
+  @override
+  String get samplesRequestSent => 'Sent to your manager.';
 }

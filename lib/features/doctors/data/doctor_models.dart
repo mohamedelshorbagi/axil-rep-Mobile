@@ -299,7 +299,7 @@ class PastVisit {
   }
 
   /// A visit finished on the phone, with the time per slide of each deck
-  /// presented. Samples come with AXILR-169.
+  /// presented and the samples handed out.
   factory PastVisit.fromRecord(VisitRecord r, {required bool waiting}) {
     final checkIn = r.checkIn, finished = r.finishedAt!;
     final at = checkIn?.at.toLocal();
@@ -337,6 +337,15 @@ class PastVisit {
         _ => null,
       },
       voiceSeconds: voice > 0 ? voice : null,
+      samplesGiven: [
+        for (final e in r.samples.entries)
+          if (e.value > 0)
+            GivenSample(
+              productId: e.key,
+              qty: e.value,
+              signed: r.signature != null,
+            ),
+      ],
     );
   }
 }
