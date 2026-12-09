@@ -517,5 +517,16 @@
   "expenseReceipt": "صورة الإيصال",
   "expenseNeedReceipt": "أضف صورة الإيصال.",
   "expenseSend": "إرسال للاعتماد",
-  "expenseSent": "تم حفظ المصروف ويُرسل إلى مديرك عند توفر الشبكة."
+  "expenseSent": "تم حفظ المصروف ويُرسل إلى مديرك عند توفر الشبكة.",
+  "notificationsTitle": "الإشعارات",
+  "notificationsEmpty": "لا توجد إشعارات",
+  "notificationsEmptyHelp": "تظهر هنا الاعتمادات والمرتجعات ورسائل مديرك.",
+  "notificationsReadAll": "تعليم الكل كمقروء",
+  "notificationsUnread": "{count, plural, =1{إشعار غير مقروء} =2{إشعاران غير مقروءين} few{{count} إشعارات غير مقروءة} other{{count} إشعارًا غير مقروء}}",
+  "notificationsBell": "{count, plural, =0{الإشعارات} =1{الإشعارات، واحد غير مقروء} other{الإشعارات، {count} غير مقروءة}}",
+  "notificationJustNow": "الآن",
+  "notificationMinutesAgo": "{minutes, plural, =1{منذ دقيقة} =2{منذ دقيقتين} few{منذ {minutes} دقائق} other{منذ {minutes} دقيقة}}",
+  "notificationHoursAgo": "{hours, plural, =1{منذ ساعة} =2{منذ ساعتين} few{منذ {hours} ساعات} other{منذ {hours} ساعة}}",
+  "notificationYesterday": "أمس",
+  "notificationUnreadLabel": "غير مقروء"
 }

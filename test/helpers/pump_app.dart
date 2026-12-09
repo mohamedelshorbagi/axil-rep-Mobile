@@ -6,6 +6,7 @@ import 'package:axil_rep_mobile/features/plan/data/plan_repository.dart';
 import 'package:axil_rep_mobile/features/deliveries/sales_services.dart';
 import 'package:axil_rep_mobile/features/visits/visit_services.dart';
 import 'package:axil_rep_mobile/features/work/work_services.dart';
+import 'package:axil_rep_mobile/features/notifications/data/notification_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +25,7 @@ Future<SyncCubit> pumpFieldApp(
   VisitServices? visits,
   SalesServices? sales,
   WorkServices? work,
+  NotificationRepository? notifications,
   bool demoTools = false,
 }) async {
   final syncCubit = sync ?? testSyncCubit(cubit);
@@ -36,6 +38,7 @@ Future<SyncCubit> pumpFieldApp(
       visits: visits,
       sales: sales,
       work: work,
+      notifications: notifications,
       locale: locale,
       showMockBanner: demoTools,
     ),

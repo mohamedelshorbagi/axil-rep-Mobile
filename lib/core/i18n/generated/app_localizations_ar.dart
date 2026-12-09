@@ -1877,4 +1877,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get expenseSent => 'تم حفظ المصروف ويُرسل إلى مديرك عند توفر الشبكة.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsEmpty => 'لا توجد إشعارات';
+
+  @override
+  String get notificationsEmptyHelp =>
+      'تظهر هنا الاعتمادات والمرتجعات ورسائل مديرك.';
+
+  @override
+  String get notificationsReadAll => 'تعليم الكل كمقروء';
+
+  @override
+  String notificationsUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إشعارًا غير مقروء',
+      few: '$count إشعارات غير مقروءة',
+      two: 'إشعاران غير مقروءين',
+      one: 'إشعار غير مقروء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsBell(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الإشعارات، $count غير مقروءة',
+      one: 'الإشعارات، واحد غير مقروء',
+      zero: 'الإشعارات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationJustNow => 'الآن';
+
+  @override
+  String notificationMinutesAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'منذ $minutes دقيقة',
+      few: 'منذ $minutes دقائق',
+      two: 'منذ دقيقتين',
+      one: 'منذ دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationHoursAgo(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'منذ $hours ساعة',
+      few: 'منذ $hours ساعات',
+      two: 'منذ ساعتين',
+      one: 'منذ ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationYesterday => 'أمس';
+
+  @override
+  String get notificationUnreadLabel => 'غير مقروء';
 }

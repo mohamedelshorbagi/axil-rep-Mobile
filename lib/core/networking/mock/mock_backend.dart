@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 part 'mock_doctors.dart';
+part 'mock_notifications.dart';
 part 'mock_plans.dart';
 part 'mock_sales.dart';
 part 'mock_samples.dart';
@@ -60,6 +61,7 @@ class MockBackend {
       _seedDoctors();
       _seedSamples();
       _seedWork();
+      _seedNotifications();
     }
   }
 
@@ -252,6 +254,7 @@ class MockBackend {
               _salesChange(kind, payload) ??
               _samplesChange(kind, payload) ??
               _workChange(kind, payload) ??
+              _notificationChange(kind, payload) ??
               _changeFor(clientId, kind, payload),
         );
         results.add({'clientId': clientId, 'status': 'applied'});

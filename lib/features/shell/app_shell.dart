@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,8 @@ import '../../core/auth/field_role.dart';
 import '../../core/auth/session.dart';
 import '../../core/config/branding_cubit.dart';
 import '../../core/i18n/generated/app_localizations.dart';
+import '../../core/push/push_service.dart';
+import '../../core/sync/sync_cubit.dart';
 import '../../shared/widgets/field_tab_bar.dart';
 import '../plan/data/plan_repository.dart';
 import '../plan/view/plan_screen.dart';
@@ -18,6 +22,13 @@ import '../samples/view/samples_tab.dart';
 import '../visits/view/today_tab.dart';
 import '../visits/visit_services.dart';
 import '../work/work_services.dart';
+import '../work/view/expenses_screen.dart';
+import '../work/view/targets_screen.dart';
+import '../doctors/bloc/doctors_cubit.dart';
+import '../doctors/view/past_visit_screen.dart';
+import '../notifications/data/notification_models.dart';
+import '../notifications/data/notification_repository.dart';
+import '../notifications/view/notifications_screen.dart';
 import '../sync/view/sync_status_button.dart';
 import 'more_tab.dart';
 import 'shell_tab.dart';
@@ -32,6 +43,7 @@ class AppShell extends StatefulWidget {
     this.visits,
     this.sales,
     this.work,
+    this.notifications,
   });
 
   final Session session;
@@ -51,12 +63,98 @@ class AppShell extends StatefulWidget {
   /// My targets and expenses (AXILR-115); null hides them.
   final WorkServices? work;
 
+  /// Notification inbox, bell and push (AXILR-121); null hides them.
+  final NotificationRepository? notifications;
+
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
   int _index = 0;
+  StreamSubscription<PushEvent>? _push;
+
+  @override
+  void initState() {
+    super.initState();
+    // A notification brings new data: pull it now. A tapped one opens the
+    // inbox.
+    _push = widget.notifications?.push.events.listen((event) {
+      if (!mounted) return;
+      unawaited(context.read<SyncCubit>().syncNow());
+      if (event is PushOpened) _openInbox();
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_push?.cancel());
+    super.dispose();
+  }
+
+  String get _roleCode => widget.session.activeRole.code;
+
+  void _openInbox() {
+    final repo = widget.notifications;
+    if (repo == null) return;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => NotificationsScreen(
+            repository: repo,
+            roleCode: _roleCode,
+            onOpen: _openLink,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Opens what a notification is about: a tab, or a screen over the inbox.
+  void _openLink(BuildContext context, NotificationLink link) {
+    final navigator = Navigator.of(context);
+    void push(Widget screen) => unawaited(
+      navigator.push(MaterialPageRoute<void>(builder: (_) => screen)),
+    );
+    void showTab(ShellTab tab) {
+      final config = this.context.read<BrandingCubit>().state.config;
+      final tabs = ShellTab.forRole(widget.session.activeRole, config: config);
+      final i = tabs.indexOf(tab);
+      if (i < 0) return;
+      navigator.popUntil((r) => r.isFirst);
+      setState(() => _index = i);
+    }
+
+    switch (link.target) {
+      case NotificationTarget.plan:
+        showTab(ShellTab.plan);
+      case NotificationTarget.deliveries:
+        showTab(ShellTab.deliveries);
+      case NotificationTarget.returns:
+        showTab(ShellTab.returns);
+      case NotificationTarget.expenses:
+        if (widget.work case final work?) {
+          push(ExpensesScreen(services: work));
+        }
+      case NotificationTarget.targets:
+        if (widget.work case final work?) {
+          push(TargetsScreen(services: work, roleCode: _roleCode));
+        }
+      case NotificationTarget.visit:
+        if (widget.visits?.doctors case final doctors?) {
+          final sync = context.read<SyncCubit>();
+          push(
+            BlocProvider(
+              create: (_) => DoctorsCubit(repo: doctors, sync: sync),
+              child: PastVisitScreen(
+                doctorId: link.doctorId!,
+                visitId: link.id!,
+              ),
+            ),
+          );
+        }
+    }
+  }
 
   @override
   void didUpdateWidget(AppShell old) {
@@ -76,7 +174,15 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       appBar: AppBar(
         title: Text(tab.label(l10n)),
-        actions: [SyncStatusButton(demoTools: widget.demoTools)],
+        actions: [
+          if (widget.notifications case final repo?)
+            NotificationsBell(
+              repository: repo,
+              roleCode: _roleCode,
+              onPressed: _openInbox,
+            ),
+          SyncStatusButton(demoTools: widget.demoTools),
+        ],
       ),
       body: switch (tab) {
         ShellTab.more => MoreTab(
@@ -84,6 +190,8 @@ class _AppShellState extends State<AppShell> {
           demoTools: widget.demoTools,
           visits: widget.visits,
           work: widget.work,
+          notifications: widget.notifications,
+          onOpenNotifications: _openInbox,
         ),
         ShellTab.today
             when widget.visits != null &&
