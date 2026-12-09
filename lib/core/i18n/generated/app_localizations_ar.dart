@@ -1150,7 +1150,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'عُدّ العبوات على الرف. اترك – للمنتج الذي لم تعدّه.';
 
   @override
-  String get visitNotCounted => 'لم يُعدّ';
+  String get visitNotCounted => 'لم يُحسب';
 
   @override
   String get visitNotOnShelf => 'غير موجود على الرف';
@@ -1712,4 +1712,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get samplesRequestSent => 'أُرسل إلى مديرك.';
+
+  @override
+  String get visitAvailability => 'المنتجات المتوفرة';
+
+  @override
+  String get visitPharmacistFeedback => 'رأي الصيدلي';
+
+  @override
+  String pharmacyLinkedTo(String doctors) {
+    return 'مرتبطة بـ $doctors';
+  }
+
+  @override
+  String get historyTitle => 'سجل الزيارات';
+
+  @override
+  String get historySearch => 'ابحث عن طبيب';
+
+  @override
+  String get historyAll => 'الكل';
+
+  @override
+  String get historyWeek => 'آخر 7 أيام';
+
+  @override
+  String get historyMonth => 'آخر 30 يومًا';
+
+  @override
+  String historyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زيارة',
+      few: '$count زيارات',
+      two: 'زيارتان',
+      one: 'زيارة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyEmpty => 'لا توجد زيارات لهذا الاختيار.';
+
+  @override
+  String get historySynced => 'متزامنة';
 }

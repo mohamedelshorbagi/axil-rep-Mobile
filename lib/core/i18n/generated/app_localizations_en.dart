@@ -1703,4 +1703,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get samplesRequestSent => 'Sent to your manager.';
+
+  @override
+  String get visitAvailability => 'Products available';
+
+  @override
+  String get visitPharmacistFeedback => 'Pharmacist feedback';
+
+  @override
+  String pharmacyLinkedTo(String doctors) {
+    return 'Linked to $doctors';
+  }
+
+  @override
+  String get historyTitle => 'Visit history';
+
+  @override
+  String get historySearch => 'Search a doctor';
+
+  @override
+  String get historyAll => 'All';
+
+  @override
+  String get historyWeek => 'Last 7 days';
+
+  @override
+  String get historyMonth => 'Last 30 days';
+
+  @override
+  String historyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits',
+      one: '1 visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyEmpty => 'No visits for this filter.';
+
+  @override
+  String get historySynced => 'Synced';
 }

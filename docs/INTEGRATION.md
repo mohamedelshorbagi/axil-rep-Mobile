@@ -237,3 +237,8 @@ My doctors (MR-05) and the doctor profile (MR-06) read only pulled records, so t
 - **`marketing.request`**: `{ "id", "accountId", "type": "conf" | "lecture" | "gift" | "clinic" | "other", "products": [productId], "estimate": EGP (integer), "date": "YYYY-MM-DD", "purpose" }`, a marketing activity for the manager to approve.
 - **Pulled `joint_visit_request` and `marketing_request`** records echo the payload with `"status": "pending" | "approved" | "rejected"` (and later `"done"` for marketing). The profile shows the pending ones, and the ones still queued, as waiting for the manager.
 - **Mock backend:** details on four of the five past visits (hist-5 stays an older record); `doctor.request` becomes an open `doctor_request`; the other two come back `pending`.
+
+### Visit history and linked pharmacy (PROPOSED by AXILR-170, same status as above)
+- **History** reads the pulled `visit_history` records (AXILR-168/171) and the visits finished on the phone; no new record type.
+- **`visit.report`** for a visit to a pharmacy linked to a doctor (`accountId` is the pharmacy) gains `"availability": [ { "productId", "qty" } ]`, `qty` 0 to 9999 where 0 means not on the shelf; a product left out was not counted. In such a report `products`, `ratings` and `samples` are empty; `notes` holds the pharmacist's feedback.
+- **Missed visits** (MR-14) would need the BE to send missed plan visits with their reason; not proposed yet.

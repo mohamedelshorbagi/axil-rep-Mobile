@@ -52,6 +52,10 @@ AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE de
   - A visit finished on the phone shows its samples in its past visit details (AXILR-171).
   - New: `combineLatest` helper (`lib/core/util`); `QtyStepper` gains an optional `max`.
   - Checks 2026-12-09: `dart format` clean; `flutter analyze` no issues; `flutter test` 217/217 passed (7 new in `test/features/samples/samples_test.dart`: 4 unit tests for the bag balance, handouts and the visit record, 3 widget tests for samples with signature offline then sent, the bag and a request offline, and Arabic/RTL; the visit flow tests now go through the summary); web preview (mock backend) checked: My samples and Samples given. Not run: integration tests (no device or emulator).
+- AXILR-170 [Mobile] Medical rep visit history and linked pharmacy visit (branch feature/AXILR-170-history-pharmacy). Built against the mock backend; the contract additions in INTEGRATION.md are a proposal. No new packages, no schema change.
+  - Visit history (MR-14), from More: every doctor visit (pulled `visit_history` and visits finished on the phone), grouped by day, newest first, with a period filter (all, last 7 days, last 30 days), a search by doctor name and a count. Each row shows the doctor, time and products, and Synced or Waiting to sync. A row opens the past visit details (AXILR-171). Works offline.
+  - Linked pharmacy visit (MR-13): tapping a linked pharmacy on a doctor's profile opens a visit to it with "Linked to" and the doctors under the title. After check-in it shows Products available (a count per product, 0 = not on the shelf) and Pharmacist feedback in place of presentations, ratings, samples and the doctor's feedback; the check-in reads "from the pharmacy". Finish needs no product. The counts go with `visit.report` as `availability`.
+  - Checks 2026-12-09: `dart format` clean; `flutter analyze` no issues; `flutter test` 220/220 passed (3 new in `test/features/doctors/visit_history_test.dart`: history with filters, search and opening a visit; a linked pharmacy visit offline then sent; Arabic/RTL); web preview (mock backend) checked: history and the pharmacy visit. Not run: integration tests (no device or emulator).
 
 ## Merged but not Done
 - AXILR-171 Doctor request screen (MR-10) and past visit details (MR-17), follow-up to AXILR-168: merged 2026-12-08, PR #31, merge commit 219bd3b; Plane status Blocked until verified against the real [BE] AXILR-135 doctor requests and BE endpoints for visit history details, joint visits and marketing requests (no BE task yet). Follow-up to AXILR-168 at the owner's request. Built against the mock backend; the contract additions in INTEGRATION.md are proposals. No new packages, no schema change.
@@ -180,6 +184,10 @@ None.
   - The signature is sent as strokes (points scaled to the pad), not as an image; the BE draws it. If the BE wants an image, this changes.
   - Scanning a pack's barcode (the prototype's scan button) is not in the app: it needs an approved camera scanning package.
   - The bag header says "This month's allocation"; the BE does not send the allocation period or the next allocation date yet.
+- Visit history and linked pharmacy (AXILR-170):
+  - Missed visits with their reason (shown in the prototype's history) are not listed: the BE sends no missed-visit records yet.
+  - The history lists doctor visits only; visits to linked pharmacies are sent but not listed.
+  - The medical rep's pharmacy visit has no shelf photo (the sales rep's has one, AXILR-131); the counts are kept only while the visit is open, like the rest of the visit form.
 - Visit extras (AXILR-136): reminders are not phone notifications yet (push is AXILR-121); they show in Follow-ups and as a count on Today. Who joined a joint visit (the manager) is not recorded, only that it was joint; the BRD may want the name. A reminder or request cannot be edited after the visit is finished.
   - Voice notes cannot be played back on the phone (no approved audio player); they are sent as base64 inside the sync queue, which the BE may want to replace with an upload endpoint.
   - The voice note recorder and real GPS were not run on a device here (no device or emulator); widget tests use fakes and the mock build uses a fixed demo spot. The new integration test `integration_test/visit_check_in_test.dart` was not run.
@@ -225,7 +233,7 @@ None.
 | AXILR-168 | [Mobile] My doctors list and doctor profile (MR-05/06) | S7.1 | Blocked (merged, waits for a [BE] doctor service; no BE task yet) |
 | AXILR-171 | [Mobile] Doctor request (MR-10) and past visit details (MR-17) | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and BE endpoints with no task yet) |
 | AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | In Progress |
-| AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | Backlog |
+| AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | In Progress |
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | In Progress |
 | AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | Backlog |
 | AXILR-121 | Push registration, notification inbox and badges | S10.1 | Backlog |

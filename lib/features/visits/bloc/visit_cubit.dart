@@ -273,6 +273,24 @@ class VisitCubit extends Cubit<VisitState> {
   Future<void> stepSample(String productId, int delta) =>
       setSample(productId, (state.visit.samples[productId] ?? 0) + delta);
 
+  /// Units of [productId] on the pharmacy's shelf (MR-13), 0 to 9999.
+  Future<void> setAvailability(String productId, int qty) {
+    if (state.visit.done) return Future.value();
+    return _update(
+      state.visit.copyWith(
+        availability: {
+          ...state.visit.availability,
+          productId: qty.clamp(0, 9999),
+        },
+      ),
+    );
+  }
+
+  Future<void> stepAvailability(String productId, int delta) => setAvailability(
+    productId,
+    (state.visit.availability[productId] ?? 0) + delta,
+  );
+
   /// The doctor signed for the samples on the pad.
   Future<void> sign(List<List<Offset>> strokes) {
     final signature = Signature(at: _clock(), strokes: strokes);

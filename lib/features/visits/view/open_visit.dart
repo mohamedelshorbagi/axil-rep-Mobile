@@ -19,6 +19,7 @@ Future<void> openVisitScreen(
   required VoiceRecorder Function() recorder,
   required VisitRecord visit,
   PlanAccount? account,
+  String? subtitle,
 }) {
   final radius = context.read<BrandingCubit>().state.config.visitRadiusM;
   return Navigator.of(context).push(
@@ -32,7 +33,7 @@ Future<void> openVisitScreen(
           account: account,
           radiusM: radius,
         ),
-        child: const VisitScreen(),
+        child: VisitScreen(subtitle: subtitle),
       ),
     ),
   );

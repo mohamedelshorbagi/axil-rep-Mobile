@@ -126,6 +126,10 @@ class VisitRepository {
           if (e.value > 0) {'productId': e.key, 'qty': e.value},
       ],
       'signature': visit.sampleUnits > 0 ? visit.signature?.toJson() : null,
+      'availability': [
+        for (final e in visit.availability.entries)
+          {'productId': e.key, 'qty': e.value},
+      ],
     });
     for (final note in visit.voiceNotes) {
       await _sync.enqueue(voiceKind, {'visitId': visit.id, ...note.toJson()});

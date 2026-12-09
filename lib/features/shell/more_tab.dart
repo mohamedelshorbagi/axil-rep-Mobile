@@ -11,16 +11,26 @@ import '../../shared/widgets/field_card.dart';
 import '../../shared/widgets/initials_avatar.dart';
 import '../../shared/widgets/menu_row.dart';
 import '../auth/bloc/auth_cubit.dart';
+import '../doctors/view/visit_history_screen.dart';
 import '../sync/view/sync_centre_screen.dart';
+import '../visits/visit_services.dart';
 import 'shell_tab.dart';
 
 /// Account, sync centre, role switch (only for users holding both roles) and
 /// sign out.
 class MoreTab extends StatelessWidget {
-  const MoreTab({super.key, required this.session, this.demoTools = false});
+  const MoreTab({
+    super.key,
+    required this.session,
+    this.demoTools = false,
+    this.visits,
+  });
 
   final Session session;
   final bool demoTools;
+
+  /// Medical rep visits; with My doctors it adds Visit history (MR-14).
+  final VisitServices? visits;
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -101,6 +111,18 @@ class MoreTab extends StatelessWidget {
         BlocBuilder<SyncCubit, SyncStatus>(
           builder: (context, status) => MenuList(
             children: [
+              if (visits?.doctors != null &&
+                  session.activeRole == FieldRole.medical)
+                MenuRow(
+                  key: const Key('more.visitHistory'),
+                  icon: Icons.history,
+                  title: l10n.historyTitle,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => VisitHistoryScreen(services: visits!),
+                    ),
+                  ),
+                ),
               MenuRow(
                 key: const Key('more.syncCentre'),
                 icon: Icons.sync,

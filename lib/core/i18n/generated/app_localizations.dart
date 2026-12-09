@@ -2923,6 +2923,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent to your manager.'**
   String get samplesRequestSent;
+
+  /// No description provided for @visitAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Products available'**
+  String get visitAvailability;
+
+  /// No description provided for @visitPharmacistFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacist feedback'**
+  String get visitPharmacistFeedback;
+
+  /// No description provided for @pharmacyLinkedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to {doctors}'**
+  String pharmacyLinkedTo(String doctors);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit history'**
+  String get historyTitle;
+
+  /// No description provided for @historySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a doctor'**
+  String get historySearch;
+
+  /// No description provided for @historyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get historyAll;
+
+  /// No description provided for @historyWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get historyWeek;
+
+  /// No description provided for @historyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get historyMonth;
+
+  /// No description provided for @historyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 visit} other{{count} visits}}'**
+  String historyCount(int count);
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits for this filter.'**
+  String get historyEmpty;
+
+  /// No description provided for @historySynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get historySynced;
 }
 
 class _AppLocalizationsDelegate
