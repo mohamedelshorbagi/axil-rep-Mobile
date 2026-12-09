@@ -1933,4 +1933,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationUnreadLabel => 'Unread';
+
+  @override
+  String planWeekTitle(int week) {
+    return 'Week $week plan';
+  }
+
+  @override
+  String get planWeekTabs => 'Week';
+
+  @override
+  String planDayKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String planDayDone(int count) {
+    return '$count done';
+  }
+
+  @override
+  String planWeekClosed(int done, int total) {
+    return 'Closed · $done of $total visits done';
+  }
+
+  @override
+  String planWeekMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missed with a reason',
+      one: '1 missed with a reason',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planWeekRunning =>
+      'Approved by your manager. Locked; add unplanned visits from Today.';
+
+  @override
+  String get planWeekNone => 'No plan for this week';
+
+  @override
+  String get planWeekNoneHelp => 'Plans show here once your manager has them.';
+
+  @override
+  String get planVisitDone => 'Done';
+
+  @override
+  String get planVisitMissed => 'Missed';
+
+  @override
+  String get planVisitNext => 'Next';
+
+  @override
+  String get planToday => 'Today';
+
+  @override
+  String get planEditDay => 'Edit day';
+
+  @override
+  String planDaySheetTitle(String day, int week) {
+    return '$day · week $week';
+  }
+
+  @override
+  String get planNoVisitsThisDay => 'No visits on this day.';
 }

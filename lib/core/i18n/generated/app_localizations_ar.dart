@@ -1950,4 +1950,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationUnreadLabel => 'غير مقروء';
+
+  @override
+  String planWeekTitle(int week) {
+    return 'خطة الأسبوع $week';
+  }
+
+  @override
+  String get planWeekTabs => 'الأسبوع';
+
+  @override
+  String planDayKm(String km) {
+    return '$km كم';
+  }
+
+  @override
+  String planDayDone(int count) {
+    return 'تمت $count';
+  }
+
+  @override
+  String planWeekClosed(int done, int total) {
+    return 'مغلق · تمت $done من $total زيارة';
+  }
+
+  @override
+  String planWeekMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زيارة فائتة بسبب',
+      few: '$count زيارات فائتة بسبب',
+      two: 'زيارتان فائتتان بسبب',
+      one: 'زيارة فائتة بسبب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planWeekRunning =>
+      'معتمدة من مديرك ومقفلة؛ أضف زيارات غير مخططة من اليوم.';
+
+  @override
+  String get planWeekNone => 'لا توجد خطة لهذا الأسبوع';
+
+  @override
+  String get planWeekNoneHelp => 'تظهر الخطط هنا عندما تصل من مديرك.';
+
+  @override
+  String get planVisitDone => 'تمت';
+
+  @override
+  String get planVisitMissed => 'فائتة';
+
+  @override
+  String get planVisitNext => 'التالية';
+
+  @override
+  String get planToday => 'اليوم';
+
+  @override
+  String get planEditDay => 'تعديل اليوم';
+
+  @override
+  String planDaySheetTitle(String day, int week) {
+    return '$day · الأسبوع $week';
+  }
+
+  @override
+  String get planNoVisitsThisDay => 'لا زيارات في هذا اليوم.';
 }

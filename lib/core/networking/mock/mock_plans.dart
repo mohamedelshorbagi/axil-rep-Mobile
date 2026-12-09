@@ -182,9 +182,55 @@ extension on MockBackend {
         'entity': 'plan',
         'id': _iso(week),
         'deleted': false,
-        'data': {..._routePlan(week, evenings: false), 'status': 'approved'},
+        'data': {
+          ..._withOutcomes(_routePlan(week, evenings: false), now),
+          'status': 'approved',
+        },
       });
     }
+  }
+
+  /// What happened to each visit so far (PROPOSED `state` per visit,
+  /// AXILR-179): visits before [now] are done, except one missed with a
+  /// reason on the second day of a week.
+  static Map<String, Object?> _withOutcomes(
+    Map<String, Object?> plan,
+    DateTime now,
+  ) {
+    final minutesNow = now.hour * 60 + now.minute;
+    final today = _isoDay(now);
+    return {
+      ...plan,
+      'days': [
+        for (final (i, d) in (plan['days']! as List<Object?>).indexed)
+          if (d case final Map<String, Object?> day)
+            {
+              ...day,
+              'visits': [
+                for (final (j, v) in (day['visits']! as List<Object?>).indexed)
+                  if (v case final Map<String, Object?> visit)
+                    () {
+                      final date = day['date']! as String;
+                      final parts = (visit['time']! as String).split(':');
+                      final at = int.parse(parts[0]) * 60 + int.parse(parts[1]);
+                      final past =
+                          date.compareTo(today) < 0 ||
+                          (date == today && at <= minutesNow);
+                      if (!past) return visit;
+                      final last = j == (day['visits']! as List).length - 1;
+                      if (i == 1 && last) {
+                        return {
+                          ...visit,
+                          'state': 'missed',
+                          'missedReason': 'Clinic closed for a conference',
+                        };
+                      }
+                      return {...visit, 'state': 'done'};
+                    }(),
+              ],
+            },
+      ],
+    };
   }
 
   /// Demo only: the district manager changes the rep's plan and approves
