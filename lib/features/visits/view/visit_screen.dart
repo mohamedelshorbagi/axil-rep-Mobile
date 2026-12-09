@@ -11,6 +11,9 @@ import '../../../shared/widgets/status_chip.dart';
 import '../../../shared/widgets/info_banner.dart';
 import '../../decks/data/deck_models.dart';
 import '../../decks/view/deck_player_screen.dart';
+import '../../samples/view/signature_pad.dart';
+import '../../../shared/widgets/qty_stepper.dart';
+import 'visit_summary_screen.dart';
 import '../../plan/data/plan_models.dart';
 import '../bloc/visit_cubit.dart';
 import '../data/visit_models.dart';
@@ -51,6 +54,9 @@ class VisitScreen extends StatelessWidget {
                                 FinishProblem.unrated => AppLocalizations.of(
                                   context,
                                 ).finishUnrated,
+                                FinishProblem.unsigned => AppLocalizations.of(
+                                  context,
+                                ).finishUnsigned,
                               },
                               key: const Key('visit.finishProblem'),
                               style: TextStyle(
@@ -74,14 +80,39 @@ class VisitScreen extends StatelessWidget {
     );
   }
 
+  /// Saves and queues the visit, then shows its summary (MR-11).
   static Future<void> _finish(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    if (await context.read<VisitCubit>().finish()) {
-      navigator.pop();
-      messenger.showSnackBar(SnackBar(content: Text(l10n.visitSaved)));
-    }
+    final locale = Localizations.localeOf(context);
+    final cubit = context.read<VisitCubit>();
+    final before = cubit.state;
+    if (!await cubit.finish()) return;
+    final visit = before.visit, checkIn = visit.checkIn!;
+    final at = checkIn.at.toLocal();
+    final names = {for (final p in before.products) p.id: p.name(locale)};
+    final products = visit.products.toList()..sort();
+    navigator.pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => VisitSummaryScreen(
+          summary: VisitSummary(
+            name: before.account?.name(locale) ?? '',
+            minutes: DateTime.now()
+                .difference(checkIn.at)
+                .inMinutes
+                .clamp(0, 24 * 60),
+            checkInTime:
+                '${at.hour.toString().padLeft(2, '0')}:'
+                '${at.minute.toString().padLeft(2, '0')}',
+            distanceM: checkIn.distanceM?.round(),
+            products: [for (final p in products) names[p] ?? p],
+            sampleUnits: visit.sampleUnits,
+            signed: visit.signature != null,
+            voiceNotes: visit.voiceNotes.length,
+            pharmacy: before.account?.isPharmacy ?? false,
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -154,6 +185,191 @@ class _Report extends StatefulWidget {
 
   @override
   State<_Report> createState() => _ReportState();
+}
+
+/// Samples handed out in the visit, within the bag, and the doctor's
+/// signature for them (MR-08).
+class _SamplesGiven extends StatelessWidget {
+  const _SamplesGiven({required this.state});
+
+  final VisitState state;
+
+  Future<void> _add(BuildContext context) async {
+    final cubit = context.read<VisitCubit>();
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
+    final names = {for (final p in state.products) p.id: p.name(locale)};
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final line in state.bag.lines)
+              if (!state.visit.samples.containsKey(line.productId))
+                ListTile(
+                  key: Key('visit.samples.pick.${line.productId}'),
+                  enabled: line.left > 0,
+                  title: Text(names[line.productId] ?? line.productId),
+                  subtitle: Text(l10n.samplesLeftInBag(line.left)),
+                  onTap: () => Navigator.of(context).pop(line.productId),
+                ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) await cubit.addSampleProduct(picked);
+  }
+
+  Future<void> _sign(BuildContext context) async {
+    final cubit = context.read<VisitCubit>();
+    final locale = Localizations.localeOf(context);
+    final strokes = await openSignaturePad(
+      context,
+      doctorName: state.account?.name(locale) ?? '',
+      units: state.visit.sampleUnits,
+    );
+    if (strokes != null) await cubit.sign(strokes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
+    final theme = Theme.of(context);
+    final p = context.palette;
+    final cubit = context.read<VisitCubit>();
+    final visit = state.visit;
+    final names = {for (final x in state.products) x.id: x.name(locale)};
+    final canAdd = state.bag.lines.any(
+      (l) => !visit.samples.containsKey(l.productId),
+    );
+    final signature = visit.signature;
+    final units = visit.sampleUnits;
+    String hhmm(DateTime t) {
+      final l = t.toLocal();
+      return '${l.hour.toString().padLeft(2, '0')}:'
+          '${l.minute.toString().padLeft(2, '0')}';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          l10n.visitSamples,
+          icon: Icons.inventory_2_outlined,
+          action: canAdd ? l10n.visitSamplesAdd : null,
+          onAction: canAdd ? () => _add(context) : null,
+          actionKey: const Key('visit.samples.add'),
+        ),
+        FieldCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (state.bag.lines.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    l10n.visitSamplesNoBag,
+                    key: const Key('visit.samples.noBag'),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                )
+              else if (visit.samples.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    l10n.visitSamplesNone,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              for (final e in visit.samples.entries)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              names[e.key] ?? e.key,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              l10n.samplesLeftInBag(
+                                state.leftAfterVisit(e.key),
+                              ),
+                              key: Key('visit.sample.${e.key}.left'),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: state.leftAfterVisit(e.key) < 10
+                                    ? p.amberInk
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      QtyStepper(
+                        keyPrefix: 'visit.sample',
+                        id: e.key,
+                        qty: e.value,
+                        max: state.bag.left(e.key),
+                        onStep: (d) => cubit.stepSample(e.key, d),
+                        onSet: (q) => cubit.setSample(e.key, q),
+                      ),
+                    ],
+                  ),
+                ),
+              if (state.bag.lines.isNotEmpty) ...[
+                const Divider(height: 12),
+                Row(
+                  children: [
+                    Icon(
+                      signature != null
+                          ? Icons.check_circle
+                          : Icons.draw_outlined,
+                      color: signature != null ? p.green : p.ink6,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.visitSignature,
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Text(
+                            signature != null
+                                ? l10n.visitSignedAt(
+                                    state.account?.name(locale) ?? '',
+                                    hhmm(signature.at),
+                                  )
+                                : l10n.visitSignatureNeeded,
+                            key: const Key('visit.signature.status'),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (signature == null)
+                      OutlinedButton(
+                        key: const Key('visit.signature.collect'),
+                        onPressed: units > 0 ? () => _sign(context) : null,
+                        child: Text(l10n.visitSignatureCollect),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// A deck on the phone with its Present button (MR-08), and the time
@@ -328,6 +544,10 @@ class _ReportState extends State<_Report> {
                 stars: visit.ratings[p.id] ?? 0,
                 onRate: (n) => cubit.rate(p.id, n),
               ),
+        ],
+        if (!(state.account?.isPharmacy ?? false)) ...[
+          const SizedBox(height: 16),
+          _SamplesGiven(state: state),
         ],
         const SizedBox(height: 16),
         Text(l10n.visitFeedback, style: theme.textTheme.titleSmall),

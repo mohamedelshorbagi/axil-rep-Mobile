@@ -14,6 +14,7 @@ import '../deliveries/view/deliveries_tab.dart';
 import '../deliveries/view/pharmacies_tab.dart';
 import '../deliveries/view/returns_tab.dart';
 import '../deliveries/view/sales_today_tab.dart';
+import '../samples/view/samples_tab.dart';
 import '../visits/view/today_tab.dart';
 import '../visits/visit_services.dart';
 import '../sync/view/sync_status_button.dart';
@@ -96,6 +97,10 @@ class _AppShellState extends State<AppShell> {
         ShellTab.doctors when widget.visits?.doctors != null => DoctorsTab(
           services: widget.visits!,
         ),
+        ShellTab.samples
+            when widget.visits != null &&
+                widget.session.activeRole == FieldRole.medical =>
+          SamplesTab(services: widget.visits!),
         ShellTab.pharmacies when widget.sales != null => PharmaciesTab(
           services: widget.sales!,
         ),

@@ -16,6 +16,7 @@ class QtyStepper extends StatelessWidget {
     required this.onStep,
     required this.onSet,
     this.enabled = true,
+    this.max,
   });
 
   final String keyPrefix;
@@ -28,6 +29,9 @@ class QtyStepper extends StatelessWidget {
   /// A typed quantity.
   final ValueChanged<int> onSet;
   final bool enabled;
+
+  /// Highest quantity; the + button is off at it. Null for no limit.
+  final int? max;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +63,9 @@ class QtyStepper extends StatelessWidget {
         IconButton(
           key: Key('$keyPrefix.more.$id'),
           tooltip: l10n.orderMore,
-          onPressed: enabled ? () => onStep(1) : null,
+          onPressed: enabled && (max == null || (q ?? 0) < max!)
+              ? () => onStep(1)
+              : null,
           icon: const Icon(Icons.add_circle_outline),
         ),
       ],

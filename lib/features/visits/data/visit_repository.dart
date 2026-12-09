@@ -6,6 +6,7 @@ import '../../../core/sync/sync_cubit.dart';
 import '../../../core/sync/sync_database.dart' hide VisitRecord;
 import '../../decks/data/deck_models.dart';
 import '../../plan/data/plan_models.dart';
+import '../../samples/data/sample_repository.dart';
 import 'visit_models.dart';
 
 /// Offline-first storage of the medical rep's visits (AXILR-82).
@@ -27,6 +28,9 @@ class VisitRepository {
 
   final SyncDatabase _db;
   final SyncCubit _sync;
+
+  /// The sample bag and handouts (AXILR-169).
+  late final samples = SampleRepository(db: _db, sync: _sync);
 
   Stream<List<ScheduledVisit>> watchSchedule(String day) =>
       (_db.select(_db.syncedRecords)
@@ -117,6 +121,11 @@ class VisitRepository {
       'jointVisit': visit.joint,
       'requests': [for (final r in visit.requests) r.toJson()],
       'voiceNotes': [for (final n in visit.voiceNotes) n.id],
+      'samples': [
+        for (final e in visit.samples.entries)
+          if (e.value > 0) {'productId': e.key, 'qty': e.value},
+      ],
+      'signature': visit.sampleUnits > 0 ? visit.signature?.toJson() : null,
     });
     for (final note in visit.voiceNotes) {
       await _sync.enqueue(voiceKind, {'visitId': visit.id, ...note.toJson()});

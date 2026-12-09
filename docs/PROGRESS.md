@@ -34,6 +34,24 @@ AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE de
   - The player (MR-09) shows one slide at a time with the deck name and position, a timer for the slide on screen, dots, Back/Next/Finish and swipe (mirrored in Arabic). Closing early keeps the time so far.
   - The seconds on each slide go into the visit (`slideSeconds`, added up if a deck is shown twice) and are sent with `visit.report`. Presenting a deck ticks its product as presented (it still needs stars); unticking the product drops its slide times. A visit finished on the phone shows them as bars in its past visit details (AXILR-171).
   - Checks 2026-12-08: `dart format` clean; `flutter analyze` no issues; `flutter test` 210/210 passed (9 new in `test/features/decks/deck_player_test.dart`: 3 unit tests, 3 player widget tests incl. Arabic/RTL, 3 visit widget tests incl. offline then sent and Arabic/RTL); web preview (mock backend) checked. Not run: integration tests (no device or emulator).
+- AXILR-169 [Mobile] Medical rep My samples, samples with signature in the visit and visit summary (branch feature/AXILR-169-samples). Built against the mock backend; the samples contract in INTEGRATION.md is a proposal. No new packages, no schema change.
+  - My samples (MR-16), the medical rep's Samples tab:
+    - units left of the allocation, with given and in the bag;
+    - a warning for products running low (under 15 % left);
+    - each product with batch, expiry and what is left;
+    - recent handouts, signed, or "On the phone" until the office counts them;
+    - Request more samples (product, units, note), queued as `samples.request` and shown as waiting for the manager.
+  - The bag is the pulled `sample_bag` records less the samples of visits finished on the phone that no pulled `sample_handout` covers yet, so it is right offline and never below zero.
+  - Visit (MR-08) gets Samples given:
+    - Add product picks from the bag;
+    - each row shows what is left after this visit;
+    - the stepper and a typed quantity stop at what the bag holds.
+    - The doctor signs on a pad (Collect). A doctor visit with samples cannot finish without the signature, and a change after signing needs a new one.
+    - Samples and the signature strokes go with `visit.report`.
+  - Visit summary (MR-11) replaces the visit after Finish: time in the clinic and check-in, products presented, sample units and the signature, voice notes, and Back to today.
+  - A visit finished on the phone shows its samples in its past visit details (AXILR-171).
+  - New: `combineLatest` helper (`lib/core/util`); `QtyStepper` gains an optional `max`.
+  - Checks 2026-12-09: `dart format` clean; `flutter analyze` no issues; `flutter test` 217/217 passed (7 new in `test/features/samples/samples_test.dart`: 4 unit tests for the bag balance, handouts and the visit record, 3 widget tests for samples with signature offline then sent, the bag and a request offline, and Arabic/RTL; the visit flow tests now go through the summary); web preview (mock backend) checked: My samples and Samples given. Not run: integration tests (no device or emulator).
 
 ## Merged but not Done
 - AXILR-171 Doctor request screen (MR-10) and past visit details (MR-17), follow-up to AXILR-168: merged 2026-12-08, PR #31, merge commit 219bd3b; Plane status Blocked until verified against the real [BE] AXILR-135 doctor requests and BE endpoints for visit history details, joint visits and marketing requests (no BE task yet). Follow-up to AXILR-168 at the owner's request. Built against the mock backend; the contract additions in INTEGRATION.md are proposals. No new packages, no schema change.
@@ -157,7 +175,11 @@ None.
   - WhatsApp share of a deck is not in the app: it needs an approved share or URL launcher package (none is in STACK.md). Decision needed.
   - Slides are text only (title and subtitle). Images, video or PDF slides need the [BE] deck library's files and a file cache, which also needs a decision on storage.
 - Visits (AXILR-82):
-  - Samples handed out (with the doctor's signature and the bag balance) are not in this task. The e-detailing deck came with AXILR-112. No Plane task covers the My samples screen yet. Requests, reminders, joint visit and rating came with AXILR-136.
+  - Samples, the signature and the bag came with AXILR-169; the e-detailing deck with AXILR-112. Requests, reminders, joint visit and rating came with AXILR-136.
+- Samples (AXILR-169):
+  - The signature is sent as strokes (points scaled to the pad), not as an image; the BE draws it. If the BE wants an image, this changes.
+  - Scanning a pack's barcode (the prototype's scan button) is not in the app: it needs an approved camera scanning package.
+  - The bag header says "This month's allocation"; the BE does not send the allocation period or the next allocation date yet.
 - Visit extras (AXILR-136): reminders are not phone notifications yet (push is AXILR-121); they show in Follow-ups and as a count on Today. Who joined a joint visit (the manager) is not recorded, only that it was joint; the BRD may want the name. A reminder or request cannot be edited after the visit is finished.
   - Voice notes cannot be played back on the phone (no approved audio player); they are sent as base64 inside the sync queue, which the BE may want to replace with an upload endpoint.
   - The voice note recorder and real GPS were not run on a device here (no device or emulator); widget tests use fakes and the mock build uses a fixed demo spot. The new integration test `integration_test/visit_check_in_test.dart` was not run.
@@ -202,7 +224,7 @@ None.
 | AXILR-136 | G5/G7 Visit extras: doctor requests, reminders, joint visit, product rating | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and [DB] AXILR-134) |
 | AXILR-168 | [Mobile] My doctors list and doctor profile (MR-05/06) | S7.1 | Blocked (merged, waits for a [BE] doctor service; no BE task yet) |
 | AXILR-171 | [Mobile] Doctor request (MR-10) and past visit details (MR-17) | S7.1 | Blocked (merged, waits for [BE] AXILR-135 and BE endpoints with no task yet) |
-| AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | Backlog |
+| AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | In Progress |
 | AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | Backlog |
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | In Progress |
 | AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | Backlog |

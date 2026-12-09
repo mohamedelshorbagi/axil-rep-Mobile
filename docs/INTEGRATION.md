@@ -209,6 +209,17 @@ My doctors (MR-05) and the doctor profile (MR-06) read only pulled records, so t
 - **Start visit** from the profile opens the doctor's visit planned for today if there is one; otherwise it opens an unplanned visit (visit contract above).
 - **Mock backend:** adds the facts to the demo doctors, a second linked pharmacy (`ph-nile`) and five past visits, and returns each suggestion as `pending`.
 
+### Samples (PROPOSED by AXILR-169, to be confirmed by a [BE] samples task; none exists yet)
+- **Pulled `sample_bag`** records, keyed by product ID: `{ "allocated", "given", "batch"?, "expiry"? }`. `allocated` is the rep's units for the period, `given` what the office has counted from visits it received. A record with no allocation is ignored.
+- **Pulled `sample_handout`** records, keyed by the visit ID: `{ "accountId", "at" (ISO time), "items": [ { "productId", "qty" } ], "signed": bool }`.
+- The app shows left = allocated − given − the samples of visits finished on the phone that have no `sample_handout` yet. So the BE must count a visit's samples in `given` and send its handout in the same pull.
+- **`visit.report`** gains:
+  - `"samples": [ { "productId", "qty" } ]`, empty when none;
+  - `"signature": { "at", "strokes": [ [x1, y1, x2, y2, ...] ] }` or null. Points are 0..1 of the pad's width and height, rounded to 3 decimals. It is required by the app when any sample is given.
+  - The BE should reject samples above what is left, and samples without a signature.
+- **`samples.request`**: `{ "id" (client ID), "productId", "qty" (1-9999), "note" }`. The pulled **`sample_request`** echoes it with `"status": "pending" | "approved" | "rejected"`. An approved request raises `allocated` in `sample_bag`.
+- **Mock backend:** a bag of four products (Lipovan running low) and handouts for four of the demo past visits. A report's samples raise `given` and add a handout; a request comes back `pending`.
+
 ### Deck library (PROPOSED by AXILR-112, to be confirmed by the [BE] deck library task)
 - **Pulled `deck`** records: `{ "productId", "name": { "en", "ar" }, "slides": [ { "title": { "en", "ar" }, "subtitle": { "en", "ar" }? } ] }`, keyed by the deck ID. The app keeps them in the local store and lists them in the visit, so they present offline. A deck with no product or no slides is ignored. A deleted record removes the deck from the phone.
 - **`visit.report`** gains `"slideSeconds": { productId: [seconds per slide, in deck order] }` for each product presented with its deck (a product picked without the deck has no entry). The BE stores it with the visit and sends it back in `visit_history` as `presented[].slideSeconds` (AXILR-171).

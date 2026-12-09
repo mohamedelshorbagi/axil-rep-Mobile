@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Offset;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,11 +9,12 @@ import '../../../core/location/location_service.dart';
 import '../../../core/sync/client_id.dart';
 import '../../decks/data/deck_models.dart';
 import '../../plan/data/plan_models.dart';
+import '../../samples/data/sample_models.dart';
 import '../data/visit_models.dart';
 import '../data/visit_repository.dart';
 
 /// Why the visit cannot be finished yet (G7).
-enum FinishProblem { noProduct, unrated }
+enum FinishProblem { noProduct, unrated, unsigned }
 
 class VisitState {
   const VisitState({
@@ -21,6 +23,7 @@ class VisitState {
     required this.radiusM,
     this.products = const [],
     this.decks = const [],
+    this.bag = SampleBag.empty,
     this.locating = false,
     this.problem,
     this.far,
@@ -37,6 +40,13 @@ class VisitState {
 
   /// Decks on the phone for the products the rep presents (AXILR-112).
   final List<Deck> decks;
+
+  /// The rep's sample bag, before this visit's samples (AXILR-169).
+  final SampleBag bag;
+
+  /// What is left of [productId] after the samples picked in this visit.
+  int leftAfterVisit(String productId) =>
+      bag.left(productId) - (visit.samples[productId] ?? 0);
 
   /// Waiting for a GPS fix.
   final bool locating;
@@ -60,6 +70,9 @@ class VisitState {
       return FinishProblem.noProduct;
     }
     if (visit.unratedProducts.isNotEmpty) return FinishProblem.unrated;
+    if (visit.sampleUnits > 0 && visit.signature == null) {
+      return FinishProblem.unsigned;
+    }
     return null;
   }
 
@@ -67,6 +80,7 @@ class VisitState {
     VisitRecord? visit,
     List<Product>? products,
     List<Deck>? decks,
+    SampleBag? bag,
     bool? locating,
     LocationResult? Function()? problem,
     FarCheckIn? Function()? far,
@@ -80,6 +94,7 @@ class VisitState {
     radiusM: radiusM,
     products: products ?? this.products,
     decks: decks ?? this.decks,
+    bag: bag ?? this.bag,
     locating: locating ?? this.locating,
     problem: problem == null ? this.problem : problem(),
     far: far == null ? this.far : far(),
@@ -109,6 +124,7 @@ class VisitCubit extends Cubit<VisitState> {
       ),
     );
     _decks = _repo.watchDecks().listen((d) => emit(state.copyWith(decks: d)));
+    _bag = _repo.samples.watchBag().listen((b) => emit(state.copyWith(bag: b)));
   }
 
   /// Longest voice note; the recording stops by itself.
@@ -120,6 +136,7 @@ class VisitCubit extends Cubit<VisitState> {
   final DateTime Function() _clock;
   late final StreamSubscription<List<Product>> _products;
   late final StreamSubscription<List<Deck>> _decks;
+  late final StreamSubscription<SampleBag> _bag;
   Timer? _ticker;
 
   Future<void> checkIn() async {
@@ -220,6 +237,49 @@ class VisitCubit extends Cubit<VisitState> {
     return _update(
       state.visit.copyWith(ratings: {...state.visit.ratings, productId: stars}),
     );
+  }
+
+  /// Shows [productId] in Samples given, with 0 units for now.
+  Future<void> addSampleProduct(String productId) {
+    if (state.visit.samples.containsKey(productId) ||
+        state.bag.line(productId) == null) {
+      return Future.value();
+    }
+    return _update(
+      state.visit.copyWith(samples: {...state.visit.samples, productId: 0}),
+    );
+  }
+
+  /// Sets the units of [productId] handed out, within what is left in the
+  /// bag (never below zero). A change needs the doctor to sign again.
+  Future<void> setSample(String productId, int qty) {
+    if (state.visit.done || state.bag.line(productId) == null) {
+      return Future.value();
+    }
+    final max = state.bag.left(productId);
+    final q = qty.clamp(0, max);
+    if (q == (state.visit.samples[productId] ?? 0) &&
+        state.visit.samples.containsKey(productId)) {
+      return Future.value();
+    }
+    return _update(
+      state.visit.copyWith(
+        samples: {...state.visit.samples, productId: q},
+        signature: () => null,
+      ),
+    );
+  }
+
+  Future<void> stepSample(String productId, int delta) =>
+      setSample(productId, (state.visit.samples[productId] ?? 0) + delta);
+
+  /// The doctor signed for the samples on the pad.
+  Future<void> sign(List<List<Offset>> strokes) {
+    final signature = Signature(at: _clock(), strokes: strokes);
+    if (signature.isEmpty || state.visit.sampleUnits == 0) {
+      return Future.value();
+    }
+    return _update(state.visit.copyWith(signature: () => signature));
   }
 
   Future<void> setJoint(bool joint) =>
@@ -349,6 +409,7 @@ class VisitCubit extends Cubit<VisitState> {
     await _recorder.dispose();
     await _products.cancel();
     await _decks.cancel();
+    await _bag.cancel();
     return super.close();
   }
 }
