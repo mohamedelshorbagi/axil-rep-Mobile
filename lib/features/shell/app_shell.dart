@@ -77,6 +77,7 @@ class _AppShellState extends State<AppShell> {
         ShellTab.more => MoreTab(
           session: widget.session,
           demoTools: widget.demoTools,
+          visits: widget.visits,
         ),
         ShellTab.today
             when widget.visits != null &&

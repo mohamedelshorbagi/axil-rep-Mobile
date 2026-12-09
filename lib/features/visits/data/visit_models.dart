@@ -303,6 +303,7 @@ class VisitRecord {
     this.slideSeconds = const {},
     this.samples = const {},
     this.signature,
+    this.availability = const {},
   });
 
   /// Client-generated ID; the queued operations carry it.
@@ -339,6 +340,11 @@ class VisitRecord {
   /// The doctor's signature; needed when any sample is handed out.
   final Signature? signature;
 
+  /// Units on the shelf per product, counted in a pharmacy visit (MR-13,
+  /// AXILR-170); 0 means not on the shelf, a missing product was not
+  /// counted.
+  final Map<String, int> availability;
+
   int get sampleUnits => samples.values.fold(0, (a, b) => a + (b > 0 ? b : 0));
 
   bool get done => finishedAt != null;
@@ -364,6 +370,7 @@ class VisitRecord {
     Map<String, List<int>>? slideSeconds,
     Map<String, int>? samples,
     Signature? Function()? signature,
+    Map<String, int>? availability,
   }) => VisitRecord(
     id: id,
     day: day,
@@ -382,6 +389,7 @@ class VisitRecord {
     slideSeconds: slideSeconds ?? this.slideSeconds,
     samples: samples ?? this.samples,
     signature: signature == null ? this.signature : signature(),
+    availability: availability ?? this.availability,
   );
 
   Map<String, Object?> toJson() => {
@@ -402,6 +410,7 @@ class VisitRecord {
     'slideSeconds': slideSeconds,
     'samples': samples,
     'signature': signature?.toJson(),
+    'availability': availability,
   };
 
   static VisitRecord? fromJson(Object? json) {
@@ -461,6 +470,11 @@ class VisitRecord {
             if (e.value case final int q when q >= 0) e.key: q,
       },
       signature: Signature.fromJson(json['signature']),
+      availability: {
+        if (json['availability'] case final Map<String, Object?> m)
+          for (final e in m.entries)
+            if (e.value case final int q when q >= 0) e.key: q,
+      },
     );
   }
 }

@@ -553,5 +553,21 @@
   "samplesRequestQtyError": "Enter 1 to 9999 units.",
   "samplesRequestNote": "Note (optional)",
   "samplesRequestSend": "Send to my manager",
-  "samplesRequestSent": "Sent to your manager."
+  "samplesRequestSent": "Sent to your manager.",
+  "visitAvailability": "Products available",
+  "visitPharmacistFeedback": "Pharmacist feedback",
+  "visitNotCounted": "Not counted",
+  "visitNotOnShelf": "Not on the shelf",
+  "visitOnShelf": "On the shelf",
+  "pharmacyLinkedTo": "Linked to {doctors}",
+  "@pharmacyLinkedTo": {"placeholders":{"doctors":{"type":"String"}}},
+  "historyTitle": "Visit history",
+  "historySearch": "Search a doctor",
+  "historyAll": "All",
+  "historyWeek": "Last 7 days",
+  "historyMonth": "Last 30 days",
+  "historyCount": "{count, plural, =1{1 visit} other{{count} visits}}",
+  "@historyCount": {"placeholders":{"count":{"type":"int"}}},
+  "historyEmpty": "No visits for this filter.",
+  "historySynced": "Synced"
 }

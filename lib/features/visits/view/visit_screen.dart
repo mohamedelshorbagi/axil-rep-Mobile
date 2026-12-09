@@ -20,7 +20,10 @@ import '../data/visit_models.dart';
 
 /// One visit: check-in (MR-07), then the report (MR-08).
 class VisitScreen extends StatelessWidget {
-  const VisitScreen({super.key});
+  const VisitScreen({super.key, this.subtitle});
+
+  /// Under the name, e.g. the doctors a pharmacy is linked to (MR-13).
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +33,18 @@ class VisitScreen extends StatelessWidget {
         final account = state.account;
         return Scaffold(
           appBar: AppBar(
-            title: Text(account?.name(locale) ?? state.visit.accountId),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(account?.name(locale) ?? state.visit.accountId),
+                if (subtitle case final String s when s.isNotEmpty)
+                  Text(
+                    s,
+                    key: const Key('visit.subtitle'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
+            ),
           ),
           body: state.checkedIn
               ? _Report(state: state)
@@ -133,7 +147,9 @@ class _CheckIn extends StatelessWidget {
         const SizedBox(height: 16),
         CheckInPanel(
           keyPrefix: 'visit',
-          place: CheckInPlace.clinic,
+          place: (account?.isPharmacy ?? false)
+              ? CheckInPlace.pharmacy
+              : CheckInPlace.clinic,
           radiusM: state.radiusM,
           locating: state.locating,
           far: state.far,
@@ -185,6 +201,76 @@ class _Report extends StatefulWidget {
 
   @override
   State<_Report> createState() => _ReportState();
+}
+
+/// Products on the pharmacy's shelf (MR-13): a count per product, 0 when
+/// it is not on the shelf.
+class _Availability extends StatelessWidget {
+  const _Availability({required this.state});
+
+  final VisitState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context);
+    final theme = Theme.of(context);
+    final p = context.palette;
+    final cubit = context.read<VisitCubit>();
+    final counted = state.visit.availability;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(l10n.visitAvailability, icon: Icons.inventory_outlined),
+        FieldCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: Column(
+            children: [
+              for (final prod in state.products)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              prod.name(locale),
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              switch (counted[prod.id]) {
+                                null => l10n.visitNotCounted,
+                                0 => l10n.visitNotOnShelf,
+                                _ => l10n.visitOnShelf,
+                              },
+                              key: Key('visit.avail.${prod.id}.status'),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: counted[prod.id] == 0
+                                    ? p.amberInk
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      QtyStepper(
+                        keyPrefix: 'visit.avail',
+                        id: prod.id,
+                        qty: counted[prod.id],
+                        onStep: (d) => cubit.stepAvailability(prod.id, d),
+                        onSet: (q) => cubit.setAvailability(prod.id, q),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Samples handed out in the visit, within the bag, and the doctor's
@@ -491,6 +577,7 @@ class _ReportState extends State<_Report> {
     final theme = Theme.of(context);
     final state = widget.state;
     final visit = state.visit;
+    final pharmacy = state.account?.isPharmacy ?? false;
     final cubit = context.read<VisitCubit>();
     String mmss(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
     return ListView(
@@ -498,79 +585,86 @@ class _ReportState extends State<_Report> {
       children: [
         CheckedInCard(
           keyPrefix: 'visit',
-          place: CheckInPlace.clinic,
+          place: pharmacy ? CheckInPlace.pharmacy : CheckInPlace.clinic,
           checkIn: visit.checkIn!,
         ),
         const SizedBox(height: 16),
-        SectionHeader(l10n.visitPresentations, icon: Icons.slideshow_outlined),
-        if (state.decks.isEmpty)
-          Text(
-            l10n.visitNoDecks,
-            key: const Key('visit.noDecks'),
-            style: theme.textTheme.bodySmall,
+        if (pharmacy) ...[
+          _Availability(state: state),
+        ] else ...[
+          SectionHeader(
+            l10n.visitPresentations,
+            icon: Icons.slideshow_outlined,
           ),
-        for (final d in state.decks) ...[
-          _DeckCard(
-            deck: d,
-            seconds: visit.slideSeconds[d.productId],
-            onPresent: () => _present(context, d),
-          ),
-          const SizedBox(height: 8),
-        ],
-        const SizedBox(height: 8),
-        Text(l10n.visitProducts, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final p in state.products)
-              FilterChip(
-                key: Key('visit.product.${p.id}'),
-                label: Text(p.name(locale)),
-                selected: visit.products.contains(p.id),
-                onSelected: (_) => cubit.toggleProduct(p.id),
-              ),
+          if (state.decks.isEmpty)
+            Text(
+              l10n.visitNoDecks,
+              key: const Key('visit.noDecks'),
+              style: theme.textTheme.bodySmall,
+            ),
+          for (final d in state.decks) ...[
+            _DeckCard(
+              deck: d,
+              seconds: visit.slideSeconds[d.productId],
+              onPresent: () => _present(context, d),
+            ),
+            const SizedBox(height: 8),
           ],
-        ),
-        if (visit.products.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(l10n.visitRatingHelp, style: theme.textTheme.bodySmall),
-          for (final p in state.products)
-            if (visit.products.contains(p.id))
-              _RatingRow(
-                productId: p.id,
-                name: p.name(locale),
-                stars: visit.ratings[p.id] ?? 0,
-                onRate: (n) => cubit.rate(p.id, n),
-              ),
-        ],
-        if (!(state.account?.isPharmacy ?? false)) ...[
+          const SizedBox(height: 8),
+          Text(l10n.visitProducts, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final p in state.products)
+                FilterChip(
+                  key: Key('visit.product.${p.id}'),
+                  label: Text(p.name(locale)),
+                  selected: visit.products.contains(p.id),
+                  onSelected: (_) => cubit.toggleProduct(p.id),
+                ),
+            ],
+          ),
+          if (visit.products.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(l10n.visitRatingHelp, style: theme.textTheme.bodySmall),
+            for (final p in state.products)
+              if (visit.products.contains(p.id))
+                _RatingRow(
+                  productId: p.id,
+                  name: p.name(locale),
+                  stars: visit.ratings[p.id] ?? 0,
+                  onRate: (n) => cubit.rate(p.id, n),
+                ),
+          ],
           const SizedBox(height: 16),
           _SamplesGiven(state: state),
         ],
-        const SizedBox(height: 16),
-        Text(l10n.visitFeedback, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 8),
-        SegmentedButton<DoctorFeedback>(
-          key: const Key('visit.feedback'),
-          emptySelectionAllowed: true,
-          segments: [
-            for (final f in DoctorFeedback.values)
-              ButtonSegment(
-                value: f,
-                label: Text(switch (f) {
-                  DoctorFeedback.positive => l10n.feedbackPositive,
-                  DoctorFeedback.neutral => l10n.feedbackNeutral,
-                  DoctorFeedback.concerned => l10n.feedbackConcerned,
-                }, key: Key('visit.feedback.${f.name}')),
-              ),
-          ],
-          selected: {?visit.feedback},
-          onSelectionChanged: (s) {
-            if (s.isNotEmpty) cubit.setFeedback(s.first);
-          },
-        ),
+        if (!pharmacy) ...[
+          const SizedBox(height: 16),
+          Text(l10n.visitFeedback, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          SegmentedButton<DoctorFeedback>(
+            key: const Key('visit.feedback'),
+            emptySelectionAllowed: true,
+            segments: [
+              for (final f in DoctorFeedback.values)
+                ButtonSegment(
+                  value: f,
+                  label: Text(switch (f) {
+                    DoctorFeedback.positive => l10n.feedbackPositive,
+                    DoctorFeedback.neutral => l10n.feedbackNeutral,
+                    DoctorFeedback.concerned => l10n.feedbackConcerned,
+                  }, key: Key('visit.feedback.${f.name}')),
+                ),
+            ],
+            selected: {?visit.feedback},
+            onSelectionChanged: (s) {
+              if (s.isNotEmpty) cubit.setFeedback(s.first);
+            },
+          ),
+        ],
         const SizedBox(height: 16),
         TextField(
           key: const Key('visit.notes'),
@@ -579,7 +673,9 @@ class _ReportState extends State<_Report> {
           maxLines: 6,
           onChanged: cubit.setNotes,
           decoration: InputDecoration(
-            labelText: l10n.visitNotes,
+            labelText: pharmacy
+                ? l10n.visitPharmacistFeedback
+                : l10n.visitNotes,
             border: const OutlineInputBorder(),
           ),
         ),

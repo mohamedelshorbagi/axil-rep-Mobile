@@ -10,6 +10,7 @@ import '../../../shared/widgets/info_banner.dart';
 import '../../../shared/widgets/initials_avatar.dart';
 import '../../../shared/widgets/menu_row.dart';
 import '../../../shared/widgets/status_chip.dart';
+import '../../plan/data/plan_models.dart';
 import '../../visits/view/open_visit.dart';
 import '../../visits/view/visit_screen.dart' show requestTypeLabel;
 import '../../visits/visit_services.dart';
@@ -99,7 +100,24 @@ class DoctorScreen extends StatelessWidget {
           FactGrid(facts: _facts(l10n, locale, doctor)),
           const SizedBox(height: 8),
           SectionHeader(l10n.doctorLinkedPharmacies),
-          _Pharmacies(state: state, doctor: doctor),
+          _Pharmacies(
+            state: state,
+            doctor: doctor,
+            onOpen: (ph) => openVisitScreen(
+              context,
+              repository: services.repository,
+              location: services.location,
+              recorder: services.recorder,
+              visit: context.read<DoctorsCubit>().visitFor(ph.id),
+              account: ph,
+              subtitle: l10n.pharmacyLinkedTo(
+                [
+                  for (final d in state.linkedTo(ph.id, locale))
+                    d.account.name(locale),
+                ].join(', '),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           SectionHeader(l10n.doctorLastVisits),
           _LastVisits(state: state, doctorId: doctorId),
@@ -277,10 +295,17 @@ class _HeaderCard extends StatelessWidget {
 }
 
 class _Pharmacies extends StatelessWidget {
-  const _Pharmacies({required this.state, required this.doctor});
+  const _Pharmacies({
+    required this.state,
+    required this.doctor,
+    required this.onOpen,
+  });
 
   final DoctorsState state;
   final DoctorProfile doctor;
+
+  /// Starts a visit to the linked pharmacy (MR-13).
+  final ValueChanged<PlanAccount> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +330,7 @@ class _Pharmacies extends StatelessWidget {
             mutedIcon: true,
             title: ph.name(locale),
             subtitle: ph.address(locale),
+            onTap: () => onOpen(ph),
           ),
       ],
     );

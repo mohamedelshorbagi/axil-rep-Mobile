@@ -470,5 +470,19 @@
   "samplesRequestQtyError": "أدخل من 1 إلى 9999 وحدة.",
   "samplesRequestNote": "ملاحظة (اختياري)",
   "samplesRequestSend": "إرسال للمدير",
-  "samplesRequestSent": "أُرسل إلى مديرك."
+  "samplesRequestSent": "أُرسل إلى مديرك.",
+  "visitAvailability": "المنتجات المتوفرة",
+  "visitPharmacistFeedback": "رأي الصيدلي",
+  "visitNotCounted": "لم يُحسب",
+  "visitNotOnShelf": "غير موجود على الرف",
+  "visitOnShelf": "متوفر على الرف",
+  "pharmacyLinkedTo": "مرتبطة بـ {doctors}",
+  "historyTitle": "سجل الزيارات",
+  "historySearch": "ابحث عن طبيب",
+  "historyAll": "الكل",
+  "historyWeek": "آخر 7 أيام",
+  "historyMonth": "آخر 30 يومًا",
+  "historyCount": "{count, plural, =1{زيارة واحدة} =2{زيارتان} few{{count} زيارات} other{{count} زيارة}}",
+  "historyEmpty": "لا توجد زيارات لهذا الاختيار.",
+  "historySynced": "متزامنة"
 }

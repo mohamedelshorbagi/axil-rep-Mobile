@@ -114,6 +114,18 @@ class DoctorsState {
       if (a.accountId == id) a,
   ];
 
+  /// Every doctor visit, pulled or on the phone, newest first (MR-14).
+  List<PastVisit> get allHistory => [
+    for (final v in mergeHistory(pulledHistory, records, sync))
+      if (doctor(v.accountId) != null) v,
+  ];
+
+  /// The doctors a pharmacy is linked to (MR-13).
+  List<DoctorProfile> linkedTo(String pharmacyId, Locale locale) => [
+    for (final d in doctors(locale))
+      if (d.pharmacyIds.contains(pharmacyId)) d,
+  ];
+
   PastVisit? pastVisit(String doctorId, String visitId) =>
       historyOf(doctorId).where((v) => v.id == visitId).firstOrNull;
 
