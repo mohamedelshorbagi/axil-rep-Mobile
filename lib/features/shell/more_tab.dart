@@ -14,6 +14,9 @@ import '../auth/bloc/auth_cubit.dart';
 import '../doctors/view/visit_history_screen.dart';
 import '../sync/view/sync_centre_screen.dart';
 import '../visits/visit_services.dart';
+import '../work/view/expenses_screen.dart';
+import '../work/view/targets_screen.dart';
+import '../work/work_services.dart';
 import 'shell_tab.dart';
 
 /// Account, sync centre, role switch (only for users holding both roles) and
@@ -24,6 +27,7 @@ class MoreTab extends StatelessWidget {
     required this.session,
     this.demoTools = false,
     this.visits,
+    this.work,
   });
 
   final Session session;
@@ -31,6 +35,9 @@ class MoreTab extends StatelessWidget {
 
   /// Medical rep visits; with My doctors it adds Visit history (MR-14).
   final VisitServices? visits;
+
+  /// My targets and expenses (AXILR-115), for both roles.
+  final WorkServices? work;
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -123,6 +130,31 @@ class MoreTab extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (work case final work?) ...[
+                MenuRow(
+                  key: const Key('more.targets'),
+                  icon: Icons.track_changes_outlined,
+                  title: l10n.targetsTitle,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => TargetsScreen(
+                        services: work,
+                        roleCode: session.activeRole.code,
+                      ),
+                    ),
+                  ),
+                ),
+                MenuRow(
+                  key: const Key('more.expenses'),
+                  icon: Icons.receipt_long_outlined,
+                  title: l10n.expensesTitle,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ExpensesScreen(services: work),
+                    ),
+                  ),
+                ),
+              ],
               MenuRow(
                 key: const Key('more.syncCentre'),
                 icon: Icons.sync,

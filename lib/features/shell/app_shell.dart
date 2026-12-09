@@ -17,6 +17,7 @@ import '../deliveries/view/sales_today_tab.dart';
 import '../samples/view/samples_tab.dart';
 import '../visits/view/today_tab.dart';
 import '../visits/visit_services.dart';
+import '../work/work_services.dart';
 import '../sync/view/sync_status_button.dart';
 import 'more_tab.dart';
 import 'shell_tab.dart';
@@ -30,6 +31,7 @@ class AppShell extends StatefulWidget {
     this.planRepository,
     this.visits,
     this.sales,
+    this.work,
   });
 
   final Session session;
@@ -45,6 +47,9 @@ class AppShell extends StatefulWidget {
 
   /// Sales rep day (AXILR-107); null keeps its tabs as placeholders.
   final SalesServices? sales;
+
+  /// My targets and expenses (AXILR-115); null hides them.
+  final WorkServices? work;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -78,6 +83,7 @@ class _AppShellState extends State<AppShell> {
           session: widget.session,
           demoTools: widget.demoTools,
           visits: widget.visits,
+          work: widget.work,
         ),
         ShellTab.today
             when widget.visits != null &&
@@ -94,6 +100,7 @@ class _AppShellState extends State<AppShell> {
           SalesTodayTab(
             services: widget.sales!,
             userName: widget.session.profile.name,
+            work: widget.work,
           ),
         ShellTab.doctors when widget.visits?.doctors != null => DoctorsTab(
           services: widget.visits!,

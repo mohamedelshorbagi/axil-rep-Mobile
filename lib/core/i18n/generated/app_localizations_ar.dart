@@ -1757,4 +1757,124 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historySynced => 'متزامنة';
+
+  @override
+  String get targetsTitle => 'مستهدفاتي';
+
+  @override
+  String get targetsEmpty => 'لا توجد مستهدفات لهذا الشهر بعد';
+
+  @override
+  String get targetsEmptyHelp => 'يحددها مديرك وتظهر هنا بعد المزامنة القادمة.';
+
+  @override
+  String targetsPeriod(String month) {
+    return '$month · يحددها مديرك';
+  }
+
+  @override
+  String get targetsPharmacyOnce =>
+      'تُحسب مبيعات كل صيدلية مرتبطة مرة واحدة حتى لو ارتبطت بأكثر من طبيب لديك.';
+
+  @override
+  String targetEgp(String actual, String goal) {
+    return '$actual / $goal ج.م';
+  }
+
+  @override
+  String targetCount(String actual, String goal) {
+    return '$actual / $goal';
+  }
+
+  @override
+  String targetAchieved(int percent) {
+    return '$percent% محقق';
+  }
+
+  @override
+  String get targetClosesToday => 'ينتهي الشهر اليوم';
+
+  @override
+  String targetClosesIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ينتهي الشهر بعد $days يومًا',
+      few: 'ينتهي الشهر بعد $days أيام',
+      two: 'ينتهي الشهر بعد يومين',
+      one: 'ينتهي الشهر غدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesTitle => 'المصروفات';
+
+  @override
+  String get expensesPaidOutside => 'تُصرف خارج التطبيق';
+
+  @override
+  String get expensesEmpty => 'لا توجد مصروفات بعد';
+
+  @override
+  String get expenseNew => 'مصروف جديد';
+
+  @override
+  String get expenseFuel => 'وقود';
+
+  @override
+  String get expenseTransport => 'مواصلات';
+
+  @override
+  String get expenseParking => 'انتظار سيارات';
+
+  @override
+  String get expenseHospitality => 'ضيافة';
+
+  @override
+  String get expenseConference => 'رسوم مؤتمر';
+
+  @override
+  String get expenseOther => 'أخرى';
+
+  @override
+  String get expensePending => 'بانتظار الاعتماد';
+
+  @override
+  String get expenseApproved => 'معتمد';
+
+  @override
+  String get expenseRejected => 'مُعاد';
+
+  @override
+  String get expenseType => 'النوع';
+
+  @override
+  String get expenseNeedType => 'اختر النوع.';
+
+  @override
+  String get expenseAmount => 'المبلغ (ج.م)';
+
+  @override
+  String get expenseNeedAmount => 'أدخل مبلغًا من 0.01 إلى 100,000.';
+
+  @override
+  String expenseDate(String date) {
+    return 'التاريخ: $date';
+  }
+
+  @override
+  String get expenseNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get expenseReceipt => 'صورة الإيصال';
+
+  @override
+  String get expenseNeedReceipt => 'أضف صورة الإيصال.';
+
+  @override
+  String get expenseSend => 'إرسال للاعتماد';
+
+  @override
+  String get expenseSent => 'تم حفظ المصروف ويُرسل إلى مديرك عند توفر الشبكة.';
 }

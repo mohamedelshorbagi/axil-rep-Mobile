@@ -8,6 +8,7 @@ part 'mock_plans.dart';
 part 'mock_sales.dart';
 part 'mock_samples.dart';
 part 'mock_visits.dart';
+part 'mock_work.dart';
 
 /// A demo account served by [MockBackend]. All accounts are invented.
 class MockAccount {
@@ -58,6 +59,7 @@ class MockBackend {
       _seedSales();
       _seedDoctors();
       _seedSamples();
+      _seedWork();
     }
   }
 
@@ -249,6 +251,7 @@ class MockBackend {
               _doctorChange(kind, payload) ??
               _salesChange(kind, payload) ??
               _samplesChange(kind, payload) ??
+              _workChange(kind, payload) ??
               _changeFor(clientId, kind, payload),
         );
         results.add({'clientId': clientId, 'status': 'applied'});
