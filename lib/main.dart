@@ -26,6 +26,9 @@ import 'features/deliveries/sales_services.dart';
 import 'features/visits/visit_services.dart';
 import 'features/work/data/work_repository.dart';
 import 'features/work/work_services.dart';
+import 'features/notifications/data/notification_repository.dart';
+import 'core/push/firebase_push_service.dart';
+import 'core/push/push_service.dart';
 import 'core/audio/voice_recorder.dart';
 import 'core/location/location_service.dart';
 
@@ -87,6 +90,15 @@ void main() {
       work: WorkServices(
         repository: WorkRepository(db: db, sync: syncCubit),
         camera: ImagePickerPhotoCapture(),
+      ),
+      notifications: NotificationRepository(
+        db: db,
+        sync: syncCubit,
+        // Builds without a Firebase project (the demo flavor, web) have no
+        // push; the inbox still fills from sync.
+        push:
+            FirebasePushService.create(config.firebase) ??
+            const NoPushService(),
       ),
       showMockBanner: config.useMockApi,
     ),

@@ -63,6 +63,12 @@ AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE de
   - New expense (F-07): type, amount (EGP, up to two decimals, 0.01 to 100,000), day (today or up to 60 days back), optional note and a required receipt photo (camera asked just in time; denial handled). Queued as `expense.create` with the photo, so it works offline.
   - New: `lib/features/work` (models, `WorkRepository`, `NewExpenseCubit`, screens) and `WorkServices` passed to the app; mock `mock_work.dart`.
   - Checks 2026-12-09: `dart format` clean; `flutter analyze` no issues; `flutter test` 227/227 passed (7 new in `test/features/work/work_test.dart`: 3 unit tests for targets, expenses and the amount; 4 widget tests for the medical rep's targets, the sales rep's Today target, an expense with receipt offline then sent, and Arabic/RTL); web preview (mock backend) checked: My targets, Expenses, New expense validation. Not run: integration tests (no device or emulator); the camera on a device.
+- AXILR-121 [Mobile] Push registration, notification inbox and badges (branch feature/AXILR-121-notifications). Built against the mock backend; the notification contract in INTEGRATION.md is a proposal. No new packages (firebase_core and firebase_messaging were already approved and pinned, D6), no schema change.
+  - Push registration (F-04 ticket source): after sign-in the app asks for the notification permission and registers with the company's own Firebase project (`FirebaseSettings` from the flavor, AXILR-154); the Firebase push id is queued as `device.register`, again when it changes, so it is sent when there is signal. A refused permission or a build without Firebase (the demo flavor, web) has no push and the inbox still fills from sync. The push id is never logged.
+  - A notification received while the app is open starts a sync; a tapped one also opens the inbox.
+  - Notification inbox (F-03): a bell with the unread count in the top bar on every tab, and a Notifications row with the count in More. Pulled `notification` records of the active role, newest first, with tone colour, age (just now, minutes, hours, yesterday, date) and an unread dot. Tapping one marks it read (queued `notification.read`, so offline too) and opens what it is about: a past doctor visit, the Plan, Deliveries or Returns tab, Expenses or My targets. Mark all as read.
+  - New: `lib/core/push` (`PushService`, `FirebasePushService`, `NoPushService`), `lib/features/notifications` (models, `NotificationRepository`, inbox screen and bell); mock `mock_notifications.dart` (four medical and three sales notifications).
+  - Checks 2026-12-09: `dart format` clean; `flutter analyze` no issues; `flutter test` 236/236 passed (9 new in `test/features/notifications/notifications_test.dart`: 3 unit tests for parsing, the inbox and the age; 6 widget tests for push registration offline then sent, a refused permission, reading offline then synced with the visit and expense links, the sales Deliveries link, a tapped push and Arabic/RTL); `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built; web preview (mock backend) checked: bell badge, inbox, visit link, badge after reading. Not run: integration tests (no device or emulator); real push on a device (needs a company Firebase project).
 
 ## Merged but not Done
 - AXILR-171 Doctor request screen (MR-10) and past visit details (MR-17), follow-up to AXILR-168: merged 2026-12-08, PR #31, merge commit 219bd3b; Plane status Blocked until verified against the real [BE] AXILR-135 doctor requests and BE endpoints for visit history details, joint visits and marketing requests (no BE task yet). Follow-up to AXILR-168 at the owner's request. Built against the mock backend; the contract additions in INTEGRATION.md are proposals. No new packages, no schema change.
@@ -196,6 +202,12 @@ None.
   - A sent back expense cannot be corrected and resent; the rep makes a new one. Linking an expense to a visit (prototype field) is not in the app.
   - Marketing activities (MR-18/19 in the ticket source) are not in this task: the request form came with AXILR-171; recording the actual cost and the Marketing list have no ticket.
   - The demo reason for a sent back expense is English only; the BE should send it in the rep's language.
+- Notifications (AXILR-121):
+  - Real push was not tried on a device: it needs a company flavor with a Firebase project and a device. The demo flavor has no Firebase, so it shows the inbox only.
+  - Notification text comes from the BE in both languages; the app does not build its own texts from events.
+  - A visit reminder (AXILR-136) is not a phone notification yet: scheduling local reminders needs a package that `docs/STACK.md` does not list.
+  - An order link opens the Deliveries tab, not a single order: the app has no order details screen.
+  - The push id is not removed from the BE at sign-out; the BE should drop it when the session ends.
 - Visit history and linked pharmacy (AXILR-170):
   - Missed visits with their reason (shown in the prototype's history) are not listed: the BE sends no missed-visit records yet.
   - The history lists doctor visits only; visits to linked pharmacies are sent but not listed.
@@ -248,7 +260,7 @@ None.
 | AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | In Progress |
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | In Progress |
 | AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | In Progress |
-| AXILR-121 | Push registration, notification inbox and badges | S10.1 | Backlog |
+| AXILR-121 | Push registration, notification inbox and badges | S10.1 | In Progress |
 | AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | Blocked (merged, waits for AXILR-96) |
 
 ## Next recommended tasks

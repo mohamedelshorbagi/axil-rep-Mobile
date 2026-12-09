@@ -15,6 +15,7 @@ import 'features/plan/data/plan_repository.dart';
 import 'features/deliveries/sales_services.dart';
 import 'features/visits/visit_services.dart';
 import 'features/work/work_services.dart';
+import 'features/notifications/data/notification_repository.dart';
 import 'features/shell/app_shell.dart';
 
 /// Root widget of the field app.
@@ -32,6 +33,7 @@ class FieldApp extends StatefulWidget {
     this.visits,
     this.sales,
     this.work,
+    this.notifications,
     this.locale,
     this.showMockBanner = false,
   });
@@ -53,6 +55,9 @@ class FieldApp extends StatefulWidget {
 
   /// My targets and expenses (AXILR-115), both roles; null hides them.
   final WorkServices? work;
+
+  /// Notification inbox and push registration (AXILR-121); null hides them.
+  final NotificationRepository? notifications;
 
   /// Forces a locale (used by tests); null follows the device.
   final Locale? locale;
@@ -106,8 +111,11 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
         (previous is! AuthSignedIn ||
             previous.session.profile.id != current.session.profile.id)) {
       widget.syncCubit.start(current.session.profile.id);
+      // Push is asked for after sign-in, never on the sign-in screen.
+      unawaited(widget.notifications?.registerDevice(DateTime.now));
     } else if (current is AuthSignedOut && previous is! AuthSignedOut) {
       widget.syncCubit.stop(clearData: current.wipeDevice);
+      unawaited(widget.notifications?.stop());
     }
   }
 
@@ -168,6 +176,7 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
             visits: widget.visits,
             sales: widget.sales,
             work: widget.work,
+            notifications: widget.notifications,
           ),
         },
       ),

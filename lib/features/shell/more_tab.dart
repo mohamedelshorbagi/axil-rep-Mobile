@@ -17,6 +17,7 @@ import '../visits/visit_services.dart';
 import '../work/view/expenses_screen.dart';
 import '../work/view/targets_screen.dart';
 import '../work/work_services.dart';
+import '../notifications/data/notification_repository.dart';
 import 'shell_tab.dart';
 
 /// Account, sync centre, role switch (only for users holding both roles) and
@@ -28,6 +29,8 @@ class MoreTab extends StatelessWidget {
     this.demoTools = false,
     this.visits,
     this.work,
+    this.notifications,
+    this.onOpenNotifications,
   });
 
   final Session session;
@@ -38,6 +41,10 @@ class MoreTab extends StatelessWidget {
 
   /// My targets and expenses (AXILR-115), for both roles.
   final WorkServices? work;
+
+  /// The notification inbox (AXILR-121); null hides its row.
+  final NotificationRepository? notifications;
+  final VoidCallback? onOpenNotifications;
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -118,6 +125,15 @@ class MoreTab extends StatelessWidget {
         BlocBuilder<SyncCubit, SyncStatus>(
           builder: (context, status) => MenuList(
             children: [
+              if ((notifications, onOpenNotifications) case (
+                final repo?,
+                final open?,
+              ))
+                _NotificationsRow(
+                  repository: repo,
+                  roleCode: session.activeRole.code,
+                  onTap: open,
+                ),
               if (visits?.doctors != null &&
                   session.activeRole == FieldRole.medical)
                 MenuRow(
@@ -197,6 +213,53 @@ class MoreTab extends StatelessWidget {
         ],
         const _LanguagePicker(),
       ],
+    );
+  }
+}
+
+/// The inbox row with the unread count (F-03).
+class _NotificationsRow extends StatefulWidget {
+  const _NotificationsRow({
+    required this.repository,
+    required this.roleCode,
+    required this.onTap,
+  });
+
+  final NotificationRepository repository;
+  final String roleCode;
+  final VoidCallback onTap;
+
+  @override
+  State<_NotificationsRow> createState() => _NotificationsRowState();
+}
+
+class _NotificationsRowState extends State<_NotificationsRow> {
+  late Stream<int> _unread = widget.repository.watchUnread(widget.roleCode);
+
+  @override
+  void didUpdateWidget(_NotificationsRow old) {
+    super.didUpdateWidget(old);
+    if (old.roleCode != widget.roleCode) {
+      _unread = widget.repository.watchUnread(widget.roleCode);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return StreamBuilder<int>(
+      stream: _unread,
+      builder: (context, snap) {
+        final count = snap.data ?? 0;
+        return MenuRow(
+          key: const Key('more.notifications'),
+          icon: Icons.notifications_none,
+          title: l10n.notificationsTitle,
+          subtitle: count > 0 ? l10n.notificationsUnread(count) : null,
+          subtitleKey: const Key('more.notifications.unread'),
+          onTap: widget.onTap,
+        );
+      },
     );
   }
 }
