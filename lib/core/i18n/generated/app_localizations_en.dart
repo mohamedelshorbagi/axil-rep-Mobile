@@ -1746,4 +1746,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historySynced => 'Synced';
+
+  @override
+  String get targetsTitle => 'My targets';
+
+  @override
+  String get targetsEmpty => 'No targets for this month yet';
+
+  @override
+  String get targetsEmptyHelp =>
+      'Your manager sets them. They show here after the next sync.';
+
+  @override
+  String targetsPeriod(String month) {
+    return '$month · set by your manager';
+  }
+
+  @override
+  String get targetsPharmacyOnce =>
+      'Linked pharmacy sales count each pharmacy once, even when it is linked to several of your doctors.';
+
+  @override
+  String targetEgp(String actual, String goal) {
+    return '$actual / $goal EGP';
+  }
+
+  @override
+  String targetCount(String actual, String goal) {
+    return '$actual / $goal';
+  }
+
+  @override
+  String targetAchieved(int percent) {
+    return '$percent% achieved';
+  }
+
+  @override
+  String get targetClosesToday => 'Month closes today';
+
+  @override
+  String targetClosesIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Month closes in $days days',
+      one: 'Month closes tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get expensesTitle => 'Expenses';
+
+  @override
+  String get expensesPaidOutside => 'Paid back outside the app';
+
+  @override
+  String get expensesEmpty => 'No expenses yet';
+
+  @override
+  String get expenseNew => 'New expense';
+
+  @override
+  String get expenseFuel => 'Fuel';
+
+  @override
+  String get expenseTransport => 'Transport';
+
+  @override
+  String get expenseParking => 'Parking';
+
+  @override
+  String get expenseHospitality => 'Hospitality';
+
+  @override
+  String get expenseConference => 'Conference fees';
+
+  @override
+  String get expenseOther => 'Other';
+
+  @override
+  String get expensePending => 'Waiting for approval';
+
+  @override
+  String get expenseApproved => 'Approved';
+
+  @override
+  String get expenseRejected => 'Sent back';
+
+  @override
+  String get expenseType => 'Type';
+
+  @override
+  String get expenseNeedType => 'Pick the type.';
+
+  @override
+  String get expenseAmount => 'Amount (EGP)';
+
+  @override
+  String get expenseNeedAmount => 'Enter an amount from 0.01 to 100,000.';
+
+  @override
+  String expenseDate(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String get expenseNote => 'Note (optional)';
+
+  @override
+  String get expenseReceipt => 'Receipt photo';
+
+  @override
+  String get expenseNeedReceipt => 'Add a photo of the receipt.';
+
+  @override
+  String get expenseSend => 'Send for approval';
+
+  @override
+  String get expenseSent =>
+      'Expense saved. It goes to your manager when you have signal.';
 }

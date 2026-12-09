@@ -9,6 +9,8 @@ import '../../../shared/widgets/field_card.dart';
 import '../../../shared/widgets/greeting_header.dart';
 import '../../../shared/widgets/hero_card.dart';
 import '../../../shared/widgets/menu_row.dart';
+import '../../work/view/targets_screen.dart';
+import '../../work/work_services.dart';
 import '../bloc/sales_day_cubit.dart';
 import '../data/delivery_models.dart';
 import '../sales_services.dart';
@@ -16,11 +18,19 @@ import 'deliveries_tab.dart';
 import 'sales_widgets.dart';
 
 /// Today tab of the sales rep: today's deliveries and the pharmacies worth
-/// a visit. The sales target summary comes with AXILR-115.
+/// a visit, with the month's sales target (AXILR-115).
 class SalesTodayTab extends StatelessWidget {
-  const SalesTodayTab({super.key, required this.services, this.userName = ''});
+  const SalesTodayTab({
+    super.key,
+    required this.services,
+    this.userName = '',
+    this.work,
+  });
 
   final SalesServices services;
+
+  /// The month's sales target; null hides it.
+  final WorkServices? work;
 
   /// The signed-in rep, for the greeting.
   final String userName;
@@ -56,6 +66,8 @@ class SalesTodayTab extends StatelessWidget {
               titleKey: const Key('salesToday.progress'),
               subtitle: l10n.salesDeliveriesToday,
             ),
+            if (work case final work?)
+              TargetSummaryCard(services: work, roleCode: 'sales_rep'),
             const SizedBox(height: 8),
             SectionHeader(l10n.salesDeliveriesToday),
             if (deliveries.isEmpty)

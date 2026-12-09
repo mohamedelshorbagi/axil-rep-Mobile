@@ -56,6 +56,13 @@ AXILR-167 (merged 2026-12-08, PR #28, merge commit 5e8d6d7; Plane Done, no BE de
   - Visit history (MR-14), from More: every doctor visit (pulled `visit_history` and visits finished on the phone), grouped by day, newest first, with a period filter (all, last 7 days, last 30 days), a search by doctor name and a count. Each row shows the doctor, time and products, and Synced or Waiting to sync. A row opens the past visit details (AXILR-171). Works offline.
   - Linked pharmacy visit (MR-13): tapping a linked pharmacy on a doctor's profile opens a visit to it with "Linked to" and the doctors under the title. After check-in it shows Products available (a count per product, 0 = not on the shelf) and Pharmacist feedback in place of presentations, ratings, samples and the doctor's feedback; the check-in reads "from the pharmacy". Finish needs no product. The counts go with `visit.report` as `availability`.
   - Checks 2026-12-09: `dart format` clean; `flutter analyze` no issues; `flutter test` 220/220 passed (3 new in `test/features/doctors/visit_history_test.dart`: history with filters, search and opening a visit; a linked pharmacy visit offline then sent; Arabic/RTL); web preview (mock backend) checked: history and the pharmacy visit. Not run: integration tests (no device or emulator).
+- AXILR-115 [Mobile] My targets and expenses with receipt photo, both roles (branch feature/AXILR-115-targets-expenses). Built against the mock backend; the targets and expenses contract in INTEGRATION.md is a proposal. No new packages (image_picker was already approved), no schema change.
+  - My targets (F-05), from More: this month's targets for the active role (medical rep: visits, doctor coverage, Class A visits, linked pharmacy sales; sales rep: net sales value), each with actual / goal, a progress bar, percent achieved and the days left in the month. Read only; no target alerts (V1). Pulled `target` records; only the latest month is shown.
+  - The sales rep's Today shows the month's sales target as a card that opens My targets.
+  - Expenses (F-06), from More: each expense with type, amount, day and status (Waiting to send, Waiting for approval, Approved, Sent back with the manager's reason). Paid back outside the app.
+  - New expense (F-07): type, amount (EGP, up to two decimals, 0.01 to 100,000), day (today or up to 60 days back), optional note and a required receipt photo (camera asked just in time; denial handled). Queued as `expense.create` with the photo, so it works offline.
+  - New: `lib/features/work` (models, `WorkRepository`, `NewExpenseCubit`, screens) and `WorkServices` passed to the app; mock `mock_work.dart`.
+  - Checks 2026-12-09: `dart format` clean; `flutter analyze` no issues; `flutter test` 227/227 passed (7 new in `test/features/work/work_test.dart`: 3 unit tests for targets, expenses and the amount; 4 widget tests for the medical rep's targets, the sales rep's Today target, an expense with receipt offline then sent, and Arabic/RTL); web preview (mock backend) checked: My targets, Expenses, New expense validation. Not run: integration tests (no device or emulator); the camera on a device.
 
 ## Merged but not Done
 - AXILR-171 Doctor request screen (MR-10) and past visit details (MR-17), follow-up to AXILR-168: merged 2026-12-08, PR #31, merge commit 219bd3b; Plane status Blocked until verified against the real [BE] AXILR-135 doctor requests and BE endpoints for visit history details, joint visits and marketing requests (no BE task yet). Follow-up to AXILR-168 at the owner's request. Built against the mock backend; the contract additions in INTEGRATION.md are proposals. No new packages, no schema change.
@@ -184,6 +191,11 @@ None.
   - The signature is sent as strokes (points scaled to the pad), not as an image; the BE draws it. If the BE wants an image, this changes.
   - Scanning a pack's barcode (the prototype's scan button) is not in the app: it needs an approved camera scanning package.
   - The bag header says "This month's allocation"; the BE does not send the allocation period or the next allocation date yet.
+- Targets and expenses (AXILR-115):
+  - The receipt photo travels as base64 in the sync queue, like the delivery photo; the BE may want an upload endpoint.
+  - A sent back expense cannot be corrected and resent; the rep makes a new one. Linking an expense to a visit (prototype field) is not in the app.
+  - Marketing activities (MR-18/19 in the ticket source) are not in this task: the request form came with AXILR-171; recording the actual cost and the Marketing list have no ticket.
+  - The demo reason for a sent back expense is English only; the BE should send it in the rep's language.
 - Visit history and linked pharmacy (AXILR-170):
   - Missed visits with their reason (shown in the prototype's history) are not listed: the BE sends no missed-visit records yet.
   - The history lists doctor visits only; visits to linked pharmacies are sent but not listed.
@@ -195,7 +207,7 @@ None.
   - The proof photo is held in memory until Confirm delivery; leaving the screen before that loses it. It then travels as base64 in the sync queue (the BE may want an upload endpoint instead).
   - The pharmacy visit's checks and note are saved only when the rep taps Save; the check-in is queued at once.
   - The 50 m zone is also used for the sales rep's pharmacy visit (ASSUMED; the BRD may set another).
-  - Not in this task: ordering on behalf of a pharmacy and returns (came with AXILR-133), availability and shelf photo (AXILR-131), the sales target (AXILR-115).
+  - Not in this task: ordering on behalf of a pharmacy and returns (came with AXILR-133), availability and shelf photo (AXILR-131), the sales target (came with AXILR-115).
 - Orders on behalf and returns (AXILR-133):
   - The order and return forms are kept only while their screen is open; leaving it drops what was entered.
   - The estimate uses only the product discount; the 2% cash discount, special discount and points are applied by the BE. The rep cannot ask for a special discount (the pharmacy asks for it, per the business rules).
@@ -235,7 +247,7 @@ None.
 | AXILR-169 | [Mobile] Samples: bag balance, hand-out with signature, visit summary (MR-16/08/11) | S7.1 | In Progress |
 | AXILR-170 | [Mobile] Visit history and linked pharmacy (MR-14/13) | S7.1 | In Progress |
 | AXILR-112 | Offline deck presenter with per-slide timing and WhatsApp share | S7.2 | In Progress |
-| AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | Backlog |
+| AXILR-115 | Targets dashboard and expense submission with receipt photo | S8.2 | In Progress |
 | AXILR-121 | Push registration, notification inbox and badges | S10.1 | Backlog |
 | AXILR-97 | Field app offline store, sync queue, retry and sync status UI | S10.2 | Blocked (merged, waits for AXILR-96) |
 

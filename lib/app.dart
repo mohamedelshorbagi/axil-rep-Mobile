@@ -14,6 +14,7 @@ import 'features/auth/view/sign_in_screen.dart';
 import 'features/plan/data/plan_repository.dart';
 import 'features/deliveries/sales_services.dart';
 import 'features/visits/visit_services.dart';
+import 'features/work/work_services.dart';
 import 'features/shell/app_shell.dart';
 
 /// Root widget of the field app.
@@ -30,6 +31,7 @@ class FieldApp extends StatefulWidget {
     this.planRepository,
     this.visits,
     this.sales,
+    this.work,
     this.locale,
     this.showMockBanner = false,
   });
@@ -48,6 +50,9 @@ class FieldApp extends StatefulWidget {
 
   /// Sales rep day (AXILR-107); null keeps its tabs as placeholders.
   final SalesServices? sales;
+
+  /// My targets and expenses (AXILR-115), both roles; null hides them.
+  final WorkServices? work;
 
   /// Forces a locale (used by tests); null follows the device.
   final Locale? locale;
@@ -162,6 +167,7 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
             planRepository: widget.planRepository,
             visits: widget.visits,
             sales: widget.sales,
+            work: widget.work,
           ),
         },
       ),

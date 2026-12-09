@@ -242,3 +242,9 @@ My doctors (MR-05) and the doctor profile (MR-06) read only pulled records, so t
 - **History** reads the pulled `visit_history` records (AXILR-168/171) and the visits finished on the phone; no new record type.
 - **`visit.report`** for a visit to a pharmacy linked to a doctor (`accountId` is the pharmacy) gains `"availability": [ { "productId", "qty" } ]`, `qty` 0 to 9999 where 0 means not on the shelf; a product left out was not counted. In such a report `products`, `ratings` and `samples` are empty; `notes` holds the pharmacist's feedback.
 - **Missed visits** (MR-14) would need the BE to send missed plan visits with their reason; not proposed yet.
+
+## Targets and expenses contract (PROPOSED by AXILR-115, to be confirmed by the [BE] targets and expenses task)
+- **Pulled `target`** records: `{ "role": "medical_rep" | "sales_rep", "name": { "en", "ar" }, "actual": number, "goal": number > 0, "unit": "count" | "egp", "period": "YYYY-MM", "order": int }`, keyed by target ID. The app shows the active role's targets of the latest period, in `order`. The BE computes `actual` (for linked pharmacy sales each pharmacy counts once). A record without a name, goal or valid period is ignored.
+- **`expense.create`**: `{ "id" (client ID), "type": "fuel" | "transport" | "parking" | "hospitality" | "conference" | "other", "amount": EGP (up to 2 decimals, 0.01-100000), "date": "YYYY-MM-DD", "note", "receipt" (base64 JPEG), "mime", "createdAt" }`. Applying it twice with the same ID must not create two expenses.
+- **Pulled `expense`** records echo the payload without the receipt, with `"status": "pending" | "approved" | "rejected"` and `"reason"` when rejected (in the rep's language).
+- **Mock backend:** five targets (four medical, one sales) for the current month, four earlier expenses (one pending, two approved, one rejected); `expense.create` comes back `pending`.

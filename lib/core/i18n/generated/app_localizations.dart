@@ -2989,6 +2989,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Synced'**
   String get historySynced;
+
+  /// No description provided for @targetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My targets'**
+  String get targetsTitle;
+
+  /// No description provided for @targetsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No targets for this month yet'**
+  String get targetsEmpty;
+
+  /// No description provided for @targetsEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your manager sets them. They show here after the next sync.'**
+  String get targetsEmptyHelp;
+
+  /// No description provided for @targetsPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · set by your manager'**
+  String targetsPeriod(String month);
+
+  /// No description provided for @targetsPharmacyOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked pharmacy sales count each pharmacy once, even when it is linked to several of your doctors.'**
+  String get targetsPharmacyOnce;
+
+  /// No description provided for @targetEgp.
+  ///
+  /// In en, this message translates to:
+  /// **'{actual} / {goal} EGP'**
+  String targetEgp(String actual, String goal);
+
+  /// No description provided for @targetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{actual} / {goal}'**
+  String targetCount(String actual, String goal);
+
+  /// No description provided for @targetAchieved.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% achieved'**
+  String targetAchieved(int percent);
+
+  /// No description provided for @targetClosesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Month closes today'**
+  String get targetClosesToday;
+
+  /// No description provided for @targetClosesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Month closes tomorrow} other{Month closes in {days} days}}'**
+  String targetClosesIn(int days);
+
+  /// No description provided for @expensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expensesTitle;
+
+  /// No description provided for @expensesPaidOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back outside the app'**
+  String get expensesPaidOutside;
+
+  /// No description provided for @expensesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses yet'**
+  String get expensesEmpty;
+
+  /// No description provided for @expenseNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New expense'**
+  String get expenseNew;
+
+  /// No description provided for @expenseFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get expenseFuel;
+
+  /// No description provided for @expenseTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get expenseTransport;
+
+  /// No description provided for @expenseParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get expenseParking;
+
+  /// No description provided for @expenseHospitality.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospitality'**
+  String get expenseHospitality;
+
+  /// No description provided for @expenseConference.
+  ///
+  /// In en, this message translates to:
+  /// **'Conference fees'**
+  String get expenseConference;
+
+  /// No description provided for @expenseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get expenseOther;
+
+  /// No description provided for @expensePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get expensePending;
+
+  /// No description provided for @expenseApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get expenseApproved;
+
+  /// No description provided for @expenseRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back'**
+  String get expenseRejected;
+
+  /// No description provided for @expenseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get expenseType;
+
+  /// No description provided for @expenseNeedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the type.'**
+  String get expenseNeedType;
+
+  /// No description provided for @expenseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (EGP)'**
+  String get expenseAmount;
+
+  /// No description provided for @expenseNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount from 0.01 to 100,000.'**
+  String get expenseNeedAmount;
+
+  /// No description provided for @expenseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String expenseDate(String date);
+
+  /// No description provided for @expenseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get expenseNote;
+
+  /// No description provided for @expenseReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt photo'**
+  String get expenseReceipt;
+
+  /// No description provided for @expenseNeedReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of the receipt.'**
+  String get expenseNeedReceipt;
+
+  /// No description provided for @expenseSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for approval'**
+  String get expenseSend;
+
+  /// No description provided for @expenseSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense saved. It goes to your manager when you have signal.'**
+  String get expenseSent;
 }
 
 class _AppLocalizationsDelegate
