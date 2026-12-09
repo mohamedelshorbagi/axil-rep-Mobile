@@ -66,6 +66,11 @@ flutter run --flavor <name> --dart-define-from-file=flavors/<name>/dart_defines.
 # Sample flavor (mock BE, no Firebase, no Maps)
 flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json
 
+# Demo APK to install on a phone: mock BE and its demo data, fast like a
+# release build, no corner ribbon (AXILR-180). Profile, because the app
+# refuses USE_MOCK_API in release builds. Signed with the debug key.
+flutter build apk --profile --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json
+
 # Play Store bundle
 flutter build appbundle --release --flavor <name> --dart-define-from-file=flavors/<name>/dart_defines.json
 ```

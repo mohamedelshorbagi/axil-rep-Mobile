@@ -29,7 +29,6 @@
   "signOutConfirmTitle": "تسجيل الخروج؟",
   "signOutConfirmBody": "ستُحذف جلستك من هذا الهاتف. سجّل الدخول مرة أخرى لمتابعة العمل.",
   "cancel": "إلغاء",
-  "mockBanner": "بيانات تجريبية",
   "syncCentre": "مركز المزامنة",
   "syncAllDone": "تمت مزامنة كل شيء.",
   "syncPendingCount": "{count, plural, =1{تغيير واحد في انتظار الإرسال} =2{تغييران في انتظار الإرسال} few{{count} تغييرات في انتظار الإرسال} other{{count} تغيير في انتظار الإرسال}}",

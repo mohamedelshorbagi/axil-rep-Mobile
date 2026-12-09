@@ -8,8 +8,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fakes.dart';
 
-String bannerMessage(WidgetTester tester) =>
-    tester.widget<Banner>(find.byKey(const Key('app.mockBanner'))).message;
+/// A corner ribbon other than Flutter's own DEBUG one, which only debug
+/// builds against a real BE show.
+Finder demoRibbon() =>
+    find.byWidgetPredicate((w) => w is Banner && w.message != 'DEBUG');
 
 void main() {
   Future<AuthCubit> pumpMockApp(WidgetTester tester, Locale locale) async {
@@ -24,7 +26,7 @@ void main() {
         authCubit: cubit,
         syncCubit: testSyncCubit(cubit, client: backend.client),
         locale: locale,
-        showMockBanner: true,
+        mockMode: true,
       ),
     );
     await tester.pumpAndSettle();
@@ -35,7 +37,8 @@ void main() {
     tester,
   ) async {
     await pumpMockApp(tester, const Locale('en'));
-    expect(bannerMessage(tester), 'Demo data');
+    // A demo build shows no corner ribbon (AXILR-180).
+    expect(demoRibbon(), findsNothing);
 
     await tester.enterText(
       find.byKey(const Key('signIn.identifier')),
@@ -51,9 +54,10 @@ void main() {
     expect(find.byKey(const Key('shell.tab.deliveries')), findsOneWidget);
   });
 
-  testWidgets('demo banner is translated in Arabic', (tester) async {
+  testWidgets('the demo build in Arabic has no ribbon', (tester) async {
     await pumpMockApp(tester, const Locale('ar'));
-    expect(bannerMessage(tester), 'بيانات تجريبية');
+    expect(demoRibbon(), findsNothing);
+    expect(find.text('بيانات تجريبية'), findsNothing);
   });
 
   testWidgets('no banner when the real BE is used', (tester) async {
@@ -67,6 +71,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('app.mockBanner')), findsNothing);
+    expect(demoRibbon(), findsNothing);
   });
 }

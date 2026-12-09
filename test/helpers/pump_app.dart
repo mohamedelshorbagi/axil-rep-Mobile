@@ -40,7 +40,7 @@ Future<SyncCubit> pumpFieldApp(
       work: work,
       notifications: notifications,
       locale: locale,
-      showMockBanner: demoTools,
+      mockMode: demoTools,
     ),
   );
   await tester.pumpAndSettle();

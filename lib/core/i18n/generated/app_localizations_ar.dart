@@ -103,9 +103,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get mockBanner => 'بيانات تجريبية';
-
-  @override
   String get syncCentre => 'مركز المزامنة';
 
   @override
