@@ -100,7 +100,7 @@ void main() {
             FirebasePushService.create(config.firebase) ??
             const NoPushService(),
       ),
-      showMockBanner: config.useMockApi,
+      mockMode: config.useMockApi,
     ),
   );
 }

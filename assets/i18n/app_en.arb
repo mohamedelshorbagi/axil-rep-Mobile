@@ -31,8 +31,6 @@
   "signOutConfirmTitle": "Sign out?",
   "signOutConfirmBody": "Your session is removed from this phone. Sign in again to keep working.",
   "cancel": "Cancel",
-  "mockBanner": "Demo data",
-  "@mockBanner": { "description": "Corner banner shown when the app runs against the mock backend." },
   "syncCentre": "Sync centre",
   "syncAllDone": "Everything is synced.",
   "syncPendingCount": "{count, plural, =1{1 change waiting to send} other{{count} changes waiting to send}}",

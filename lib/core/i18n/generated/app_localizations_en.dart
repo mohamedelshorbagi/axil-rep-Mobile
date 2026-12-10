@@ -103,9 +103,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get mockBanner => 'Demo data';
-
-  @override
   String get syncCentre => 'Sync centre';
 
   @override

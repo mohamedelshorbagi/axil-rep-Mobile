@@ -272,12 +272,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// Corner banner shown when the app runs against the mock backend.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo data'**
-  String get mockBanner;
-
   /// No description provided for @syncCentre.
   ///
   /// In en, this message translates to:

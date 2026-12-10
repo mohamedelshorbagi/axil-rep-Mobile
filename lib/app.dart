@@ -35,7 +35,7 @@ class FieldApp extends StatefulWidget {
     this.work,
     this.notifications,
     this.locale,
-    this.showMockBanner = false,
+    this.mockMode = false,
   });
 
   final AuthCubit authCubit;
@@ -62,9 +62,9 @@ class FieldApp extends StatefulWidget {
   /// Forces a locale (used by tests); null follows the device.
   final Locale? locale;
 
-  /// Marks every screen as demo data when the mock BE is in use; also shows
-  /// the demo tools in the sync centre.
-  final bool showMockBanner;
+  /// The mock BE is in use: no debug ribbon, and the demo tools show
+  /// (plan decisions, sync centre).
+  final bool mockMode;
 
   @override
   State<FieldApp> createState() => _FieldAppState();
@@ -145,8 +145,8 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
       onGenerateTitle: (context) =>
           config.nameFor(Localizations.localeOf(context)) ??
           AppLocalizations.of(context).appTitle,
-      // In mock mode the "Demo data" ribbon takes the corner instead.
-      debugShowCheckedModeBanner: !widget.showMockBanner,
+      // A demo build on the mock shows no corner ribbon at all (AXILR-180).
+      debugShowCheckedModeBanner: !widget.mockMode,
       theme: AppTheme.forCompany(config, role: role),
       locale: widget.locale ?? branding.effectiveLanguage,
       supportedLocales: config.locales,
@@ -157,21 +157,13 @@ class _FieldAppState extends State<FieldApp> with WidgetsBindingObserver {
         // Material, Cupertino and widget localisations (incl. RTL for ar).
         ...GlobalMaterialLocalizations.delegates,
       ],
-      builder: widget.showMockBanner
-          ? (context, child) => Banner(
-              key: const Key('app.mockBanner'),
-              message: AppLocalizations.of(context).mockBanner,
-              location: BannerLocation.topEnd,
-              child: child ?? const SizedBox.shrink(),
-            )
-          : null,
       home: BlocBuilder<AuthCubit, AuthState>(
         builder: (context, state) => switch (state) {
           AuthRestoring() => const _StartupScreen(),
           AuthSignedOut() => const SignInScreen(),
           AuthSignedIn(:final session) => AppShell(
             session: session,
-            demoTools: widget.showMockBanner,
+            demoTools: widget.mockMode,
             planRepository: widget.planRepository,
             visits: widget.visits,
             sales: widget.sales,
