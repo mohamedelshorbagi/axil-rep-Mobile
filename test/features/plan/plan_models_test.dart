@@ -158,4 +158,23 @@ void main() {
     expect(salma.name(const Locale('fr')), 'Dr. Salma Nabil');
     expect(accounts['ph-hayah']!.isPharmacy, isTrue);
   });
+
+  test('a joined visit has names and a type, and a copy starts alone', () {
+    final visit = PlanVisit.fromJson(<String, Object?>{
+      'accountId': 'd1',
+      'time': '10:00',
+      'participants': <Object?>['District Manager', 'Area Manager'],
+    })!;
+    expect(visit.visitType, 3);
+    expect(visit.copyWith().visitType, 1);
+  });
+
+  test('a zero target has no achievement', () {
+    final day = CoreRateDay.fromJson(<String, Object?>{
+      'date': '2026-12-06',
+      'actual': 2,
+      'target': 0,
+    })!;
+    expect(day.achievement, isNull);
+  });
 }

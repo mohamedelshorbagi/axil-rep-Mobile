@@ -22,6 +22,7 @@ class PlanState {
     this.lastWeek,
     this.edit,
     this.today,
+    this.coreRate,
   });
 
   /// The week being planned: the next working week.
@@ -55,6 +56,9 @@ class PlanState {
   /// Today's date, to mark today and the days already past.
   final DateTime? today;
 
+  /// The rep's own figures for today; null until the server sends today's.
+  final CoreRateDay? coreRate;
+
   /// Start of the current week.
   DateTime get thisWeekStart => weekStart.subtract(const Duration(days: 7));
 
@@ -82,6 +86,7 @@ class PlanState {
     lastWeek: lastWeek,
     edit: edit,
     today: today,
+    coreRate: coreRate,
   );
 }
 
@@ -122,6 +127,10 @@ class PlanCubit extends Cubit<PlanState> {
         _lastWeek = s;
         _refresh();
       }),
+      _repo.watchCoreRate().listen((r) {
+        _coreRate = r;
+        _refresh();
+      }),
       _repo.watchSeenEdit(week).listen((at) {
         _seenEdit = at;
         _refresh();
@@ -142,6 +151,7 @@ class PlanCubit extends Cubit<PlanState> {
   ServerPlan? _thisWeek;
   ServerPlan? _lastWeek;
   String? _seenEdit;
+  CoreRateDay? _coreRate;
 
   void _refresh() {
     if (isClosed) return;
@@ -170,6 +180,7 @@ class PlanCubit extends Cubit<PlanState> {
       lastWeek: _lastWeek,
       edit: edit != null && edit.at != _seenEdit ? edit : null,
       today: dateOnly(_clock()),
+      coreRate: _coreRate?.date == dateOnly(_clock()) ? _coreRate : null,
     );
     if (draft != null) {
       emit(

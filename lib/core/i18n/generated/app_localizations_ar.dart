@@ -2004,6 +2004,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planVisitNext => 'التالية';
 
   @override
+  String get planVisitSingle => 'فردية';
+
+  @override
+  String get planVisitDouble => 'ثنائية';
+
+  @override
+  String get planVisitTriple => 'ثلاثية';
+
+  @override
+  String planVisitWith(String names) => 'مع $names';
+
+  @override
+  String planCoreRate(int actual, int target, String percent) => 'معدلي الأساسي اليوم: $actual من $target زيارة ($percent)';
+
+  @override
   String get planToday => 'اليوم';
 
   @override

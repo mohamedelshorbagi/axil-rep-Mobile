@@ -543,5 +543,10 @@
   "planToday": "اليوم",
   "planEditDay": "تعديل اليوم",
   "planDaySheetTitle": "{day} · الأسبوع {week}",
-  "planNoVisitsThisDay": "لا زيارات في هذا اليوم."
+  "planNoVisitsThisDay": "لا زيارات في هذا اليوم.",
+  "planVisitSingle": "فردية",
+  "planVisitDouble": "ثنائية",
+  "planVisitTriple": "ثلاثية",
+  "planVisitWith": "مع {names}",
+  "planCoreRate": "معدلي الأساسي اليوم: {actual} من {target} زيارة ({percent})"
 }

@@ -183,11 +183,37 @@ extension on MockBackend {
         'id': _iso(week),
         'deleted': false,
         'data': {
-          ..._withOutcomes(_routePlan(week, evenings: false), now),
+          ..._withManager(
+            _withOutcomes(_routePlan(week, evenings: false), now),
+          ),
           'status': 'approved',
         },
       });
     }
+    // PROPOSED `core_rate` record: the rep's own figures for today.
+    _changes.add({
+      'entity': 'core_rate',
+      'id': 'today',
+      'deleted': false,
+      'data': {'date': _iso(today), 'actual': 3, 'target': 5},
+    });
+  }
+
+  /// The first visit of the week is a double one (PROPOSED `participants`,
+  /// the names of the managers who joined).
+  static Map<String, Object?> _withManager(Map<String, Object?> plan) {
+    final days = (plan['days']! as List<Object?>).toList();
+    if (days.firstOrNull case final Map<String, Object?> day) {
+      final visits = (day['visits']! as List<Object?>).toList();
+      if (visits.firstOrNull case final Map<String, Object?> visit) {
+        visits[0] = {
+          ...visit,
+          'participants': ['District Manager'],
+        };
+        days[0] = {...day, 'visits': visits};
+      }
+    }
+    return {...plan, 'days': days};
   }
 
   /// What happened to each visit so far (PROPOSED `state` per visit,

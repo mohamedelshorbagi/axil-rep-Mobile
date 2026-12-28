@@ -61,6 +61,16 @@ class PlanRepository {
         },
       );
 
+  /// The rep's own Core Rate (pulled `core_rate` record `today`).
+  Stream<CoreRateDay?> watchCoreRate() =>
+      (_db.select(_db.syncedRecords)
+            ..where((r) => r.entity.equals('core_rate') & r.id.equals('today')))
+          .watchSingleOrNull()
+          .map(
+            (row) =>
+                row == null ? null : CoreRateDay.fromJson(jsonDecode(row.data)),
+          );
+
   Stream<WeekPlan?> watchDraft(String weekId) =>
       (_db.select(
         _db.planDrafts,

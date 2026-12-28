@@ -643,5 +643,12 @@
   "planEditDay": "Edit day",
   "planDaySheetTitle": "{day} · week {week}",
   "@planDaySheetTitle": {"placeholders":{"day":{"type":"String"},"week":{"type":"int"}}},
-  "planNoVisitsThisDay": "No visits on this day."
+  "planNoVisitsThisDay": "No visits on this day.",
+  "planVisitSingle": "Single",
+  "planVisitDouble": "Double",
+  "planVisitTriple": "Triple",
+  "planVisitWith": "with {names}",
+  "@planVisitWith": {"placeholders": {"names": {"type": "String"}}},
+  "planCoreRate": "My Core Rate today: {actual} of {target} visits ({percent})",
+  "@planCoreRate": {"placeholders": {"actual": {"type": "int"}, "target": {"type": "int"}, "percent": {"type": "String"}}}
 }
