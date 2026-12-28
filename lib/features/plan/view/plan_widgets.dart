@@ -136,6 +136,13 @@ Future<void> showPlanDay(
                           case final sp? when sp.isNotEmpty)
                         sp,
                       if (v.outcome == VisitOutcome.missed) ?v.missedReason,
+                      switch (v.visitType) {
+                        1 => l10n.planVisitSingle,
+                        2 => l10n.planVisitDouble,
+                        _ => l10n.planVisitTriple,
+                      },
+                      if (v.participants.isNotEmpty)
+                        l10n.planVisitWith(v.participants.join(', ')),
                     ].join(' · '),
                     trailing: switch (v.outcome) {
                       VisitOutcome.done => StatusChip(

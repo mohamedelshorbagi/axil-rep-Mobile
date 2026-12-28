@@ -3320,6 +3320,36 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get planVisitNext;
 
+  /// No description provided for @planVisitSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get planVisitSingle;
+
+  /// No description provided for @planVisitDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Double'**
+  String get planVisitDouble;
+
+  /// No description provided for @planVisitTriple.
+  ///
+  /// In en, this message translates to:
+  /// **'Triple'**
+  String get planVisitTriple;
+
+  /// No description provided for @planVisitWith.
+  ///
+  /// In en, this message translates to:
+  /// **'with {names}'**
+  String planVisitWith(String names);
+
+  /// No description provided for @planCoreRate.
+  ///
+  /// In en, this message translates to:
+  /// **'My Core Rate today: {actual} of {target} visits ({percent})'**
+  String planCoreRate(int actual, int target, String percent);
+
   /// No description provided for @planToday.
   ///
   /// In en, this message translates to:

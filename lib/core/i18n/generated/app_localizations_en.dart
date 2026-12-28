@@ -1985,6 +1985,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planVisitNext => 'Next';
 
   @override
+  String get planVisitSingle => 'Single';
+
+  @override
+  String get planVisitDouble => 'Double';
+
+  @override
+  String get planVisitTriple => 'Triple';
+
+  @override
+  String planVisitWith(String names) => 'with $names';
+
+  @override
+  String planCoreRate(int actual, int target, String percent) => 'My Core Rate today: $actual of $target visits ($percent)';
+
+  @override
   String get planToday => 'Today';
 
   @override

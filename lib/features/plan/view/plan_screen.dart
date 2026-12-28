@@ -164,6 +164,20 @@ class _PlanScreenState extends State<PlanScreen> {
     return [
       banner,
       const SizedBox(height: 12),
+      if (_week == PlanWeek.current)
+        if (state.coreRate case final rate?) ...[
+          InfoBanner(
+            key: const Key('plan.coreRate'),
+            tone: BannerTone.info,
+            icon: Icons.track_changes,
+            text: l10n.planCoreRate(
+              rate.actual,
+              rate.target,
+              rate.achievement == null ? '—' : '${rate.achievement}%',
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
       PlanStats(plan: plan, accounts: state.accounts),
       const SizedBox(height: 12),
       MenuList(

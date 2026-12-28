@@ -106,6 +106,7 @@ class PlanVisit {
     this.offHoursReason,
     this.outcome = VisitOutcome.planned,
     this.missedReason,
+    this.participants = const [],
   });
 
   final String accountId;
@@ -122,7 +123,14 @@ class PlanVisit {
   /// The rep's reason for a missed visit.
   final String? missedReason;
 
-  /// Keeps the account, time and reason; a copy is planned again.
+  /// Names of the managers who joined; only in plans pulled from the server.
+  final List<String> participants;
+
+  /// How many people go: 1 single, 2 double, 3 triple.
+  int get visitType => 1 + participants.length;
+
+  /// Keeps the account, time and reason; a copy is planned again, with
+  /// nobody joined yet.
   PlanVisit copyWith({int? minutes, String? offHoursReason}) => PlanVisit(
     accountId: accountId,
     minutes: minutes ?? this.minutes,
@@ -154,7 +162,39 @@ class PlanVisit {
       missedReason: missed is String && missed.trim().isNotEmpty
           ? missed
           : null,
+      participants: [
+        if (json['participants'] case final List<Object?> people)
+          for (final p in people)
+            if (p is String && p.trim().isNotEmpty) p,
+      ],
     );
+  }
+}
+
+/// The rep's own Core Rate for one day, as the server last sent it.
+@immutable
+class CoreRateDay {
+  const CoreRateDay({
+    required this.date,
+    required this.actual,
+    required this.target,
+  });
+
+  final DateTime date;
+
+  /// Completed doctor visits.
+  final int actual;
+  final int target;
+
+  /// Null when the target is zero.
+  int? get achievement => target > 0 ? (actual * 100 / target).round() : null;
+
+  static CoreRateDay? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final date = DateTime.tryParse(json['date'] as String? ?? '');
+    final actual = json['actual'], target = json['target'];
+    if (date == null || actual is! int || target is! int) return null;
+    return CoreRateDay(date: dateOnly(date), actual: actual, target: target);
   }
 }
 

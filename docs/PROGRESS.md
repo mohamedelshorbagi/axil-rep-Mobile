@@ -143,6 +143,7 @@ None.
 - AXILR-97 Offline store, sync queue, retry and sync status UI: merged 2026-12-04, PR #10, merge commit 1ee0e18; Plane status Blocked (owner decision) until the app is verified against the real sync endpoints of [BE] AXILR-96. Built against the mock backend at the owner's request; its dependency [BE] AXILR-96 sync endpoints is still Backlog, so the contract in INTEGRATION.md is a proposal. Drift outbox with client UUIDs, in-order replay in batches, conflicts and rejections parked for the rep, back-off retry, pull with a stored cursor, access-token refresh on 401, sync status icon and sync centre (EN/AR), sign-out warning for unsent changes. Checks 2026-12-04: `flutter analyze` no issues; `flutter test` 83/83 passed; `flutter build apk --debug --flavor demo --dart-define-from-file=flavors/demo/dart_defines.json` built. Not run: integration tests `integration_test/offline_sync_test.dart` and `app_start_test.dart` (no device or emulator).
 
 ## Waiting for review
+- AXILR-208 Visit type, participants and own Core Rate (branch `feature/AXILR-208-visit-type`, mock backend). Type and names in the plan's day sheet, today's Core Rate on the current week. **Not compiled or tested: Flutter is not installed on the machine used, and the generated localization files were edited by hand.** Run `flutter gen-l10n`, `flutter analyze` and `flutter test` before merging.
 None.
 
 ## Blocked
